@@ -1,0 +1,184 @@
+'use strict';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t;
+const profiles=[
+ {name:'关羽',weapon:'青龙偃月刀',skill:'挑月',ult:'万军取将',reach:268},
+ {name:'诸葛亮',weapon:'白羽扇',skill:'灵风弹',ult:'雷动九天',reach:212}
+];
+const empty=()=>({x:0,y:0});
+class Duel {
+ constructor(hero,level,emit){
+   this.emit=emit; this.level=level;this.time=99; this.stop=0; this.clock=0;
+   this.units=[hero,1-hero].map((id,i)=>({id,i,...profiles[id],x:i?1068:372,y:0,h:0,vh:0,vx:0,face:i?-1:1,
+     hp:1000,echo:1000,qi:30,mode:'idle',t:0,len:0,cd:0,inv:0,flash:0,delay:0,combo:0,damage:0,comboTime:0,
+     chain:0,link:0,buffer:null,walk:0,skillCD:0,lastHit:-9,guard:0}));
+   this.bullets=[];this.cpu={next:1,move:empty(),until:0,guard:0};this.cine=null;this.done=false;
+ }
+ set(u,s,len=0){u.mode=s;u.t=0;u.len=len;u.struck=false}
+ gain(u,n){let old=u.qi;u.qi=Math.min(100,u.qi+n);if(old<100&&u.qi===100)this.emit('ready',u)}
+ act(key,index=0){
+   if(this.cine||this.done)return;
+   let u=this.units[index];
+   if((key==='skill'&&u.skillCD>.12)||(key==='dash'&&u.cd>.12))return;
+   if(key==='ult'&&u.qi<100){if(index===0)this.emit('short',u);return}
+   u.buffer={key,end:this.clock+(key==='atk'?.28:.42)};
+ }
+ ai(a,b){
+   const brain=this.cpu, now=this.clock,d=Math.abs(b.x-a.x),dir=Math.sign(b.x-a.x),diff=this.level;
+   if(now>=brain.next){
+     let r=Math.random(),delta=b.y-a.y;
+     brain.move=empty();brain.next=now+.27+Math.random()*.3-.09*diff;
+     if(Math.abs(delta)>47)brain.move.y=Math.sign(delta);
+     if(a.mode==='hurt'||a.mode==='fall')return brain.move;
+     if(a.qi>=100&&r<.62&&Math.abs(delta)<62){this.act('ult',1);brain.next+=.8}
+     else if((b.mode==='attack'||b.mode==='special'||b.mode==='windup')&&r<.22+.18*diff){
+       if(a.cd<=0&&Math.random()<.38){brain.move.y=a.y>0?-1:1;this.act('dash',1)}
+       else brain.guard=now+.45+Math.random()*.32;
+     }else if(d> a.reach+45){
+       if(a.id===1&&a.skillCD<=0&&r<.68&&Math.abs(delta)<58){this.act('skill',1);brain.next+=.25}
+       else if(d>520||r<.86)brain.move.x=dir;
+       else brain.move.y=a.y>=0?-1:1
+     }else if(r<.16){brain.move.x=-dir}
+     else if(r<.23)brain.guard=now+.45;
+     else if(r<.43&&a.skillCD<=0)this.act('skill',1);
+     else {this.act('atk',1);brain.next=now+.31+.15*Math.random()-.035*diff}
+   }
+   return {...brain.move,guard:brain.guard>now};
+ }
+ hit(a,b,dmg,kind,dir=a.face){
+   if(b.inv>0||b.mode==='fall')return false;
+   if(b.mode==='block'){
+     const perfect=b.t<.19;
+     b.vx=dir*(perfect?65:245);this.gain(b,perfect?16:6);this.gain(a,3);
+     if(!perfect)b.hp=Math.max(1,b.hp-Math.round(dmg*.11));
+     this.emit('guard',b,perfect);this.stop=.047;return false
+   }
+   const ult=kind==='ult',launch=kind==='launch',heavy=['ult','finish','air','orb'].includes(kind);
+   if(!ult&&b.mode==='windup'&&b.t>.12)return false;
+   if(a.comboTime<=0){a.combo=0;a.damage=0}
+   if(a.i===1&&!ult)dmg=Math.round(dmg*[.65,.85,1.04][this.level]);
+   if(a.combo>4&&!ult)dmg=Math.round(dmg*.78);
+   b.hp=Math.max(0,b.hp-dmg);b.delay=.36;b.lastHit=this.clock;b.flash=.112;
+   a.combo++;a.comboTime=1.18;a.damage+=dmg;b.comboTime=0;b.chain=0;b.link=0;
+   if(!ult)this.gain(a,kind==='orb'?13:11);this.gain(b,ult?16:7);
+   const fallen=heavy||!b.hp||a.combo>=7;
+   b.vx=dir*(fallen?660:launch?155:215);
+   if(launch&&!fallen)b.vh=770;
+   else if(fallen)b.vh=kind==='air'?-510:360;
+   else if(b.h>0)b.vh=200;
+   this.set(b,fallen?'fall':'hurt',fallen?.76:launch?.68:.265);
+   this.stop=ult?.14:heavy?.074:.045;
+   this.emit('hit',b,{kind,dmg,dir});return true
+ }
+ perform(u,v,key,m){
+   const d=Math.abs(v.x-u.x);
+   if(key==='dash'){
+     if(u.cd>0)return false;
+     u.dx=m.x;u.dy=m.y;
+     if(!u.dx&&!u.dy)u.dx=-u.face;
+     u.inv=.255;u.cd=1.05;this.set(u,'dash',.27);this.emit('dash',u)
+   }else if(key==='ult'){
+     if(u.qi<100)return false;
+     u.qi=0;this.set(u,'windup',.56);this.emit('warn',u)
+   }else if(key==='skill'){
+     if(u.skillCD>0)return false;
+     u.skillCD=u.id===0?1.65:2.15;
+     this.set(u,'special',u.id===0?.48:.57);
+     if(u.id===0)u.vx=u.face*clamp((d-160)*6,0,1670);
+     this.emit('skill',u)
+   }else if(key==='atk'){
+     if(d>u.reach+100||Math.abs(v.y-u.y)>78)return false;
+     if(v.h>40&&v.mode==='hurt'){
+       this.set(u,'pursue',.48);u.vh=680;u.vx=u.face*clamp((d-150)*6,0,950);u.link=0;
+     }else{
+       u.chain=u.link>0?u.chain%3+1:1;u.link=.68;
+       this.set(u,'attack',u.chain===3?.51:.315);u.vx=u.face*clamp((d-148)*6.8,0,1040)
+     }
+   }
+   return true
+ }
+ update(u,v,m,dt){
+   u.t+=dt;for(let k of ['cd','inv','delay','flash','comboTime','link','skillCD'])u[k]=Math.max(0,u[k]-dt);
+   if(!u.delay)u.echo=Math.max(u.hp,u.echo-400*dt);
+   u.x+=u.vx*dt;u.vx*=Math.exp(-5.8*dt);
+   if(u.h>0||u.vh>0){u.h+=u.vh*dt-970*dt*dt;u.vh-=1940*dt;if(u.h<0)u.h=u.vh=0}
+   if(u.len&&u.t>=u.len&&u.h<1){
+     if(u.mode==='fall'){u.inv=.29;this.emit('rise',u)}
+     this.set(u,'idle')
+   }
+   const d=Math.abs(v.x-u.x),gap=v.y-u.y;
+   if(u.buffer&&u.buffer.end<this.clock)u.buffer=null;
+   if(['idle','walk','block'].includes(u.mode)){
+     if(d>1)u.face=Math.sign(v.x-u.x);
+     if(m.atk&&!u.buffer)u.buffer={key:'atk',end:this.clock+.08};
+     let key=u.buffer?.key;
+     if(m.guard&&key!=='dash'){if(u.mode!=='block')this.set(u,'block');u.vx*=.92;return}
+     if(key&&this.perform(u,v,key,m))u.buffer=null;
+     else {
+       let dx=m.x||0,dy=m.y||0;
+       if(key==='atk'&&!dx&&!dy){dx=d>u.reach?u.face:0;dy=Math.abs(gap)>38?Math.sign(gap):0}
+       let speed=(u.i?[205,250,302][this.level]:355)*dt/Math.max(1,Math.hypot(dx,dy));
+       if(dx||dy){
+         if(u.mode!=='walk')this.set(u,'walk');u.x+=dx*speed;u.y+=dy*speed*.67;u.walk+=dt*9
+       }else if(u.mode!=='idle')this.set(u,'idle');
+       return
+     }
+   }
+   let t=u.t;
+   if(u.mode==='dash'){u.x+=u.dx*dt*1300*(1.28-t*2.6);u.y+=u.dy*dt*640*(1.25-t*2.4);return}
+   if(u.mode==='windup'){
+     if(t<.46){u.x+=u.face*clamp(d-150,0,1000)*dt*5;u.y+=clamp(gap,-220,220)*dt*5}
+     else if(!u.struck){
+       u.struck=true;
+       if(v.mode==='block'&&d<390&&Math.abs(gap)<73)this.hit(u,v,240,'ult');
+       else if(v.inv<=0&&v.mode!=='block'&&v.mode!=='fall'&&d<390&&Math.abs(gap)<73){
+         this.cine={a:u,b:v,t:0};this.bullets=[];this.emit('cinema',u)
+       }else this.emit('miss',u)
+     }
+     return
+   }
+   let spec=u.mode==='special',air=u.mode==='pursue',strike=u.mode==='attack';
+   if(!spec&&!air&&!strike)return;
+   const at=spec?.215:air?.235:u.chain===3?.18:.116;
+   if(t<at){u.y+=clamp(gap,-60,60)*dt*5;return}
+   if(u.struck)return;
+   u.struck=true;
+   if(spec&&u.id===1){
+     this.bullets.push({owner:u,x:u.x+u.face*114,y:u.y,dir:u.face,life:1.8});this.emit('cast',u);return
+   }
+   let k=air?'air':spec?'launch':u.chain===3?'finish':'cut';
+   this.emit('slash',u,k);
+   if((v.x-u.x)*u.face>=-15&&d<u.reach+(spec||air?53:15)&&Math.abs(gap)<66&&Math.abs(u.h-v.h)<(air?198:126))
+      this.hit(u,v,air?86:spec?63:[0,36,42,65][u.chain],k)
+ }
+ tick(dt,input){
+   if(this.done)return;
+   const [p,c]=this.units;
+   if(this.stop>0){this.stop-=dt;return}
+   if(this.cine){
+     let s=this.cine;s.t+=dt;
+     if(s.t>1.84){
+       this.cine=null;this.set(s.a,'idle');this.hit(s.a,s.b,240,'ult');s.b.vx*=1.5;this.emit('impact',s.a)
+     }
+     return
+   }
+   if(!p.hp||!c.hp||this.time<=0){this.done=true;this.emit('end',p);return}
+   this.clock+=dt;this.time=Math.max(0,this.time-dt);
+   let bot=this.ai(c,p);
+   this.update(p,c,input,dt);
+   if(!this.cine)this.update(c,p,bot,dt);
+   if(this.cine)return;
+   for(let b of this.bullets){
+     b.life-=dt;let target=this.units[1-b.owner.i];b.x+=dt*704*b.dir;
+     if(Math.abs(b.x-target.x)<68&&Math.abs(b.y-target.y)<50&&target.h<120&&target.inv<=0){
+       this.hit(b.owner,target,72,'orb',b.dir);b.life=0
+     }
+   }
+   this.bullets=this.bullets.filter(b=>b.life>0&&b.x>-60&&b.x<1500);
+   if(Math.abs(p.y-c.y)<65&&p.mode!=='dash'&&c.mode!=='dash'&&Math.abs(c.x-p.x)<134){
+     let dir=Math.sign(c.x-p.x)||1,mid=clamp((c.x+p.x)/2,225,1215);
+     p.x=mid-dir*67;c.x=mid+dir*67
+   }
+   for(let u of this.units){u.x=clamp(u.x,158,1282);u.y=clamp(u.y,-92,80)}
+ }
+}
+if(typeof module!=='undefined')module.exports=Duel;
