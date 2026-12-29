@@ -22,7 +22,7 @@ let tick=0,rumble=0,flash=0,cam={x:720,y:405,zoom:1};
 const head=document.createElement('canvas');head.width=1440;head.height=145;
 const hctx=head.getContext('2d');let hudKey='';
 function bars(g){
- const k=g.units.map(u=>[u.id,u.hp,Math.round(u.echo/24),u.qi,u.flash>0]).flat().join('.')+':'+Math.ceil(g.time);
+ const k=String(g.online)+':'+g.local+':'+g.units.map(u=>[u.id,u.hp,Math.round(u.echo/24),u.qi,u.flash>0]).flat().join('.')+':'+Math.ceil(g.time);
  if(k!==hudKey){
    hctx.clearRect(0,0,1440,145);drawHUD(hctx,g,art.heroes,tick);hudKey=k
  }
@@ -56,7 +56,7 @@ function onEvent(name,u,arg){
   case 'slash':spawn('sweep',u,.245,{kind:arg,sign:u.chain===2?-1:1});play('swing');break;
   case 'dash':case 'rise':spawn('dust',u,.35,{y:base(u)});if(name==='dash')play(name);break;
   case 'cast':play('cast');break;
-  case 'warn':spawn('banner',u,.53,{text:u.i?'绝技来袭  ·  格挡或闪避':u.ult});play('cast');break;
+  case 'warn':spawn('banner',u,.53,{text:u.i!==(g.local||0)?'绝技来袭  ·  格挡或闪避':u.ult});play('cast');break;
   case 'guard':spawn('float',u,.66,{text:arg?'精准格挡':'格挡',y:base(u)-307});burst(u,12,'#afeaff');play('guard');break;
   case 'hit':
     rumble=['cut','orb'].includes(arg.kind)?6:12;burst(u,22,'#fff8d5');

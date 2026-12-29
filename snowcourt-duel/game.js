@@ -15,9 +15,12 @@ function phase(s){
  $('shade').hidden=!['help','paused','over'].includes(s)
 }
 function reset(){
- g=new Duel(hero,level,onEvent,opponent);
+ g=new Duel(hero,level,room?room.emit.bind(room):onEvent,opponent,!!room);
+ g.local=room?.side||0;hudKey='';
+ $('exitBtn').textContent=room?'退出房间':'返回主界面';
+ $('arena').setAttribute('aria-label',profiles[hero].name+' 对战 '+profiles[opponent].name);
  fx.length=0;cam={x:720,y:405,zoom:1};rumble=flash=0;debt=0;intro=0;
- $('skill').firstElementChild.textContent=$('skName').textContent=g.units[0].skill;
+ $('skill').firstElementChild.textContent=$('skName').textContent=g.units[g.local].skill;
  $('level').textContent='难度 · '+['简单','普通','困难'][level]
 }
 function home(){reset();setDesign();g.units[0].x=301;g.units[1].x=1139;phase('home')}
@@ -29,6 +32,7 @@ function inspect(){
 }
 function pause(){
  if(mode!=='play')return;
+ if(room){room.menu('pause');return}
  phase('paused');$('guide').hidden=false;$('heading').textContent='对决暂停';
  $('guideSkill').textContent=guideText(hero);
  $('summary').hidden=true;$('mainBtn').textContent='继续对决';$('altBtn').hidden=false;
@@ -37,15 +41,16 @@ function pause(){
 function finish(){phase('finish');resultDelay=.91;FX.play('ko')}
 function showScore(){
  phase('over');$('guide').hidden=true;
- const [u,v]=g.units;
+ const u=g.units[g.local],v=g.units[1-g.local];
  $('heading').textContent=u.hp===v.hp?'平 局':u.hp>v.hp?'胜 利':'惜 败';
  $('summary').hidden=false;$('summary').textContent=(g.time<=0?'时间到':'对决结束')+'　·　'+u.name+' '+u.hp+'　对　'+v.name+' '+v.hp;
- $('mainBtn').textContent='再战一局';$('altBtn').hidden=false;$('altBtn').textContent='交换武将再战';$('exitBtn').hidden=false
+ $('mainBtn').textContent='再战一局';$('altBtn').hidden=false;$('altBtn').textContent='交换武将再战';$('exitBtn').hidden=false;
+ if(room){room.score=u.name+' '+u.hp+' 对 '+v.name+' '+v.hp;room.ui()}
 }
-function go(){if(mode==='paused')phase('play');else if(['home','help','over'].includes(mode))play()}
-const handlers={padbtn:()=>applyTouch(!touch),start:play,pause,help:inspect,swap:openSelect,design:toggleArt,
- level:()=>{level=(level+1)%3;home()},mainBtn:go,altBtn:()=>{if(mode==='over') [hero,opponent]=[opponent,hero];play()},
- exitBtn:home,audio:()=>{
+function go(){if(room){if(['paused','over'].includes(mode))room.toggle();return}if(mode==='paused')phase('play');else if(['home','help','over'].includes(mode))play()}
+const handlers={createRoom:()=>enterRoom(),padbtn:()=>applyTouch(!touch),start:play,pause,help:inspect,swap:openSelect,design:toggleArt,
+ level:()=>{level=(level+1)%3;home()},mainBtn:go,altBtn:()=>{if(room){room.menu('lobby');return}if(mode==='over') [hero,opponent]=[opponent,hero];play()},
+ exitBtn:()=>room?leaveRoom():home(),audio:()=>{
    sound=!sound;FX.set(sound);
    $('audio').setAttribute('aria-label',sound?'关闭音效':'开启音效');
    $('waves').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'M17 9l6 6m0-6l-6 6')
@@ -58,10 +63,10 @@ for(const [id,action] of Object.entries(handlers)){
 }
 function press(k){
  if(held.has(k)||mode!=='play')return;held.add(k);
- if(['atk','dash','skill','ult'].includes(k))g.act(k);
+ if(room)room.input(netKeys.includes(k)?k:null);else if(['atk','dash','skill','ult'].includes(k))g.act(k);
  $(k)?.classList.add('active')
 }
-function lift(k){held.delete(k);$(k)?.classList.remove('active')}
+function lift(k){held.delete(k);if(room&&mode==='play')room.input();$(k)?.classList.remove('active')}
 function controls(){
  const down=(a,b)=>Number(held.has(a)||held.has(b));
  return {x:pad.x||down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),
@@ -69,11 +74,13 @@ function controls(){
 }
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(!$('roomAlert').hidden){if(e.code==='Escape')leaveRoom();return}
+ if(document.activeElement.tagName==='INPUT'&&e.key!=='Escape')return;
  if(e.code==='Enter'&&document.activeElement.tagName==='BUTTON')return;
  if(mode==='choose'){chooseKey(e);return}
  if(!['KeyW','KeyA','KeyS','KeyD','Escape','KeyP','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',...Object.keys(commands)].includes(e.code))return;
  e.preventDefault();if(e.repeat)return;FX.unlock();
- if(e.code==='Escape'||e.code==='KeyP'){if(mode==='paused')phase('play');else if(mode==='help')home();else pause();return}
+ if(e.code==='Escape'||e.code==='KeyP'){if(mode==='paused')go();else if(mode==='help')home();else pause();return}
  if(e.code==='Enter'||(mode==='home'&&e.code==='Space')){go();return}
  if(mode!=='play')return;
  applyTouch(false);press(commands[e.code]||e.code)
@@ -95,11 +102,12 @@ function steer(e){
 }
 $('stick').onpointerdown=e=>{e.preventDefault();if(pad.id!==-1)return;pad.id=e.pointerId;e.currentTarget.setPointerCapture(pad.id);steer(e)};
 $('stick').onpointermove=steer;$('stick').onlostpointercapture=$('stick').onpointercancel=$('stick').onpointerup=e=>{if(e.pointerId===pad.id)padStop()};
-window.addEventListener('blur',()=>{release();pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){release();pause()}prev=0});
+function inactive(){release();if(room)room.input();else pause()}
+window.addEventListener('blur',inactive);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)inactive();prev=0});
 window.addEventListener('contextmenu',e=>e.preventDefault());
 function updateHUD(){
- let u=g.units[0];
+ let u=g.units[g.local];
  $('padbtn').style.visibility=g.cine?'hidden':'visible';
  $('ult').classList.toggle('ready',u.qi>=100);$('ultimateHint').classList.toggle('ready',u.qi>=100);
  $('controls').style.visibility=$('pause').style.visibility=g.cine?'hidden':'visible';
@@ -112,7 +120,8 @@ function updateHUD(){
 function loop(ms){
  const dt=prev?Math.min(.21,(ms-prev)*.001):.016;if(prev&&(['home','help','choose'].includes(mode))&&dt<.032){requestAnimationFrame(loop);return}prev=ms;
  if(mode==='play'){
-  if(intro>.34)intro-=dt;
+  if(room)room.pulse();
+  else if(intro>.34)intro-=dt;
   else{
    intro=Math.max(0,intro-dt);debt+=dt;
    let input=controls();
@@ -128,7 +137,7 @@ function loop(ms){
  if(mode==='choose')renderSelect(dt);else if(!['paused','over'].includes(mode)){
    paint(g,mode==='help'?'home':mode,dt);
    if(mode==='play'&&intro>0){c.save();c.globalAlpha=Math.min(1,intro*4);
-     label('开 战',720,348,96,'#ffdf8a');c.restore()}
+     label(room&&intro>.34?String(Math.ceil((intro-.34)/.78)):'开 战',720,348,96,'#ffdf8a');c.restore()}
    if(mode==='finish')label(g.time>0?'决 胜':'时 间 到',720,350,92,'#ffdf8a')
  }
  requestAnimationFrame(loop)
@@ -138,6 +147,6 @@ async function load(){
    let img=art[k]=new Image();img.src=k+'.webp';await img.decode()
  });
  await Promise.all([...loading,document.fonts.load('bold 30px Court').catch(()=>{})]);
- initializePicker();home();paint(g,'home',0);requestAnimationFrame(loop)
+ initializePicker();home();paint(g,'home',0);openInvitation();requestAnimationFrame(loop)
 }
 load().catch(()=>{$('load').textContent='场景加载失败，点此重试';$('load').onclick=()=>location.reload()});

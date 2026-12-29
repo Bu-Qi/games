@@ -78,7 +78,7 @@ function drawHUD(c,g,portraits,time){
     const labelX=183+u.name.length*33+45;
     poly([labelX-25,30,labelX+31,30,labelX+25,50,labelX-31,50],
       i?'#50251f':'#063835',i?'#db8250':'#49c9b0',1.2);
-    text(i?'CPU':'P1',labelX,41,'bold 18px Arial,sans-serif',col,'center',i);
+    text(g.online?(i===g.local?'我方':'P'+(i+1)):(i?'CPU':'P1'),labelX,41,'bold 18px Court,Arial,sans-serif',col,'center',i);
     text(Math.ceil(u.hp),632,40,'bold 32px Georgia,serif',u.hp<=200?'#ffb48c':'#fff8e4',left,i);
     // Chamfered miniature with layered gilt frame and corner finials.
     shadow(6,3);

@@ -22,12 +22,13 @@ async function toggleArt(){
  setDesign()
 }
 function selectSide(index,changeCamp=true){
+ if(room)index=room.side;
  pickSide=index;
  if(changeCamp)campIndex=Math.floor(pair()[index]/12);
  refreshPick()
 }
 function openSelect(){
- look=[.64,.64];turning=null;pickTime=0;lastTouch=[0,0];phase('choose');selectSide(0)
+ look=[.64,.64];turning=null;pickTime=0;lastTouch=[0,0];phase('choose');selectSide(room?.side||0)
 }
 function refreshPick(){
  for(let i=0;i<2;i++){
@@ -43,14 +44,16 @@ function refreshPick(){
    let b=$('hero'+n),id=12*campIndex+n,pr=profiles[id];
    b.style.backgroundImage='url('+packNames[campIndex]+'.webp)';
    b.querySelector('span').textContent=pr.name;b.setAttribute('aria-label',pr.name);
-   b.classList.toggle('one',id===idList[0]);b.classList.toggle('two',id===idList[1]);
+   b.classList.toggle('one',id===idList[0]&&(!room||room.host||room.link.paired));b.classList.toggle('two',id===idList[1]&&(!room||!room.host||room.link.paired));
    b.setAttribute('aria-pressed',String(id===idList[pickSide]));
  }
  $('selection').dataset.side=pickSide;
  $('selectDifficulty').textContent='难度 · '+['简单','普通','困难'][level];
- $('arena').setAttribute('aria-label',profiles[hero].name+' 对战 '+profiles[opponent].name);
+ $('arena').setAttribute('aria-label',room&&!room.link.paired?'等待好友加入':profiles[hero].name+' 对战 '+profiles[opponent].name);
+ if(room)room.ui()
 }
 function pick(id){
+ if(room){room.choose(id);return}
  const other=pair()[1-pickSide],old=pair()[pickSide];
  if(other===id)[hero,opponent]=[opponent,hero];
  else if(pickSide)opponent=id;else hero=id;
@@ -58,6 +61,10 @@ function pick(id){
  FX.play('click');refreshPick()
 }
 function chooseKey(e){
+ if(room&&['Escape','Enter',' '].includes(e.key)){
+   e.preventDefault();if(e.repeat)return;
+   if(e.key==='Escape')leaveRoom();else room.toggle();return
+ }
  if(e.key==='Escape'){home();return}
  if(e.key==='Enter'){play();return}
  if(e.key==='Tab')return;
@@ -84,7 +91,7 @@ function initializePicker(){
   const area=$('rotate'+i);
   area.onpointerdown=e=>{
    if(turning)return;
-   if(pickSide!==i)selectSide(i);
+   if(!room&&pickSide!==i)selectSide(i);
    turning={id:e.pointerId,i,start:innerHeight>innerWidth?e.clientY:e.clientX,angle:look[i]};
    area.setPointerCapture(e.pointerId);lastTouch[i]=pickTime;
   };
@@ -96,9 +103,9 @@ function initializePicker(){
   };
   area.onlostpointercapture=area.onpointercancel=area.onpointerup=e=>{if(turning?.id===e.pointerId)turning=null}
  }
- attach($('backPick'),home);
+ attach($('backPick'),()=>room?leaveRoom():home());
  attach($('flip'),()=>{[hero,opponent]=[opponent,hero];selectSide(pickSide)});
- attach($('duelStart'),()=>{inkMode=false;play()});
+ attach($('duelStart'),()=>{if(room){room.toggle();return}inkMode=false;play()});
  attach($('selectDifficulty'),()=>{level=(level+1)%3;refreshPick()});
  attach($('shuffle'),()=>{
    hero=Math.floor(Math.random()*48);opponent=(hero+1+Math.floor(Math.random()*47))%48;
@@ -112,6 +119,7 @@ function renderSelect(dt){
  bg.addColorStop(0,'#020819ed');bg.addColorStop(.28,'#02081933');bg.addColorStop(.63,'#02081911');bg.addColorStop(.84,'#050d21e8');bg.addColorStop(1,'#050d21ff');
  c.fillStyle=bg;c.fillRect(0,0,1440,810);snow(false);
  for(let i=0;i<2;i++){
+  if(room&&!room.link.paired&&room.side!==i)continue;
   let x=i?1230:210,p=profiles[pair()[i]],active=pickSide===i,clr=i?'#ff905d':'#57ffde';
   let a=look[i]+(lastTouch[i]?0:Math.sin(tick*.95+i)*.12);
   c.save();c.translate(x,520);
