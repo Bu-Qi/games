@@ -17,7 +17,7 @@ function drawFace(c,id,x,y,w,h){
  c.drawImage(image,id%4*pw+4,Math.floor(id%12/4)*ph+4,pw-8,ph-8,x,y,w,h)
 }
 const art={}, fx=[], flakes=Array.from({length:142},()=>[Math.random()*1440,Math.random()*810,Math.random()]);
-const cv=document.querySelector('#arena'),c=cv.getContext('2d',{alpha:false,willReadFrequently:!matchMedia('(pointer:coarse)').matches});
+const cv=document.querySelector('#arena'),c=cv.getContext('2d',{alpha:false,willReadFrequently:false});
 let tick=0,rumble=0,flash=0,cam={x:720,y:405,zoom:1};
 const head=document.createElement('canvas');head.width=1440;head.height=145;
 const hctx=head.getContext('2d');let hudKey='';
@@ -85,17 +85,17 @@ function pose(u){
 }
 function fighter(u,home){
  const p=pose(u),dir=u.face*(u.id===1?-1:1);
- const img=art[inkPacks[u.id]],scale=home?1.077:.87+u.y*.00084;
+ const img=art[inkPacks[u.id]],scale=inkMode?(home?1.077:.87+u.y*.00084):(home?435/Forge.height(u.id):.96+u.y*.00074);
  const feet=home?609:base(u);
  const bob=p===0?Math.sin(tick*2.9+u.i*2.3)*2.3:u.mode==='walk'?-Math.abs(Math.sin(u.walk*3.14))*9:0;
- function draw(x,y){
+ let drawn=false;function draw(x,y){
   if(!inkMode||!img||!img.naturalWidth||!atlas[u.id]){
    c.save();c.translate(x,y);c.scale(u.face,1);
    if(u.mode==='fall'&&u.t>.075){
     let q=clamp((u.t-.075)*5,0,1);
     c.translate(0,-133*scale);c.rotate(-q*1.47);c.translate(0,133*scale)
    }
-   Forge.draw(c,u,0,0,scale,home?.64:1.02,tick);
+   Forge.draw(c,home?{...u,show:true}:u,0,0,scale,home?.64:.975,tick,drawn);drawn=true;
    c.restore();return
   }
   const [sx,sy,w,h,ax,ay]=atlas[u.id][p];
