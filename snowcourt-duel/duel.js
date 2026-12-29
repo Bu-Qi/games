@@ -1,14 +1,14 @@
 'use strict';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t;
-const profiles=[
- {name:'关羽',weapon:'青龙偃月刀',skill:'挑月',ult:'万军取将',reach:268},
- {name:'诸葛亮',weapon:'白羽扇',skill:'灵风弹',ult:'雷动九天',reach:212}
-];
+const fighters48=typeof module!=='undefined'&&module.exports?require('./roster.js'):profiles;
+const rangedSkill=k=>['orb','bolt','spread','fire'].includes(k);
 const empty=()=>({x:0,y:0});
 class Duel {
- constructor(hero,level,emit){
+ constructor(hero,level,emit=()=>{},opponentId){
+   if(!fighters48[hero])hero=0;
+   if(!fighters48[opponentId])opponentId=hero===0?1:0;
    this.emit=emit; this.level=level;this.time=99; this.stop=0; this.clock=0;
-   this.units=[hero,1-hero].map((id,i)=>({id,i,...profiles[id],x:i?1068:372,y:0,h:0,vh:0,vx:0,face:i?-1:1,
+   this.units=[hero,opponentId].map((id,i)=>({id,i,...fighters48[id],burn:0,pulses:0,x:i?1068:372,y:0,h:0,vh:0,vx:0,face:i?-1:1,
      hp:1000,echo:1000,qi:30,mode:'idle',t:0,len:0,cd:0,inv:0,flash:0,delay:0,combo:0,damage:0,comboTime:0,
      chain:0,link:0,buffer:null,walk:0,skillCD:0,lastHit:-9,guard:0}));
    this.bullets=[];this.cpu={next:1,move:empty(),until:0,guard:0};this.cine=null;this.done=false;
@@ -30,31 +30,38 @@ class Duel {
      if(Math.abs(delta)>47)brain.move.y=Math.sign(delta);
      if(a.mode==='hurt'||a.mode==='fall')return brain.move;
      if(a.qi>=100&&r<.62&&Math.abs(delta)<62){this.act('ult',1);brain.next+=.8}
+     else if(a.kind==='counter'&&a.skillCD<=0&&b.mode==='attack'&&d<a.reach+58&&r<.7)this.act('skill',1);
      else if((b.mode==='attack'||b.mode==='special'||b.mode==='windup')&&r<.22+.18*diff){
        if(a.cd<=0&&Math.random()<.38){brain.move.y=a.y>0?-1:1;this.act('dash',1)}
        else brain.guard=now+.45+Math.random()*.32;
      }else if(d> a.reach+45){
-       if(a.id===1&&a.skillCD<=0&&r<.68&&Math.abs(delta)<58){this.act('skill',1);brain.next+=.25}
+       if((rangedSkill(a.kind)||((a.kind==='rush'||a.kind==='pull')&&d<495))&&a.skillCD<=0&&r<.68&&Math.abs(delta)<58){this.act('skill',1);brain.next+=.25}
        else if(d>520||r<.86)brain.move.x=dir;
        else brain.move.y=a.y>=0?-1:1
      }else if(r<.16){brain.move.x=-dir}
      else if(r<.23)brain.guard=now+.45;
-     else if(r<.43&&a.skillCD<=0)this.act('skill',1);
+     else if((r<.47||b.mode==='block'&&a.kind==='crush')&&a.kind!=='counter'&&a.skillCD<=0)this.act('skill',1);
      else {this.act('atk',1);brain.next=now+.31+.15*Math.random()-.035*diff}
    }
    return {...brain.move,guard:brain.guard>now};
  }
  hit(a,b,dmg,kind,dir=a.face){
    if(b.inv>0||b.mode==='fall')return false;
-   if(b.mode==='block'){
+   if(b.kind==='counter'&&b.mode==='special'&&b.t<.43&&kind!=='ult'&&kind!=='orb'){
+     this.set(b,'special',.29);b.struck=true;b.face=Math.sign(a.x-b.x)||b.face;
+     this.emit('guard',b,true);this.emit('slash',b,'finish');this.gain(b,12);
+     this.hit(b,a,109,'finish');return false
+   }
+   if(b.mode==='block'&&kind!=='crush'){
      const perfect=b.t<.19;
      b.vx=dir*(perfect?65:245);this.gain(b,perfect?16:6);this.gain(a,3);
      if(!perfect)b.hp=Math.max(1,b.hp-Math.round(dmg*.11));
      this.emit('guard',b,perfect);this.stop=.047;return false
    }
-   const ult=kind==='ult',launch=kind==='launch',heavy=['ult','finish','air','orb'].includes(kind);
+   const ult=kind==='ult',launch=kind==='launch',heavy=['ult','finish','air','orb','crush'].includes(kind);
    if(!ult&&b.mode==='windup'&&b.t>.12)return false;
    if(a.comboTime<=0){a.combo=0;a.damage=0}
+   if(!ult)dmg=Math.round(dmg*a.power*.01);
    if(a.i===1&&!ult)dmg=Math.round(dmg*[.65,.85,1.04][this.level]);
    if(a.combo>4&&!ult)dmg=Math.round(dmg*.78);
    b.hp=Math.max(0,b.hp-dmg);b.delay=.36;b.lastHit=this.clock;b.flash=.112;
@@ -73,7 +80,7 @@ class Duel {
    const d=Math.abs(v.x-u.x);
    if(key==='dash'){
      if(u.cd>0)return false;
-     u.dx=m.x;u.dy=m.y;
+     u.dx=m.x||0;u.dy=m.y||0;
      if(!u.dx&&!u.dy)u.dx=-u.face;
      u.inv=.255;u.cd=1.05;this.set(u,'dash',.27);this.emit('dash',u)
    }else if(key==='ult'){
@@ -81,9 +88,13 @@ class Duel {
      u.qi=0;this.set(u,'windup',.56);this.emit('warn',u)
    }else if(key==='skill'){
      if(u.skillCD>0)return false;
-     u.skillCD=u.id===0?1.65:2.15;
-     this.set(u,'special',u.id===0?.48:.57);
-     if(u.id===0)u.vx=u.face*clamp((d-160)*6,0,1670);
+     u.skillCD=u.cooldown;u.pulses=0;
+     const k=u.kind;
+     this.set(u,'special',({flurry:.64,crush:.65,rush:.43,launch:.48,pull:.42,counter:.58})[k]||.55);
+     if(k==='rush')u.inv=.135;
+     if(!rangedSkill(k)&&k!=='counter'&&k!=='pull'){
+       u.vx=u.face*clamp((d-150)*(k==='rush'?8:6),0,k==='rush'?2850:1670)
+     }
      this.emit('skill',u)
    }else if(key==='atk'){
      if(d>u.reach+100||Math.abs(v.y-u.y)>78)return false;
@@ -97,6 +108,13 @@ class Duel {
    return true
  }
  update(u,v,m,dt){
+   if(u.burn>0){
+     const old=Math.ceil(u.burn*2);u.burn=Math.max(0,u.burn-dt);
+     if(u.hp>1&&Math.ceil(u.burn*2)<old){
+       const dmg=Math.min(u.hp-1,u.burnTick);u.hp-=dmg;u.delay=.2;u.flash=.048;
+       this.emit('hit',u,{kind:'cut',dmg,dir:-u.face})
+     }
+   }
    u.t+=dt;for(let k of ['cd','inv','delay','flash','comboTime','link','skillCD'])u[k]=Math.max(0,u[k]-dt);
    if(!u.delay)u.echo=Math.max(u.hp,u.echo-400*dt);
    u.x+=u.vx*dt;u.vx*=Math.exp(-5.8*dt);
@@ -116,7 +134,7 @@ class Duel {
      else {
        let dx=m.x||0,dy=m.y||0;
        if(key==='atk'&&!dx&&!dy){dx=d>u.reach?u.face:0;dy=Math.abs(gap)>38?Math.sign(gap):0}
-       let speed=(u.i?[205,250,302][this.level]:355)*dt/Math.max(1,Math.hypot(dx,dy));
+       let speed=u.speed*.01*(u.i?[205,250,302][this.level]:355)*dt/Math.max(1,Math.hypot(dx,dy));
        if(dx||dy){
          if(u.mode!=='walk')this.set(u,'walk');u.x+=dx*speed;u.y+=dy*speed*.67;u.walk+=dt*9
        }else if(u.mode!=='idle')this.set(u,'idle');
@@ -138,17 +156,32 @@ class Duel {
    }
    let spec=u.mode==='special',air=u.mode==='pursue',strike=u.mode==='attack';
    if(!spec&&!air&&!strike)return;
-   const at=spec?.215:air?.235:u.chain===3?.18:.116;
+   const k=u.kind;
+   if(spec&&k==='counter')return;
+   const at=spec?({rush:.16,crush:.285,flurry:.112+u.pulses*.157,bolt:.17}[k]||.215):air?.235:u.chain===3?.18:.116;
    if(t<at){u.y+=clamp(gap,-60,60)*dt*5;return}
    if(u.struck)return;
    u.struck=true;
-   if(spec&&u.id===1){
-     this.bullets.push({owner:u,x:u.x+u.face*114,y:u.y,dir:u.face,life:1.8});this.emit('cast',u);return
+   if(spec&&rangedSkill(k)){
+     for(const vy of k==='spread'?[-133,0,133]:[0]){
+       this.bullets.push({owner:u,x:u.x+u.face*105,y:u.y,dir:u.face,life:2.05,
+         kind:k,vy,speed:{spread:866,bolt:1190,fire:635,orb:704}[k]})
+     }
+     this.emit('cast',u);return
    }
-   let k=air?'air':spec?'launch':u.chain===3?'finish':'cut';
-   this.emit('slash',u,k);
-   if((v.x-u.x)*u.face>=-15&&d<u.reach+(spec||air?53:15)&&Math.abs(gap)<66&&Math.abs(u.h-v.h)<(air?198:126))
-      this.hit(u,v,air?86:spec?63:[0,36,42,65][u.chain],k)
+   const spin=spec&&k==='spin',pull=spec&&k==='pull',flurry=spec&&k==='flurry';
+   if(flurry)u.struck=++u.pulses>=3;
+   const kind=air?'air':!spec?(u.chain===3?'finish':'cut'):
+     k==='launch'?'launch':k==='crush'?'crush':pull||flurry&&!u.struck?'cut':'finish';
+   this.emit('slash',u,kind==='crush'?'finish':kind);
+   const reach=u.reach+(pull?235:spin?99:spec||air?53:15);
+   if((spin||(v.x-u.x)*u.face>=-15)&&d<reach&&Math.abs(gap)<(spin?150:66)&&Math.abs(u.h-v.h)<(air?198:126)){
+     const points=air?86:spec?({rush:83,crush:118,spin:88,pull:58,flurry:u.struck?48:32,drain:72}[k]||63):[0,36,42,65][u.chain];
+     if(this.hit(u,v,points,kind,spin?Math.sign(v.x-u.x)||u.face:u.face)){
+       if(pull&&v.mode==='hurt'){v.vx=-u.face*clamp((d-152)*6,0,2100);v.len=.43}
+       if(spec&&k==='drain'){u.hp=Math.min(1000,u.hp+38);u.echo=Math.max(u.echo,u.hp)}
+     }
+   }
  }
  tick(dt,input){
    if(this.done)return;
@@ -168,9 +201,14 @@ class Duel {
    if(!this.cine)this.update(c,p,bot,dt);
    if(this.cine)return;
    for(let b of this.bullets){
-     b.life-=dt;let target=this.units[1-b.owner.i];b.x+=dt*704*b.dir;
+     b.life-=dt;let target=this.units[1-b.owner.i];b.x+=dt*b.speed*b.dir;
+     if(b.kind==='orb')b.vy=clamp((target.y-b.y)*2.5,-84,84);b.y+=b.vy*dt;
      if(Math.abs(b.x-target.x)<68&&Math.abs(b.y-target.y)<50&&target.h<120&&target.inv<=0){
-       this.hit(b.owner,target,72,'orb',b.dir);b.life=0
+       const damage={orb:76,bolt:90,spread:77,fire:61}[b.kind];
+       if(this.hit(b.owner,target,damage,'orb',b.dir)&&b.kind==='fire'){
+         target.burn=2;target.burnTick=b.owner.i?[5,7,9][this.level]:9
+       }
+       b.life=0
      }
    }
    this.bullets=this.bullets.filter(b=>b.life>0&&b.x>-60&&b.x<1500);

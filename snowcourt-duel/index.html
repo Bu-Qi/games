@@ -1,23 +1,44 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><title>雪庭争锋 · 三国对决</title>
+<meta charset="utf-8"><title>雪庭争锋 · 三国四十八将</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070f1d">
-<link rel="stylesheet" href="game.css"><link rel="preload" as="image" href="court.webp">
+<link rel="stylesheet" href="game.css?v=48"><link rel="preload" as="image" href="court.webp">
 </head>
 <body>
 <main id="game" data-phase="loading" aria-label="雪庭争锋 三国格斗">
-<canvas id="arena" width="1440" height="810" aria-label="关羽与诸葛亮对战"></canvas>
+<canvas id="arena" width="1440" height="810" aria-label="三国武将对战"></canvas>
 <div id="load">雪庭争锋 <span>·</span> 备战中</div>
 <div id="home">
   <img src="title.webp" id="title" alt="雪庭争锋" draggable="false">
   <button id="level" class="blade">难度 · 普通</button>
   <div id="menu">
-   <button class="blade" id="swap"><svg viewBox="0 0 24 24"><path d="M4 8h16l-5-5M20 16H4l5 5"/></svg>交换武将</button>
+   <button class="blade" id="swap"><svg viewBox="0 0 24 24"><path d="M4 8h16l-5-5M20 16H4l5 5"/></svg>选择武将</button>
    <button class="blade gold" id="start"><i></i>开始对决<i></i></button>
    <button class="blade" id="help"><svg viewBox="0 0 24 24"><path d="M12 6C8 2 4 4 2 5v15q6-3 10 0 4-3 10 0V5c-2-1-6-3-10 1v14"/></svg>招式说明</button>
   </div>
 </div>
+<section id="selection" aria-label="选择武将">
+ <div class="select-top"><button id="backPick" class="blade">返回主界面</button><div class="select-title">武将选择</div><button id="shuffle" class="blade">随机对阵</button></div>
+ <div class="side team0">
+  <button class="team" id="choose0"><small>玩家</small><span></span></button>
+  <div id="rotate0" class="turn"></div><div class="detail" id="detail0"></div>
+ </div>
+ <div class="side team1">
+  <button class="team" id="choose1"><small>对手</small><span></span></button>
+  <div id="rotate1" class="turn"></div><div class="detail" id="detail1"></div>
+ </div>
+ <div id="centerPick">
+  <nav id="camps" aria-label="阵营"></nav>
+  <div id="portraits" aria-label="武将头像"></div>
+ </div>
+ <div id="chooseFoot">
+   <button id="selectDifficulty" class="blade"></button>
+   <button id="duelStart" class="blade gold"><i></i>开始对决<i></i></button>
+   <button id="flip" class="blade">交换双方</button>
+ </div>
+</section>
+<button id="design" class="blade">立体模式</button>
 <button id="audio" class="round" aria-label="关闭音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
 <button id="full" class="round" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button>
 <button id="pause" aria-label="暂停" class="round"><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -47,5 +68,5 @@
  </section>
 </div>
 </main>
-<script src="sound.js"></script><script src="duel.js"></script><script src="hud.js"></script><script src="cut.js"></script><script src="paint.js"></script><script src="game.js"></script>
+<script src="sound.js?v=48"></script><script src="roster.js?v=48"></script><script src="heads.js?v=48"></script><script src="arms.js?v=48"></script><script src="forge.js?v=48"></script><script src="duel.js?v=48"></script><script src="hud.js?v=48"></script><script src="cut.js?v=48"></script><script src="paint.js?v=48"></script><script src="choose.js?v=48"></script><script src="game.js?v=48"></script>
 </body></html>

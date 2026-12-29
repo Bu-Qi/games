@@ -1,4 +1,4 @@
-@font-face{font-family:Court;src:url(court.woff) format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:Court;src:url(court.woff?v=48) format('woff');font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 :root{font-family:Court,"Songti SC",serif;color:#ffedc2;background:#060d18}
 body{margin:0;position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;display:grid;place-items:center}
@@ -54,3 +54,39 @@ p,.rows{font:500 1.58cqw/1.68 "Microsoft YaHei",sans-serif;color:#e6edf7}p{margi
 [data-phase=play] #padbtn{display:flex}.touch #padbtn{top:16%;right:2.2%;bottom:auto}
 #game.touch #pause{width:5.2cqw;height:5.2cqw;left:47.4%}
 #load{pointer-events:auto}
+#selection,#design{display:none}
+[data-phase=home] #design{display:flex;position:absolute;right:3.1%;top:17.4%;font-size:1.35cqw;height:3.15cqw;width:10.3cqw}
+[data-phase=choose] #selection{display:block;position:absolute;inset:0}
+#selection .blade{font-size:1.58cqw;height:4.15cqw;width:13.3cqw}
+#selection .select-top,#chooseFoot{position:absolute;display:flex;align-items:center;justify-content:space-between;left:3%;right:3%;top:2.75%}
+.select-title{font-size:3.16cqw;letter-spacing:.25em;text-indent:.25em;color:#fff0bc;line-height:1.3;text-shadow:0 .24cqw .37cqw #020918}
+.select-title:before,.select-title:after{content:'◆';font-size:1.1cqw;vertical-align:middle;margin:0 1cqw;color:#dbb065}
+#centerPick{position:absolute;left:29.9%;width:40.2%;top:13%;bottom:15.8%;display:flex;flex-direction:column;gap:.76cqw}
+#camps{display:flex;gap:.56cqw;align-items:stretch;height:4.18cqw}
+#camps button{flex:1;font-size:2.25cqw;border-block:.11cqw solid #cea362;color:#ffe9bf;line-height:1;background:linear-gradient(180deg,#26334cde,#08142cf2);text-shadow:.1em .1em .15em #090e16}
+#camps button[aria-pressed=true]{background:linear-gradient(#fff2b7,#e5ac52 62%,#ffd98c);color:#371a0a;text-shadow:0 .08em #fff4b3;box-shadow:inset 0 .2cqw #fff8c1,0 .2cqw .85cqw #ac56277a}
+#portraits{display:grid;flex:1;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:.67cqw}
+.face{position:relative;display:flex;align-items:flex-end;width:100%;height:100%;overflow:hidden;background-size:400% 300%;box-shadow:0 .26cqw .7cqw #0008;outline:.12cqw solid #a98a5d;outline-offset:-.09cqw}
+.face span{font-size:1.64cqw;letter-spacing:.08em;color:#fff8da;display:block;width:100%;line-height:1.68;padding:.7em 0 0;background:linear-gradient(transparent,#050819ed 67%);text-shadow:0 .15em .12em #000}
+.face.one,.face.two{--accent:#5afbe3;outline:.25cqw solid var(--accent);outline-offset:-.14cqw}
+.face.two{--accent:#ffa573}
+.face.one:before,.face.two:before{content:"P1";position:absolute;top:0;left:0;font:bold 1.2cqw/1.6 Georgia,serif;background:var(--accent);color:#091d29;padding:0 .6cqw}
+.face.two:before{content:"CPU"}
+.side{width:28.7%;position:absolute;top:13.2%;bottom:13.4%;text-align:center;--tint:#68fbe3}
+.team0{left:.35%}.team1{right:.35%;--tint:#ffa77a}
+.team{height:5.6cqw;display:inline-flex;align-items:center;gap:1cqw;width:87%;letter-spacing:.15em;background:linear-gradient(90deg,transparent,#02091dda 38%,#02091dda 62%,transparent);position:relative}
+.team span{font-size:2.6cqw;color:#fff5d8;text-shadow:.1em .1em .12em #020718}
+.team small{font-size:1.5cqw;color:var(--tint);border:.12cqw solid;border-radius:.26cqw;padding:.13em .35em;letter-spacing:.08em}
+.editing .team:after{content:"";position:absolute;bottom:0;left:2%;right:2%;height:.16cqw;background:linear-gradient(90deg, transparent,var(--tint),transparent)}
+.editing small{color:#101728;background:var(--tint);border-color:var(--tint);box-shadow:0 0 1.16cqw #ffffff33}
+.turn{position:absolute;inset:14% 0 23%;cursor:grab}
+.turn:active{cursor:grabbing}
+.detail{position:absolute;top:75%;left:0;right:0}
+.armTitle{font-size:1.86cqw;letter-spacing:.13em;line-height:1.54;color:#fff0c3;text-shadow:.05em .08em .2em #000}
+.armTitle:before,.armTitle:after{content:'◇';margin-inline:.6em;font-size:.72em;color:#f8c56b}
+.special{font-size:1.37cqw;font-family:Court,serif;color:#eaeefa;line-height:1.74}
+.special b{color:var(--tint)}
+.secret{font-size:1.53cqw;color:#ffd98f;line-height:1.72;letter-spacing:.12em}
+#chooseFoot{top:auto;bottom:2.45%;justify-content:center;gap:2cqw}
+#chooseFoot #duelStart{width:20cqw;height:5cqw;font-size:2cqw}
+#swap{color:#fff2c1}

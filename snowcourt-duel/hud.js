@@ -89,10 +89,8 @@ function drawHUD(c,g,portraits,time){
       black,'#ffdfa4',1.2);
     const edge=[28,26,55,27,68,20,138,20,153,28,170,28,139,100,124,104,50,104,30,97,31,37];
     c.save();path(edge);c.clip();
-    if(portraits&&portraits.width){
-      const s=(portraits.naturalWidth||portraits.width)/2;
-      if(u.id){c.translate(198,0);c.scale(-1,1)}
-      c.drawImage(portraits,s*u.id,0,s,s,26,-5,146,146);
+    if(portraits){
+      drawFace(c,u.id,21,-5,151,151);
       c.fillStyle=vert(17,105,'#0909184c','#09091800','#09091800','#09091877');
       c.fillRect(20,15,160,92);
     }
