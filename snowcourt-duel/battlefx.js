@@ -25,46 +25,57 @@ const BattleFX=(()=>{
    const a=c.createLinearGradient(x,y,X,Y);
    colors.forEach((v,i)=>a.addColorStop(i/(colors.length-1),v));return a
  }
- // A two-sided tapered brush stroke around an ellipse. Its leading edge is
- // solid; the tail splits into wet-ink ribbons and gold filaments.
+ // Closed brush marks with pointed ends. Curve and pressure are independent.
+ function brush(x,y,X,Y,bend,w,col){
+   const dx=X-x,dy=Y-y,L=Math.hypot(dx,dy)||1,u=-dy/L,v=dx/L;
+   const a=x+.43*dx+u*bend,b=y+.43*dy+v*bend;
+   c.beginPath();c.moveTo(x,y);
+   c.quadraticCurveTo(a+u*w,b+v*w,X,Y);
+   c.quadraticCurveTo(a-u*w,b-v*w,x,y);
+   c.fillStyle=col;c.fill()
+ }
  function slash(r,start,span,wide,col,wave=0){
    c.beginPath();
-   const n=34;
-   for(let j=0;j<=n;j++){
-     let f=j/n,a=start+f*span,d=r+wave*S(f*13);
-     c.lineTo(C(a)*d,S(a)*d)
-   }
-   for(let j=n-1;j>0;j--){
-     let f=j/n,a=start+f*span;
-     let d=r+wave*S(f*13)-wide*S(f*M)*(.48+.82*f);
+   const n=Math.max(12,Math.ceil(Math.abs(span)*11));
+   for(let j=0;j<=2*n;j++){
+     const f=1-Math.abs(j/n-1),a=start+f*span;
+     const d=r+wave*S(f*9.3)*S(M*f)-(j>n?wide*S(f*M)*(.32+1.01*f):0);
      c.lineTo(C(a)*d,S(a)*d)
    }
    c.closePath();c.fillStyle=col;c.fill()
  }
- function crescent(P,r,a,b,width){
-   let [dark,mid,hot]=P;
-   slash(r+9,a-.09,b+.18,width*1.55,dark+'75',4);
-   slash(r+2,a,b,width*1.05,mid+'b0',2);
-   slash(r,a-.03,b,width*.68,fade(-r,-r,r,0,[dark+'36',dark+'dd',mid]));
-   slash(r,a+.07,b-.06,width*.31,hot,1.7);
-   slash(r-4,a+.15,b-.14,4,'#fff');
-   slash(r+18,a+.28,b*.8,5,mid,2);
-   slash(r+26,a-.14,b*.6,2,hot);
-   slash(r-width*.91,a+.16,b*.87,5,mid);
-   for(let i=0;i<19;i++){
-     let f=R(i),A=a+b*f,d=r+12+R(i+7)*29;
-     const x=C(A)*d,y=S(A)*d,l=24*R(52+i)+4;
-     if(i%5===0){c.save();c.translate(x,y);gleam(P,19+R(i)*19,A);c.restore()}
-     path([x,y,x+S(A)*l,y-C(A)*l,x+C(A)*4,y+S(A)*4],i%3?mid:hot)
+ function crescent(P,r,a,b,width,t){
+   const [dark,mid,hot]=P,run=1-(1-t)**3;
+   // Only a short length of the leading edge burns white. The tail lifts
+   // clear as the weapon decelerates, leaving wisps and drifting metal.
+   a+=b*.27*t*t;
+   b*=.74+.26*run-.25*t*t;
+   const w=width*(1-.53*t);
+   slash(r+5,a,b,w*.86,dark+'42',3);
+   slash(r+3,a,b,w*.43,mid+'78',1);
+   slash(r+1,a+.04*b,.94*b,w*.21,mid+'c6',1);
+   slash(r,a+.105*b,.86*b,Math.max(2.1,w*.095),hot,1.1);
+   slash(r-1,a+.41*b,.51*b,1.67,'#fffffa');
+   for(let i=0;i<8;i++){
+     const side=i%2?-1:1,f=.045+.33*R(i+11),l=.26+.36*R(i);
+     const offset=side*(4+R(i+36)*w*.48+9*t);
+     slash(r+offset,a+b*f,b*l,1+2*R(i+30),i%3?mid+'a2':hot+'d0',side*(1+t)*3.2)
+   }
+   for(let i=0;i<17;i++){
+     const f=R(i),A=a+b*f,d=r+(i%3?1:-1)*(7+R(i+7)*(15+31*t));
+     const x=C(A)*d,y=S(A)*d,l=(4+R(52+i)*17)*(1.1-t*.64);
+     brush(x+S(A)*l,y-C(A)*l,x,y,l*.11,1+R(i+14)*2,i%4?mid:'#ffd594');
+     if(i%4===0)glow(x,y,8,hot+'ba',mid+'00')
    }
  }
  function gleam(P,r,roll=0){
-   c.save();c.rotate(roll);glow(0,0,r*.76,P[1]+'c0',P[0]+'00');
-   for(let i=0;i<4;i++){
-     let l=r*(i%2?.4:1);
-     path([0,-r*.06,l,0,0,r*.06],P[2]);c.rotate(M*.5)
-   }
-   glow(0,0,r*.24,'#ffffff','#ffffff00');c.restore()
+   if(r<=0)return;
+   c.save();c.rotate(roll);
+   glow(0,0,r*.68,P[1]+'72',P[0]+'00');
+   c.save();c.scale(1,.095);
+   glow(0,0,r,P[2]+'ce',P[1]+'00');c.restore();
+   brush(-r,0,r,0,0,Math.min(3,r*.044),P[2]);
+   glow(0,0,r*.18,'#ffffff',P[2]+'00');c.restore()
  }
  function bolt(x,y,X,Y,n,amp,P,seed=0){
    let points=[x,y];
@@ -73,7 +84,7 @@ const BattleFX=(()=>{
      points.push(x+(X-x)*j/n+v,y+(Y-y)*j/n+v*.82)
    }
    points.push(X,Y);
-   path(points,P[0]+'77',12);path(points,P[1],4);path(points,P[2],1.85)
+   path(points,P[0]+'45',8);path(points,P[1]+'99',2.9);path(points,P[2],1.21)
  }
  // Eight trigram groups and a rotating, separately timed inner star.
  function seal(P,r,t){
@@ -97,15 +108,22 @@ const BattleFX=(()=>{
    }
    c.restore()
  }
- function spray(P,t,r,n,seed){
-   const [dark,mid,hot]=P,travel=1-(1-t)**3;
-   c.save();c.globalAlpha*=cap(1.32-t*1.35);
+ function spray(P,t,r,n,seed,flame=false){
+   const [,mid,hot]=P,travel=1-(1-t)**2.52;
+   c.save();c.globalAlpha*=cap(1.47-t*1.52);
    for(let j=0;j<n;j++){
-     let a=T*R(j+seed),dx=C(a),dy=S(a),d=(travel*.81+.19)*r*(.2+R(j+42)*.84),
-       l=(7+R(j+4)*r*.28)*(1-t),W=(1+R(j+15)*3)*(1-t),
-       x=d*dx,y=d*dy*.77+t*t*84;
-     path([x,y,x-dx*l-dy*W,y-dy*l*.77+dx*W,x-dx*l*1.4,y-dy*l*1.06,
-       x-dx*l+dy*W,y-dy*l*.77-dx*W],j%5===2?'#ffc856':j%2?mid:hot)
+     const a=T*R(j+seed),dx=C(a),dy=S(a)*.76,s=R(j+37);
+     const reach=r*(.14+.85*s),dist=reach*(.07+.93*travel);
+     const g=55+R(j+90)*89,wind=S(6*t+j*7)*t*15;
+     const x=dist*dx+wind,y=dist*dy+t*t*g-39*t;
+     const l=2+reach*(.04+.21*R(j+3))*(1-t)**2;
+     const w=(.74+R(j+31)*2.21)*(1-.57*t);
+     const warm=flame&&j%3!==1,col=warm?'#ff9937':mid;
+     brush(x-l*dx-4*t*S(j),y-l*dy+5-21*t,x,y,t*8*S(j*9),w,col);
+     if(j%3===0){
+       glow(x,y,w*4.8,col+'8a',col+'00');
+       ellipse(x,y,w*.61,w*.61,warm?'#fff2bd':hot)
+     }else if(j%2)brush(x-l*.33*dx,y-l*.33*dy+1.6-7*t,x,y,0,w*.74,hot)
    }
    c.restore()
  }
@@ -134,23 +152,33 @@ const BattleFX=(()=>{
    }
  }
  function thrust(P,t,r){
-   const [dark,mid,hot]=P,reach=r*(.73+.39*t);
-   c.save();c.rotate(-.085);
-   c.translate(reach,0);
-   for(let i=0;i<9;i++){
-     let y=(i-4)*15,d=(.55+.9*R(i))*r;
-     path([-d,y+7,-28,y*.6,-d,y-4],fade(-d,0,0,0,[dark+'00',mid+'c3',hot]))
+   const [dark,mid,hot]=P,reach=r*(.73+.39*t),l=reach*1.37;
+   c.save();c.rotate(-.085);c.translate(reach,0);
+   const tint=fade(-l,0,0,0,[dark+'00',mid+'7b',hot+'ec']);
+   const edge=fade(-l,0,0,0,[mid+'00',mid+'bd',hot]);
+   for(const side of sides){
+     c.save();c.scale(1,side);
+     // A pair of wakes wrap around the line of the spear.
+     for(let i=0;i<5;i++){
+       const d=l*(.57+.46*R(i+3)),y=(12+i*8)*(1+.26*S(t*6+i));
+       c.beginPath();c.moveTo(-d,y);
+       c.bezierCurveTo(-.63*d,y*1.34,-.28*d,-y*.56,14,0);
+       c.bezierCurveTo(-.32*d,-y*.45,-.61*d,y*1.41+3,-d,y);
+       c.fillStyle=i%2?edge:tint;c.fill()
+     }
+     brush(-l,31,22,0,-14,18,fade(-l,0,0,0,[dark+'00',dark+'24',mid+'86']));
+     for(let i=0;i<8;i++){
+       const q=(R(i+24)+t*.61)%1,x=-l*q,h=q*(18+R(i+50)*59);
+       brush(x-23*R(i),h+3,x,h,-1,1+2*R(i+47),i%2?mid:hot)
+     }
+     c.restore()
    }
-   for(let i=0;i<3;i++){
-     let w=[47,29,9][i],l=reach*1.38;
-     path([-l,-w, -80,-w*.48, -111,-w*1.16,24,0,-111,w*1.16,-80,w*.48,-l,w],
-       fade(-l,0,0,0,[dark+'00',[dark+'9e',mid+'ab',hot][i],[mid,hot,'#fff'][i]]))
+   brush(-l,0,33,0,0,8,tint);brush(-l*.84,0,35,0,0,3.25,edge);
+   for(let d of [-154,-91]){
+     c.save();c.translate(d-70*t,0);c.scale(.24,1);
+     slash(48,t*5,4.9,3.6,mid+'cb');slash(55,t*5+M,4.4,2,hot);c.restore()
    }
-   for(let d of [-170,-108]){
-     c.save();c.translate(d-70*t,0);c.scale(.27,1);c.rotate(t*5);
-     slash(56,t,5.4,7,mid);slash(68,t+M,4.6,5,hot);c.restore()
-   }
-   gleam(P,77,.24);c.restore()
+   gleam(P,55,.03);c.restore()
  }
  function swing(f,P,t){
    let r=f.reach,k=f.kind,step=1-(1-t)**2;
@@ -162,60 +190,62 @@ const BattleFX=(()=>{
      c.save();let L=(r+234)*(1-step*.77);c.translate(L,0);
      for(let i=0;i<4;i++){
        c.beginPath();c.moveTo(-L,0);c.bezierCurveTo(-L*.69,-100+i*12,-L*.53,126-i*13,0,0);
-       c.lineWidth=[24,10,4,2][i];c.strokeStyle=[P[0]+'69',P[1],P[2],P[1]][i];c.stroke()
+       c.lineWidth=[13,4,1.8,1][i];c.strokeStyle=[P[0]+'69',P[1],P[2],P[1]][i];c.stroke()
      }
-     c.rotate(-t*7);crescent(P,61,-2,4.8,20);c.restore();return
+     c.rotate(-t*7);crescent(P,61,-2,4.8,20,t);c.restore();return
    }
    if(k==='launch'||k==='air'){
      c.translate(-14,0);c.scale(1,k==='launch'?-1:1);
      c.rotate(-.75+step*.89);c.scale(1,.92);
-     crescent(P,r*.96,-.63,2.36,62);
+     crescent(P,r*.96,-.63,2.36,62,t);
      if(f.id===36)bolt(48,16,r-60,268,12,65,P,13)
    }else if(k==='crush'){
      c.translate(-15,22);c.rotate(step*.55-.25);
-     crescent(P,r,-1.9,2.37,63);
+     crescent(P,r,-1.9,2.37,63,t);
      bolt(r-150,-280,r-38,95,16,76,P,f.id)
    }else if(k==='spin'){
      c.rotate(.06);c.scale(1,.34);
-     crescent(P,r+60,step*T,4.7,74);slash(r+96,step*T+M,4.8,28,P[1])
+     crescent(P,r+60,step*T,4.7,74,t);slash(r+96,step*T+M,4.8,7,P[1]+'ab')
    }else if(k==='drain'){
-     c.rotate(-.6*step);c.scale(1,.67);crescent(P,r,-1.9,4,59);
+     c.rotate(-.6*step);c.scale(1,.67);crescent(P,r,-1.9,4,59,t);
      for(let i=0;i<4;i++){
        const x=r*(1-step);glow(x,(i-2)*41+S(8*t)*31,42,'#f7abff','#ff48af00')
      }
    }else{
      c.scale(1,f.sign);c.rotate(-.52+step*.67);
      c.scale(1,k==='cut'?.38:.63);
-     crescent(P,r*(.93+.09*step),-1.91,3.67,k==='cut'?37:57);
+     crescent(P,r*(.93+.09*step),-1.91,3.67,k==='cut'?37:57,t);
      if(k==='flurry'||k==='counter'){
-       c.rotate(.27);slash(r-17,-2,3.46,13,P[2]);slash(r+2,-2,3.5,9,P[1])
+       c.rotate(.27);slash(r-17,-2,3.46,3.5,P[2]);slash(r+2,-2,3.5,4,P[1])
      }
    }
  }
  function impact(f,P,t){
    const [dark,mid,hot]=P,force=f.force,ult=force>1.7;
-   const spread=1-(1-t)**3,r=(70+88*spread)*force;
+   const spread=1-(1-t)**3,r=(23+120*spread)*force;
    if(ult){
      c.save();c.rotate(-.58);c.scale(1,.51);
-     crescent(P,360+t*105,-3,5.7,67);c.restore();
-     for(let i=0;i<3;i++)bolt(i*145-195,-395,(i-1)*98,139,17,91,P,i*17)
+     crescent(P,360+t*105,-3,5.7,67,t);c.restore();
+     for(const d of sides)bolt(d*192,-362,d*83,129,17,84,P,d>0?29:11)
    }
-   if(t<.69){
-     c.save();c.globalAlpha*=cap(1-t/.69);
-     glow(0,0,r,dark+'c0',dark+'00');
-     for(let i=0;i<10;i++){
-       const s=R(i+f.id),a=(i+.46*s)*T/10+f.id*.66,
-         n=(.72+s)*r*.71,w=11*force,x=C(a),y=S(a)*.77;
-       path([-y*w,x*w,x*n,y*n,y*w,-x*w],i%2?mid:hot)
+   if(t<.68){
+     c.save();c.globalAlpha*=cap(1-t/.68);
+     glow(0,0,44+force*33,dark+'80',dark+'00');
+     glow(0,0,17+force*24,mid+'a5',mid+'00');
+     // Broken, elliptical shock front. Leave the centre open for the hit pose.
+     c.rotate(-.47);c.scale(1,.65);
+     for(let i=0;i<7;i++){
+       const a=R(i+f.id)*T+t*(i%2?3:-2.5),d=r*(.84+.47*R(i+9));
+       slash(d,a,.67+R(i+3),1.5+R(i)*3.3,i%2?hot:mid,2);
+       slash(d+5,a+.18,.86,1.2,mid+'bf')
      }
-     c.scale(1,.75);c.rotate(-.64);
-     slash(r*.91,t*6,4.91,6,hot);slash(r*.83,t*6+M,4,9,mid);
      c.restore()
    }
-   c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=cap(1-1.75*t);
-   gleam(P,r*1.14,-.31);
-   c.restore();
-   spray(P,t,249*force,Math.ceil(force*29),f.id+6)
+   if(t<.45){
+     c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=cap(1-t/.45);
+     gleam(P,37+force*32,-.31);c.restore()
+   }
+   spray(P,t,212*force,Math.ceil(36*force),f.id+6,!f.guard)
  }
  function projectile(o){
    const P=pal(o.owner.id),[dark,mid,hot]=P;
@@ -297,7 +327,7 @@ const BattleFX=(()=>{
      for(let i=0;i<13;i++){
        const l=(i%3+1)*56+R(i)*84,d=u.mode==='dash'?u.dx:u.face;
        const y=-16-i*16,x=-d*(27+i*2);
-       path([x,y+6,x-d*l,y+4,x-d*l*1.22,y-5,x,y-3],fade(x,y,x-d*l,y,[P[1]+'bf',P[0]+'00']))
+       brush(x,y,x-d*l*1.22,y-6,7*S(i+tick*9),2+2*R(i),fade(x,y,x-d*l,y,[P[1]+'bc',P[0]+'00']))
      }
    }
    if(wind||special||full){
@@ -313,7 +343,7 @@ const BattleFX=(()=>{
      if(burst){
        for(let j=0;j<16;j++){
          let f=(R(j)+tick*(1+R(j+4)))%1,x=(R(j+3)-.5)*257,y=f*372;
-         path([x-4,-y+93,x,-y,x+4,-y+97],fade(0,-y,0,-y+93,[P[1],P[0]+'00']))
+         brush(x+S(j)*19,-y+95,x,-y,14*C(j+f*6),3,fade(0,-y,0,-y+93,[P[1],P[0]+'00']))
        }
      }
    }

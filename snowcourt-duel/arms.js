@@ -43,12 +43,21 @@ function equip3D(m,u,s,off=false){
    }
  }
  function tuft(y,scale=1,col=accent,hi=strand){
-   for(let i=-5;i<=5;i++){
-     let x=i*1.15,j=i+5;
-     const pt=(Y,z,r)=>[x*(1-Y*.024),y+Y*scale,z*scale,r*scale];
-     let c=i%3===2?hi:i<0?'#991029':col;
-     fold([pt(1,0,1.4),pt(-9,-6-j*.4,2.3),pt(-20,-7-j*.95,2.5),pt(-34-j,-3-j*.36,1.4),pt(-45-j*2,-8-j*1.1,0)],c,i%4===1?hi:col,.46)
+   // Silk is bound at the collar, fans out into separate locks, then curls.
+   const thread=col==='#ec2133'||col==='#cc0f25'?'#ff7771':hi;
+   for(let i=-7;i<=7;i++){
+     let j=i+7;
+     const phase=sn(2.05*j),long=41+10*cs(.33*j)+j*.61;
+     const shape=[];
+     for(let d=0;d<=7;d++){
+       let t=d/7,f=sn(t*pi);
+       const x=i*(.65+1.1*t)+1.7*f*phase;
+       const z=-(2+12.5*t+9.5*f+j*(.16+.38*t))+t*7*sn(7*t+phase*.72)+phase*(2+5*t);
+       shape.push([x*scale,y-long*t*scale,z*scale,(.93+.95*f)*(1-t**4)*scale])
+     }
+     fold(shape,i%5===0?thread:i<0?'#a6142c':col,j%4===0?hi:col,.43)
    }
+   ring(y,6.1*scale,b,3.9);ring(y+1.7,6.28*scale,l,1.25)
  }
  function handle(low,top,col=metal){
    // Joined shell, bronze ferrules, socket, ridged grip and a faceted counterweight.

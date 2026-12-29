@@ -168,6 +168,10 @@ async function load(){
  const loading=['heroes','dragon','court',...packNames].map(async k=>{
    let img=art[k]=new Image();img.src=k+'.webp'+(packNames.includes(k)?'?v=80':'');await img.decode()
  });
+ loading.push((async()=>{
+   const img=new Image();img.src='chasing.webp';
+   try{await img.decode();art.chasing=img}catch{}
+ })());
  // Retry a failed image once without making the title art a prerequisite for play.
  loading.push((async()=>{
    const img=$('title');art.title=img;
