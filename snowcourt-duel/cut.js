@@ -456,7 +456,7 @@ function drawUltimate(c, s, art) {
     const leap=crush?69*sin(pi*ramp(.68,1.37)):k==='launch'?98*sin(pi*ramp(1.11,1.75)):0,
       hx=cx+145-58*wind+(caster?-99:thrust?360:tyrant?101:128)*drive-242*(1-charge),
       hy=723-leap+14*sin(5*t)+26*blow,
-      scale=(id===36?1.68:1.88)-.08*wind+.25*drive;
+      scale=(id===36?1.60:1.81)*Math.min(1,338/Forge.stature(id))-.08*wind+.22*drive;
     weather();
     if(tyrant||flower){
       const x=911+71*wind-106*blow,y=355+34*drive;

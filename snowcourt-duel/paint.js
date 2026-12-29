@@ -78,8 +78,10 @@ function glow(x,y,r,inside,edge){
 function streak(x,y,x2,y2,width,col){
  c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=col;c.lineWidth=width;c.stroke()
 }
+function modelScale(u){return 1.045+u.y*.00061}
+function contactHeight(u){return inkMode?135:Forge.stature(u.id)*.535*modelScale(u)}
 function spawn(type,u,life,props={}){
- fx.push({type,id:u.id,x:u.x,y:base(u)-u.h-135,dir:u.face,col:color(u),age:0,life,...props})
+ fx.push({type,id:u.id,x:u.x,y:base(u)-u.h-contactHeight(u),dir:u.face,col:color(u),age:0,life,...props})
 }
 function onEvent(name,u,arg){
  const play=k=>FX.play(k,u,arg);
@@ -97,7 +99,7 @@ function onEvent(name,u,arg){
   case 'cast':spawn('cast',u,.34,{x:u.x+u.face*105});play('cast');break;
   case 'warn':spawn('banner',u,.53,{side:u.i,text:u.i!==(g.local||0)?'绝技来袭  ·  格挡或闪避':u.ult});play('warn');break;
   case 'guard':
-    spawn('float',u,.66,{text:arg?'精准格挡':'格挡',y:base(u)-207,x:u.x+u.face*87});
+    spawn('float',u,.66,{text:arg?'精准格挡':'格挡',y:base(u)-u.h-contactHeight(u)-72,x:u.x+u.face*87});
     spawn('impact',u,.37,{guard:true,force:arg?1:.7,x:u.x+u.face*91});
     play('guard');break;
   case 'hit':{
@@ -110,7 +112,7 @@ function onEvent(name,u,arg){
     for(const f of fx)if(f.power&&f.side===u.i){
       f.y-=35;f.x-=u.face*27
     }
-    spawn('float',u,.62,{text:'−'+arg.dmg,y:base(u)-u.h-231,x:u.x-u.face*129,col:'#ffeb9e',power:force,side:u.i});
+    spawn('float',u,.62,{text:'−'+arg.dmg,y:base(u)-u.h-contactHeight(u)-96,x:u.x-u.face*129,col:'#ffeb9e',power:force,side:u.i});
     play(rumble>8?'heavy':'hit');break
   }
   case 'skill':
@@ -139,8 +141,8 @@ function pose(u){
 }
 function fighter(u,home,spacing){
  const p=pose(u),dir=u.face*(u.id===1?-1:1);
- const img=art[inkPacks[u.id]],scale=inkMode?(home?1.077:.87+u.y*.00084):(home?435/Forge.height(u.id):1.065+u.y*.00061);
- const feet=home?609:base(u);
+ const img=art[inkPacks[u.id]],scale=inkMode?(home?1.077:.87+u.y*.00084):(home?435/Forge.height(u.id):modelScale(u));
+ const feet=home?609:base(u),pivot=Forge.stature(u.id)*.459;
  const stand=inkMode||u.hp<=0?1:clamp(((u.len||.76)-u.t)/.165,0,1);
  const bob=!inkMode?0:p===0?Math.sin(tick*2.9+u.i*2.3)*2.3:u.mode==='walk'?-Math.abs(Math.sin(u.walk*3.14))*9:0;
  let drawn=false;function draw(x,y){
@@ -148,7 +150,7 @@ function fighter(u,home,spacing){
    c.save();c.translate(x,y);c.scale(u.face,1);
    if(u.mode==='fall'&&u.t>.075){
     let q=clamp((u.t-.075)*5,0,1)*stand;
-    c.translate(0,-133*scale);c.rotate(-q*1.47);c.translate(0,133*scale)
+    c.translate(0,-pivot*scale);c.rotate(-q*1.47);c.translate(0,pivot*scale)
    }
    Forge.draw(c,home?{...u,show:true}:u,0,0,scale,home?.64:.937,tick,drawn,spacing);drawn=true;
    c.restore();return
@@ -164,7 +166,7 @@ function fighter(u,home,spacing){
  if(u.mode==='dash'||u.mode==='windup'){
    for(let i=2;i>0;i-=2){c.save();c.globalAlpha=.38-i*.095;draw(u.x-(u.mode==='dash'?u.dx:u.face)*i*47,feet-u.h);c.restore()}
  }
- let drop=u.mode==='fall'?clamp((u.t-.07)*5,0,1)*(inkMode?88:104*scale)*stand:0;
+ let drop=u.mode==='fall'?clamp((u.t-.07)*5,0,1)*(inkMode?88:(pivot-29)*scale)*stand:0;
  if(u.flash>.03)c.filter='brightness(1.14)';
  draw(u.x,feet-u.h+bob+drop);c.filter='none';
  if(u.burn>0){c.save();c.globalCompositeOperation='lighter';for(let j=0;j<7;j++){let q=(tick*2+j*.31)%1;glow(u.x+54*Math.sin(j*2),feet-u.h-q*160,40,'#ff54157c','#ff5f0000')}c.restore()}
@@ -290,7 +292,7 @@ function paint(game,phase,dt){
  cam.zoom=mix(cam.zoom,zoom,Math.min(1,dt*5.7));
  const edge=720/cam.zoom;
  cam.x=mix(cam.x,clamp((p.x+b.x)*.5,edge,1440-edge),Math.min(1,dt*9));
- cam.x=clamp(cam.x,edge,1440-edge);cam.y=mix(cam.y,home?405:clamp(411+(p.y+b.y)*.397-(p.h+b.h)*.39,405/cam.zoom,810-405/cam.zoom),Math.min(1,dt*7));
+ cam.x=clamp(cam.x,edge,1440-edge);cam.y=mix(cam.y,home?405:clamp((inkMode?411:392)+(p.y+b.y)*.397-(p.h+b.h)*.39,405/cam.zoom,810-405/cam.zoom),Math.min(1,dt*7));
  cam.y=clamp(cam.y,405/cam.zoom,810-405/cam.zoom);
  c.save();c.translate(720+(Math.random()-.5)*rumble,405+(Math.random()-.5)*rumble);
  c.scale(cam.zoom,cam.zoom);c.translate(-cam.x,-cam.y);rumble*=Math.exp(-12*dt);

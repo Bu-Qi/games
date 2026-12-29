@@ -250,7 +250,8 @@ const BattleFX=(()=>{
  function projectile(o){
    const P=pal(o.owner.id),[dark,mid,hot]=P;
    const k=o.kind,fire=k==='fire',arrow=k==='bolt'||k==='spread',t=tick*12;
-   c.save();c.translate(o.x,base(o)-131);c.scale(o.dir,1);
+   const flight=inkMode?131:contactHeight(o.owner)+13;
+   c.save();c.translate(o.x,base(o)-flight);c.scale(o.dir,1);
    c.rotate(Math.atan2(o.vy||0,o.speed));
    let width=arrow?11:fire?37:28;
    glow(0,0,width*1.96+38,mid+'f0',dark+'00');
@@ -258,7 +259,7 @@ const BattleFX=(()=>{
    // The wake flutters independently of the head. Fragments shed outwards
    // and slow down in the slipstream while a colored reflection follows below.
    c.save();c.rotate(-Math.atan2(o.vy||0,o.speed));
-   c.translate(0,131);c.scale(1,.17);c.globalCompositeOperation='lighter';
+   c.translate(0,flight);c.scale(1,.17);c.globalCompositeOperation='lighter';
    glow(0,0,140,mid+(arrow?'63':'ab'),dark+'00');c.restore();
    for(let i=0;i<(arrow?9:28);i++){
      let d=(tick*(1.52+R(i)) + R(i+66))%1;
@@ -337,7 +338,7 @@ const BattleFX=(()=>{
      c.save();c.scale(1,.24);glow(0,0,rad*1.25,P[1],P[0]+'00');
      seal(P,rad,tick*1.52);c.restore();
      if(wind||special&&['orb','bolt','fire','spread'].includes(u.kind)){
-       c.save();c.translate(-u.face*47,-146);c.scale(.74,1);
+       c.save();c.translate(-u.face*47,inkMode?-146:-contactHeight(u));c.scale(.74,1);
        glow(0,0,221,P[0]+'c6',P[0]+'00');seal(P,rad*.94,-tick*2);c.restore()
      }
      if(burst){
@@ -351,7 +352,7 @@ const BattleFX=(()=>{
  }
  function shield(u){
    let P=u.mode==='block'?hue[7]:pal(u.id);
-   c.save();c.translate(u.x+u.face*91,base(u)-138);c.scale(u.face*.44,1);
+   c.save();c.translate(u.x+u.face*91,base(u)-(inkMode?138:contactHeight(u)));c.scale(u.face*.44,1);
    glow(0,0,137,P[1]+'50',P[0]+'00');seal(P,122,tick*1.74);
    slash(131,-1.55,3.1,11,P[2]);c.restore()
  }

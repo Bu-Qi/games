@@ -844,6 +844,85 @@ const Forge=(()=>{
   const heavy=[3,15,16,19,22,33,38,40,43,45].includes(id),slender=[1,9,11,13,20,25,26,31,37,46].includes(id);
   return {main:shade(main,.88),metal,trim:shade(trim,.946),gem,dark:shade(metal,.48),skin,heavy,slender,bulk:heavy?1.2:slender?.87:1, robe:[1,6,9,12,13,24,25,31,32,37,39,41].includes(id)}
  });
+ // Proportions are art direction for the roster, in model space. Height is
+ // measured from the sole to the skull, excluding plumes, crowns and hair.
+ // Stature, heads tall, shoulder joint span, hip height %, torso girth %,
+ // half step and forward inclination. Positions follow roster.js.
+ const measurements=[
+   [349,7.42,79,52.9,102,54, 6], // 关羽
+   [334,7.38,67,53.1, 84,30, 2], // 诸葛亮
+   [339,7.48,73,53.6, 90,51, 8], // 赵云
+   [342,7.09,84,51.9,111,56,10], // 张飞
+   [340,7.43,74,53.5, 93,52, 7], // 马超
+   [325,7.15,73,52.1, 97,41, 6], // 黄忠
+   [330,7.25,71,52.5, 94,38, 4], // 刘备
+   [334,7.47,71,53.9, 89,48, 7], // 姜维
+   [343,7.30,78,52.8,101,52, 9], // 魏延
+   [314,7.05,66,52.0, 90,32, 5], // 庞统
+   [337,7.38,76,53.3, 97,50, 7], // 关平
+   [321,7.46,65,54.1, 83,42, 6], // 关银屏
+   [319,7.11,70,52.2, 95,35, 3], // 曹操
+   [333,7.36,67,53.2, 83,31, 4], // 司马懿
+   [341,7.36,76,53.0, 96,49, 6], // 张辽
+   [346,7.04,86,51.7,114,57, 9], // 许褚
+   [350,7.18,85,52.4,110,55, 9], // 典韦
+   [338,7.26,78,52.7, 99,47, 9], // 夏侯惇
+   [335,7.34,74,53.1, 93,42, 5], // 夏侯渊
+   [342,7.21,81,52.3,105,54, 7], // 徐晃
+   [332,7.51,68,54.2, 85,44, 9], // 张郃
+   [331,7.29,74,52.9, 94,46, 5], // 于禁
+   [332,7.12,80,52.0,106,48, 8], // 曹仁
+   [330,7.37,69,53.4, 88,41, 4], // 曹丕
+   [331,7.24,72,52.6, 95,38, 4], // 孙权
+   [335,7.52,70,53.6, 87,39, 4], // 周瑜
+   [315,7.48,61,54.4, 78,36, 4], // 孙尚香
+   [339,7.40,75,53.3, 94,52, 8], // 孙策
+   [340,7.26,78,52.7,100,47, 6], // 孙坚
+   [345,7.39,79,53.0, 98,51, 8], // 太史慈
+   [337,7.28,77,52.9, 99,50,10], // 甘宁
+   [328,7.45,66,53.8, 84,33, 4], // 陆逊
+   [336,7.31,74,53.1, 93,49, 7], // 吕蒙
+   [329,7.07,78,51.9,103,49, 8], // 黄盖
+   [342,7.28,79,52.7,100,51, 9], // 周泰
+   [334,7.47,72,53.8, 91,48, 9], // 凌统
+   [356,7.55,82,53.2,101,57, 6], // 吕布
+   [313,7.55,59,54.7, 75,32, 3], // 貂蝉
+   [337,7.02,81,51.4,117,46, 5], // 董卓
+   [333,7.26,72,52.7, 94,37, 3], // 袁绍
+   [346,7.17,83,52.2,107,54, 8], // 华雄
+   [322,7.16,66,52.6, 85,30, 6], // 张角
+   [341,7.27,79,52.6,100,52, 7], // 颜良
+   [345,7.11,84,52.1,109,56, 9], // 文丑
+   [335,7.40,72,53.3, 90,48, 5], // 公孙瓒
+   [344,7.03,85,51.6,113,57,10], // 孟获
+   [323,7.44,66,54.0, 86,44, 8], // 祝融
+   [338,7.26,76,52.6, 98,49, 6]  // 马腾
+ ];
+ const physiques=measurements.map(([stature,heads,span,ratio,girth,step,lean],id)=>{
+   const head=stature/heads,hip=stature*ratio/100,neck=stature-hip-head*55/103;
+   const body=girth/100,size=stature/335,spanScale=span/80;
+   const heavy=styles[id].heavy,woman=[11,26,37,46].includes(id);
+   const arm=stature*(heavy?.313:woman?.305:.309);
+   // The two hip sockets lie below the centre of the belt. A few extra
+   // units allow for lateral separation of the feet at full height.
+   const leg=hip-4-13+4.7,thigh=leg*(heavy?.518:.51);
+   return {stature,hip,head,neck,arm,leg,thigh,span,body,size,step,lean:lean*.0174533,
+     upper:neck/131.5,shoulder:span*.5,armour:spanScale*(woman?.82:heavy?.894:.882),
+     pelvis:woman?.835:body*.59+.37,limb:body*.76+.18*size,
+     boot:(woman?.887:heavy?1.015:.965)*size,
+     ankle:woman?13:heavy?17:15.2,stance:(woman?17:heavy?25:21)*size}
+ });
+ // Two bones meet at a point on the circle perpendicular to the joint axis.
+ // The pole vector selects the side of the axis the joint bends toward.
+ function hinge(A,B,target,length,endLength){
+   const delta=sub(B,A),distance=Math.hypot(...delta)||.0001,axis=mul(delta,1/distance);
+   const dot=target[0]*axis[0]+target[1]*axis[1]+target[2]*axis[2];
+   const offset=(length*length-endLength*endLength+distance*distance)/(2*distance);
+   const curve=Math.sqrt(Math.max(0,length*length-offset*offset));
+   const normal=norm(sub(target,mul(axis,dot)));
+   return plus(plus(A,mul(axis,offset)),mul(normal,curve))
+ }
+
  class Mesh{
   constructor(){this.v=[];this.ix=[];this.cache=new Map()}
   tri(a,b,c,col){
@@ -1035,7 +1114,17 @@ const Forge=(()=>{
   make('head',()=>head3D(m,u,s));
   make('weapon',()=>equip3D(m,u,s,false));
   if(['dualJi','dualSword','claws','shield'].includes(u.type))make('second',()=>equip3D(m,u,s,true));
-  make('body',()=>armour3D(m,u,s,'body'));
+  make('body',()=>{
+    armour3D(m,u,s,'body');
+    const tailor=(s.heavy?.064:0)+(u.id===38?.079:0)-(ladyCut(u.id)?.069:0);
+    function ladyCut(id){return [11,26,37,46].includes(id)}
+    // Taper the actual lower cuirass and sash together, keeping relief attached.
+    for(let i=0;i<m.v.length;i+=3){
+      const y=m.v[i+1],q=cl((58-y)/34);
+      m.v[i]*=1+q*tailor;
+      m.v[i+2]*=1+q*(tailor+(u.id===38?.082:0))
+    }
+  });
   const has=(...ids)=>ids.includes(id),lady=has(11,26,37,46),sage=has(1,9,13,31,37,41);
   const steel=has(1,2,5,7,8,13,17,18,23,32,44),band=steel?'#d9edff':trim;
   const plate=id===2?'#7692b5':id===36?'#402936':id===4?'#d6d9df':metal;
@@ -1421,7 +1510,7 @@ const Forge=(()=>{
    const timed=!gpu&&!u.show&&scale<=1.5&&typeof window!=='undefined';
    const start=timed?performance.now():0;
    if(!gpu)S=timed?Math.min(quality,resolution):quality;
-   let p=built.get(u.id)||build(u),s=styles[u.id],b=s.bulk*(s.heavy?.965:s.slender?.95:.978),mode=u.mode,t=u.t||0;
+   let p=built.get(u.id)||build(u),s=styles[u.id],rig=physiques[u.id],b=rig.body,mode=u.mode,t=u.t||0;
    if(!gpu){
      for(let row=lowY;row<=highY;row++){
        let start=row*W+lowX,end=row*W+highX+1;
@@ -1460,67 +1549,87 @@ const Forge=(()=>{
    const evade=sprint?sin(cl(t/.27)*PI)**.7:0;
    const pivot=show?0:sage?.22:bow?.16:shield?.44:pole?.34:twin?.43:.28;
    const dip=guard?1:0,drive=cast?.15:up?.35:rush?1.24:air?.55:finisher?1.2:1;
-   const rest=show?(s.heavy?158:lady?170:166):sage?158:bow?149:s.heavy?130:lady?145:138;
-   const floor=rest+beat*(show?1:2.4)+(running?7+Math.abs(step)*11:0)
-     -dip*20-evade*36-14*pain-(up?29:crush||finisher?-12:16)*wind-(up?-10:drive*22)*slash;
-   const tip=(show?-.05:sage?.045:bow?.067:.145)+.017*sway+.145*dip+.47*evade+(running?.19:0)
-     -recoil*(down?.31:.535)+(up?.24:-.19)*wind+(up?-.16:drive*.33)*slash;
-   const yaw=-pivot+.031*beat-.22*step-.34*wind+(cast?bow?-.39:.24:high?-.17:.37)*slash-.16*trail+.28*recoil;
+   // A sword guard, a spear lunge and a scholar's stance use the same
+   // anatomical landmarks. The soles and the lengths of the bones are fixed.
+   const {size,hip:hipY,upper,leg,arm,limb,shoulder:acromion}=rig;
+   const stride=show?rig.step*.54:rig.step;
+   const slide=cl(spacing)*(show||air||sprint?0:1);
+   const push=drive*slash,loading=wind*(up?1:crush||finisher?-.22:.55);
+   const stanceDrop=show?1.5:2+.0033*stride*stride+(s.heavy?3.5:sage||lady||bow?-.4:1.65);
+   const load=(dip*17+evade*31+12*pain+loading*18+(up?-4:push*20))*size;
+   const stand=hipY-stanceDrop+beat*(show?.82:1.46);
+   const restY=running?hipY-(18-8*Math.abs(step))*size:stand;
+   const rollBody=(show?.025:0)+.011*beat-.119*wind+.071*slash-.104*recoil;
+   const tip=(show?-.028:rig.lean)+.012*sway+.144*dip+.46*evade+(running?.155:0)
+     -recoil*(down?.29:.467)+(up?.226:-.16)*wind+(up?-.138:drive*.302)*slash;
+   const yaw=-pivot+.024*beat-.19*step-.30*wind+(cast?bow?-.35:.20:high?-.158:.345)*slash-.146*trail+.245*recoil;
    const ax=xf([0,0,0],0,angle+turn);
-   const pelvis=[-step*3-6*wind+2*beat,floor,show?0:2.9*sway-6+drive*slash*29-wind*20+10*evade-13*recoil];
-   const spine=xf(pelvis,tip,yaw,(show?.037:0)+.014*beat-.14*wind+.084*slash-.13*recoil);
-   const hip=chain(ax,spine);
-   drawMesh(p.body,chain(hip,xf([0,0,0],0,0,0,b,1.108,b)));
-   const compress=cl((147-floor)/49);
-   drawMesh(p.skirt,chain(ax,xf(pelvis,-.03-.19*slash-.09*step,-.09+.34*yaw,.016*sway,b,(1.11-.3*compress),b)));
+   const pelvis=[(-step*2.2-5*wind+1.57*beat)*size,restY-load,
+     show?0:size*(2.2*sway-4.6+(24-11*slide)*push-wind*14+9*evade-9*recoil)];
+   const legs=[];
+   for(let side of [-1,1]){
+     const front=side===1;
+     const lift=running?Math.max(0,side*cos(phase))**1.65:0;
+     const pitch=.484*lift-(running?.138*side*step:0)+(air?(front?.18:.52):0);
+     const toe=show?(front?.22:-1.115):running?side*.17-slide*.55:
+       front?.25-.57*slide+.096*wind:-1.64-.12*dip-.09*slash;
+     const dz=front?stride+push*29+dip*7:stride+wind*7;
+     const forward=running?step*side*49*(1-.46*slide):front?
+       lerp(dz,16+push*7,slide)+evade*23:-(dz+6*slide+evade*19);
+     const spread=(running?16:show?rig.stance*.84:rig.stance+(sprint?6:0))-(front?3*slide:0);
+     const shoe=xf([0,0,0],pitch,toe,0,rig.boot*.827,1,rig.boot*.94);
+     let minY=-13;
+     if(pitch){
+       const v=p.boot.v;minY=Infinity;
+       for(let j=0;j<v.length;j+=3)minY=Math.min(minY,v[j]*shoe[1]+v[j+1]*shoe[4]+v[j+2]*shoe[7])
+     }
+     const foot=[side*spread,-minY+size*(lift*32+(air?front?52:19:0)),forward];
+     const socket=[side*rig.ankle,-4,side*(show?1:4.8)];
+     // Set the pelvis within the reach of BOTH legs before posing the chest.
+     const dx=foot[0]-socket[0]-pelvis[0],dz2=foot[2]-socket[2]-pelvis[2];
+     const ceiling=foot[1]-socket[1]+Math.sqrt(Math.max(0,(leg-.55)**2-dx*dx-dz2*dz2));
+     pelvis[1]=Math.min(pelvis[1],ceiling);
+     legs.push({side,foot,socket,toe,shoe,lift})
+   }
+   const floor=pelvis[1],spine=xf(pelvis,tip,yaw,rollBody);
+   const hip=chain(ax,spine),compress=cl((hipY-floor-9)/50);
+   drawMesh(p.body,chain(hip,xf([0,0,0],0,0,0,b,1.108*upper,b*.92+.06)));
+   const hem=(sage||s.robe?.983:lady?.89:.898)*size;
+   drawMesh(p.skirt,chain(ax,xf(pelvis,-.04-.16*slash-.07*step,-.079+.29*yaw,.013*sway,
+     rig.pelvis*(sage?.945:.972),hem*(1-.22*compress),rig.pelvis*.905)));
    const gust=cl((running?.72:show?.07:.22)+.83*evade+.21*wind+.62*slash+.34*trail+.13*dip+.058*sway);
-   flutter=2*(time*2.7+u.id*.78);
-   pressure=.82+.88*gust;
+   flutter=2*(time*2.7+u.id*.78);pressure=.82+.88*gust;
    for(let e of [-1,1]){
      const flow=sin(time*4.7+u.id+.8*e);
-     drawMesh(p['train'+e],chain(ax,xf(pelvis,.08+gust*.57+.076*flow,.13*e+.21*trail+.22*yaw,.08*e*sway,b,1-.15*compress,b)));
-     drawMesh(p['scarf'+e],chain(hip,xf([0,92,-13],-.9*tip+.26*gust+.13*flow+.1,-yaw*.52+.19*e+.11*sway,e*.24+.19*flow,b,b,b)))
+     drawMesh(p['train'+e],chain(ax,xf(pelvis,.08+gust*.57+.076*flow,.13*e+.21*trail+.22*yaw,.08*e*sway,
+        rig.pelvis*.89,size*.91*(1-.15*compress),b*.94)));
+     drawMesh(p['scarf'+e],chain(hip,xf([0,92*upper,-13*b],-.9*tip+.26*gust+.13*flow+.1,
+       -yaw*.52+.19*e+.11*sway,e*.24+.19*flow,b*.89,upper*.85,.91*size)))
    }
    const capeTilt=.44*gust+.045*sin(time*2+u.id)-tip*.84+.18*recoil;
-   drawMesh(p.cape,chain(hip,xf([0,89,-18*b],capeTilt,-.12+.11*sway-.44*yaw,-.085+.095*sin(time*2.4)-.14*trail,b*1.025,1-.11*compress,1.06)));
-   const hs=lady?.479:s.heavy?.53:.505;
-   drawMesh(p.head,chain(hip,xf([0,131.5,2.5],-.84*tip-.19*recoil+.019*beat-.015,
-     (show?-.14:-.275)-.91*yaw+.034*sway+.12*recoil,-.035+.027*beat+.085*wind-.09*slash,hs*.95,hs*1.043,hs)));
-   // Two-link IK with the knee constrained to bend in the toe direction.
-   // The stance foot stays on the floor. Only the passing foot rolls off it.
-   function joint(A,B,target,r){
-     const delta=sub(B,A),axis=norm(delta),proj=target[0]*axis[0]+target[1]*axis[1]+target[2]*axis[2];
-     const depth=Math.sqrt(Math.max(16,r*r-.25*(delta[0]**2+delta[1]**2+delta[2]**2)));
-     return plus(vMix(A,B,.5),mul(norm(sub(target,mul(axis,proj))),depth))
-   }
-   for(let side of [-1,1]){
-     const front=side===1,H=plus(pelvis,[side*16*b,-4,side*6]);
-     const stride=show?(sage?16:lady?32:43):sage?45:bow?57:shield?75:68;
-     const lift=running?Math.max(0,side*cos(phase))**1.65:0;
-     const pitch=.49*lift-(running?.16*side*step:0)+(air?(front?.18:.52):0);
-     const close=show||air||sprint?0:spacing;
-     const toe=running?side*.23-close*.74:front?.31-.91*close:-1.47;
-     const foot=[side*(running?20:show?lady?19:sage?20:26:30)*b,13+Math.max(pitch*24,-pitch*11)+lift*37+(air?front?57:20:0),
-       side*(running?step*60:stride+evade*23)+(front?(drive*26*slash+12*dip):0)];
-     // Shorten the leading step and open the toe toward the camera at
-     // grappling distance. Only the visual pose changes, never the hit test.
-     if(close>0){
-       if(running)foot[2]*=1-close*.47;
-       else if(front){
-         foot[2]=lerp(foot[2],21+7*slash,close);
-         foot[0]-=5*close
-       }else foot[2]-=11*close
+   drawMesh(p.cape,chain(hip,xf([0,89*upper,-18*b],capeTilt,-.12+.11*sway-.44*yaw,
+     -.085+.095*sin(time*2.4)-.14*trail,b*.93,size*(1-.11*compress),1.014*size)));
+   const hs=rig.head/103;
+   drawMesh(p.head,chain(hip,xf([0,rig.neck,3.4*b],-.84*tip-.19*recoil+.019*beat-.015,
+     (show?-.14:-.275)-.91*yaw+.034*sway+.12*recoil,-.035+.027*beat+.085*wind-.09*slash,
+     hs*(lady?.87:.902),hs,hs*.935)));
+   for(const {side,foot,socket,toe,shoe,lift} of legs){
+     const H=plus(pelvis,socket);
+     const direction=toe+(side===1?-.02:.18);
+     const knee=hinge(H,foot,[sin(direction),0,cos(direction)],rig.thigh,leg-rig.thigh);
+     function segment(a,end,girth){
+       const y=sub(end,a),x=norm(cross(y,[sin(toe),0,cos(toe)])),v=norm(cross(x,y));
+       return chain(ax,[...mul(x,girth),...y,...mul(v,girth),...a])
      }
-     const knee=joint(H,foot,[sin(toe),0,cos(toe)],show?(lady?81:78):80);
-     const leg=(a,z)=>{const y=sub(z,a),x=norm(cross(y,[sin(toe),0,cos(toe)])),v=norm(cross(x,y));
-       return chain(ax,[...mul(x,b),...y,...mul(v,b),...a])};
-     drawMesh(p.thigh,leg(H,knee));drawMesh(p.shin,leg(knee,foot));
-     drawMesh(p.knee,chain(ax,xf(knee,0,toe*.85,0,b,1,b)));
-     const shoe=chain(ax,xf(foot,pitch,toe,0,b*.85,1,b*.94));
-     drawMesh(p.boot,shoe);
-     const pad=vec(shoe,0,-12,7);
+     drawMesh(p.thigh,segment(H,knee,limb*1.034));drawMesh(p.shin,segment(knee,foot,limb*.963));
+     drawMesh(p.knee,chain(ax,xf(knee,0,toe*.85,0,limb,.96*size,limb)));
+     shoe[9]=foot[0];shoe[10]=foot[1];shoe[11]=foot[2];
+     const placed=chain(ax,shoe);
+     drawMesh(p.boot,placed);
+     const pad=vec(placed,0,-12,7);
      contacts.push([pad[0],pad[2]*.103,cl(1-lift*1.65)])
    }
+
    // Weapon keyframes are relative to the pelvis, independent of torso lean.
    // The guide hand slides along the shaft instead of reaching through it.
    const arch=bow,rod=pole||hammer,shaft=rod&&!(show&&u.id===36);
@@ -1534,12 +1643,16 @@ const Forge=(()=>{
      twist=.78;
      if(hammer)h=[-35*b,31+beat*2,28];
      if(show){h=[-54*b,10+beat*2,32];twist=1.11}
+     if(kind==='hammer'){
+       h=show?[-43*b,9+beat,49]:[-27*b,25+beat*2,42];
+       a+=.09;twist=show?.82:.59
+     }
      if(show&&u.id===36){h=[-62*b,21+beat*2,21];a=.34;twist=-1.38}
      if(show&&u.id===2){h=[-54*b,33+beat,22];a=1.71;twist=1.23}
    }else if(staff){
      h=[-63,31+beat,12];a=.18;twist=-.82
    }else if(fan){
-     h=[-35*b,27+beat,48];a=1.07;twist=1.08;off=[35,35,32]
+     h=[-38*b,19+beat,46];a=1.18;twist=1.08;off=[35,34,32]
    }else if(bow){
      h=[32*b,43+beat,76];a=.135;twist=.8
    }else if(chainArm){
@@ -1589,32 +1702,53 @@ const Forge=(()=>{
      }
    }
    if(shield){off=[39,47,guard?94:62];offA=.09;offTwist=.05}
-   const length=pole?(show?(u.id===36?1.09:1.19):1.14):1;
-   let reach=lerp(hammer?(kind==='hammer'?47:61):guard?61:77-21*wind,40,slash);
-   const grip=xf(plus(pelvis,h),a,twist,roll,1,length,1);
+   // Reach from the shoulder sockets rather than from the tips of the armour.
+   // When both hands hold the same weapon solve for one shared translation:
+   // each hand gives a sphere of allowed grip origins. Project the desired
+   // grip onto their intersection, keeping the hand spacing on the shaft.
+   const length=pole?(show?(u.id===36?1.04:1.12):1.081)*size:1;
+   const reach=lerp(hammer?(kind==='hammer'?47:61):guard?61:74-20*wind,42,slash);
+   const homeHand=pt=>[pt[0]*size,pt[1]*upper,pt[2]*size];
+   const fitting=fan?.86*size:bow?.966*size:hammer?.94*size:staff?.96*size:1;
+   const grip=xf(plus(pelvis,homeHand(h)),a,twist,roll,fitting,length*fitting,fitting);
    h=grip.slice(9);
-   off=shaft?vec(grip,0,reach,0):bow?vec(grip,0,0,-59):plus(pelvis,off);
-   const shoulder=d=>vec(spine,d*41*b,87,0);
+   off=shaft?vec(grip,0,reach,0):bow?vec(grip,0,0,-59):plus(pelvis,homeHand(off));
+   const shoulder=d=>vec(spine,d*acromion,87*upper,0);
    const primary=arch?1:-1,mainA=shoulder(primary),offA0=shoulder(-primary);
-   const limit=(v,o)=>{const r=sub(v,o),L=Math.hypot(...r);return L>97?mul(r,97/L-1):[0,0,0]};
+   const cap=arm-.98,project=(v,o)=>{
+     const r=sub(v,o),L=Math.hypot(...r);
+     return L>cap?plus(o,mul(r,cap/L)):v
+   };
    if(shaft||bow){
-     for(let j=0;j<2;j++){
-       const fix=plus(limit(h,mainA),limit(off,offA0));
-       h=plus(h,fix);off=plus(off,fix)
+     const delta=sub(off,h),other=sub(offA0,delta);
+     const left=project(h,mainA),right=project(h,other);
+     if(Math.hypot(...sub(left,other))<=cap)h=left;
+     else if(Math.hypot(...sub(right,mainA))<=cap)h=right;
+     else{
+       const centre=vMix(mainA,other,.5),axis=norm(sub(other,mainA)),offset=sub(h,centre);
+       const parallel=offset[0]*axis[0]+offset[1]*axis[1]+offset[2]*axis[2];
+       const radial=norm(sub(offset,mul(axis,parallel)));
+       const radius=Math.sqrt(Math.max(0,cap*cap-.25*Math.hypot(...sub(mainA,other))**2));
+       h=plus(centre,mul(radial,radius))
      }
-   }else{h=plus(h,limit(h,mainA));off=plus(off,limit(off,offA0))}
+     off=plus(h,delta)
+   }else{h=project(h,mainA);off=project(off,offA0)}
    for(let j=0;j<3;j++)grip[9+j]=h[j];
    const aux=xf(off,offA,offTwist,.03);
    for(let side of [-1,1]){
      const first=side===primary,A=first?mainA:offA0,B=first?h:off;
-     const elbow=joint(A,B,[side*(.72+.34*wind),-.84-.35*slash,-.62],48);
-     drawMesh(p.arm,chain(ax,bone(A,elbow,b)));
-     drawMesh(p.brace,chain(ax,bone(elbow,B,b)));
-     drawMesh(p.elbow,chain(ax,xf(elbow,0,side*.3,0,b,b,b)));
-     drawMesh(p['shoulder'+side],chain(hip,xf([side*41*b,87,0],tip*.18,0,-side*(.066+.21*wind+.11*slash),b*1.09,1.06,b*1.1)));
-     let hand=first||shaft?xf(B,a,twist,roll):p.second?aux:xf(B,.16,side*.4,.08);
-     drawMesh(p.hand,chain(ax,chain(hand,xf([0,0,0],0,0,0,-side*b*.91,b*.92,b*.91))))
+     const elbow=hinge(A,B,[side*(.64+.28*wind),-.93-.35*slash,-.63],arm*.518,arm*.482);
+     drawMesh(p.arm,chain(ax,bone(A,elbow,limb)));
+     drawMesh(p.brace,chain(ax,bone(elbow,B,limb*.974)));
+     drawMesh(p.elbow,chain(ax,xf(elbow,0,side*.3,0,limb,limb,limb)));
+     const outer=rig.armour;
+     drawMesh(p['shoulder'+side],chain(hip,xf([side*acromion,87*upper,0],tip*.18,0,
+       -side*(.098+.21*wind+.11*slash),outer,outer*.95,outer)));
+     const hand=first||shaft||bow?xf(B,a,twist,roll):p.second?aux:xf(B,.16,side*.4,.08);
+     const glove=(.65*size+.35*limb)*.935;
+     drawMesh(p.hand,chain(ax,chain(hand,xf([0,0,0],0,0,0,-side*glove,glove,glove))))
    }
+
    const weapon=chain(ax,grip),point=vec(weapon,...p.weapon.apex);
    const tipY=-.994*point[1]+.103*point[2];
    edgeTip=[point[0],tipY,Math.atan2(tipY+.994*weapon[10]-.103*weapon[11],point[0]-weapon[9])];
@@ -1632,6 +1766,10 @@ const Forge=(()=>{
    let left=lowX-1,top=lowY-1,w=highX-lowX+3,height=highY-lowY+3;
    c.drawImage(buf,left,top,w,height,x+(left-X)*scale/S,y+(top-Y)*scale/S,w*scale/S,height*scale/S)
  }
- function height(id){return id===36?372:[4,5,8,14,18,22,29,32,40,42,44,47].includes(id)?353:341}
- return {draw,styles,height}
+ function height(id){
+   const crest=id===36?49:[4,5,8,14,18,22,29,32,40,42,44,47].includes(id)?32:17;
+   return physiques[id].stature+crest
+ }
+ function stature(id){return physiques[id].stature}
+ return {draw,styles,height,stature}
 })();

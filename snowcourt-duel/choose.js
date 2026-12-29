@@ -135,7 +135,7 @@ function renderSelect(dt){
   c.save();c.scale(1,.2);c.rotate(tick*.46);
   for(let k=0;k<4;k++){c.rotate(Math.PI/2);c.beginPath();c.arc(0,0,149,0,1.2);c.strokeStyle=clr;c.lineWidth=active?4:2;c.stroke()}
   c.restore();
-  Forge.draw(c,{...p,mode:'idle',t:0,walk:0,h:0,i,show:true},0,-1,326/Forge.height(p.id),a,tick);
+  Forge.draw(c,{...p,mode:'idle',t:0,walk:0,h:0,i,show:true},0,-1,.90,a,tick);
   c.restore()
  }
  snow(true)
