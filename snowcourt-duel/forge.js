@@ -6,7 +6,7 @@ function forgeStage(){
  const canvas=document.createElement('canvas');
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true,stencil:false,premultipliedAlpha:true,failIfMajorPerformanceCaveat:true});
  if(!gl||typeof gl.createVertexArray!=='function')return null;
- let scale=matchMedia('(pointer:coarse)').matches?1.45:1.9;
+ let scale=matchMedia('(pointer:coarse)').matches?1.65:1.9;
  const W=canvas.width=Math.ceil(708*scale),H=canvas.height=Math.ceil(550*scale);
  let lost=false;canvas.addEventListener('webglcontextlost',()=>lost=true);
  const shared=`#version 300 es
@@ -86,7 +86,7 @@ function forgeStage(){
    float glint=pow(max(0.,dot(N,normalize(vec3(.53,.79,.32)))),12.);
    rgb+=vec3(.55,.83,1.)*glint*(.19+.45*alloy);
    if(face){
-     float fill=.82+.26*light+.075*cV;
+     float fill=.945+.16*light+.055*cV;
      rgb=base*vec3(fill+.037,fill,fill+.02)+.015*gloss;
    }
    vec3 rimlight=mix(vec3(.37,.58,1.),vec3(1.,.74,.36),smoothstep(-.6,.35,N.x));
@@ -148,7 +148,8 @@ function forgeStage(){
    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
    for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,12*i)}
    let texture=null;
-   if(mesh.skinMap){texture=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,384,448,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(mesh.skinMap.buffer))}
+   if(mesh.skinMap){texture=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,384,448,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(mesh.skinMap.buffer));
+     gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}
    const slot={vao,vbo,texture,count:n*3};slots.set(mesh,slot);return slot
  }
  function queue(mesh,m){
@@ -539,9 +540,9 @@ const Forge=(()=>{
  'f1f5ff 8697b2 f3d693 acffff','ac602d 5c372a e4ae56 ffa355','c43a21 8a4725 f3bb55 ff7735','244b67 54565b fbcf73 8ae1fb'
  ].map((a,id)=>{
   let [main,metal,trim,gem]=a.split(' ').map(s=>'#'+s);
-  const skin=id===0?'#d98153':id===8?'#cf6649':[3,15,16,29,30,33,34,38,40,43,45,46].includes(id)?'#c88258':[1,2,11,20,23,25,26,31,37].includes(id)?'#ffddc0':'#efb489';
+  const skin=[0,3,8,16,38,40,45].includes(id)?'#ac6852':[15,28,30,34,43].includes(id)?'#b97a5c':[1,11,13,20,23,25,26,31,37,46].includes(id)?'#e4b9ae':'#ce9882';
   const heavy=[3,15,16,19,22,33,38,40,43,45].includes(id),slender=[1,9,11,13,20,25,26,31,37,46].includes(id);
-  return {main,metal,trim,gem,dark:shade(metal,.48),skin,heavy,slender,bulk:heavy?1.2:slender?.87:1, robe:[1,6,9,12,13,24,25,31,32,37,39,41].includes(id)}
+  return {main:shade(main,.88),metal,trim:shade(trim,.946),gem,dark:shade(metal,.48),skin,heavy,slender,bulk:heavy?1.2:slender?.87:1, robe:[1,6,9,12,13,24,25,31,32,37,39,41].includes(id)}
  });
  class Mesh{
   constructor(){this.v=[];this.ix=[];this.cache=new Map()}
@@ -600,7 +601,7 @@ const Forge=(()=>{
    if(!initialized){initialized=true;try{if(typeof forgeStage==="function")gpu=forgeStage()}catch(err){console.warn("3D renderer fallback",err)}}
    if(gpu?.lost)gpu=null;
    if(gpu||buf)return;
-   S=quality=typeof navigator!=="undefined"&&navigator.maxTouchPoints?1.4:1.75;W=Math.ceil(710*S);H=Math.ceil(550*S);X=W/2;Y=465*S;
+   S=quality=typeof navigator!=="undefined"&&navigator.maxTouchPoints?1.65:2.05;W=Math.ceil(710*S);H=Math.ceil(550*S);X=W/2;Y=465*S;
    buf=document.createElement('canvas');buf.width=W;buf.height=H;ctx=buf.getContext('2d');
    pixels=ctx.createImageData(W,H);bytes=new Uint32Array(pixels.data.buffer);depth=new Float32Array(W*H).fill(-1000)
  }
@@ -630,11 +631,11 @@ const Forge=(()=>{
    const metal=gold||steel;
    const refl=ny*nz,peak=.27*nx+.49*ny+.828*nz;
    const under=Math.max(.46,Math.min(1.12,.86+(Y-y)/S*.00076+z*.0012));
-   let lit=(metal?.49:.63)+Math.max(-.32,ndl)*(metal?.57:.50);
+   let lit=(metal?.42:.58)+Math.max(-.32,ndl)*(metal?.54:.485);
    if(metal)lit+=(refl>.24?.185:refl<-.1?-.155:0);
    lit*=under;
    const rim=Math.min(.54,Math.max(0,.54-nz)*(.47+.55*Math.abs(nx)));
-   const spec=Math.max(0,peak-.942)*(metal?2460:605)+Math.max(0,-.82*nx+.56*ny-.66)*(metal?195:69);
+   const spec=Math.max(0,peak-.942)*(metal?1940:504)+Math.max(0,-.82*nx+.56*ny-.66)*(metal?195:69);
    let red=Math.min(255,cr*lit+spec+rim*97),green=Math.min(255,cg*lit+spec*.91+rim*160),
        blue=Math.min(255,cb*(.156+.87*lit)+spec*.84+rim*237+3);
    let rgba=0xff000000|(blue<<16)|(green<<8)|red;
@@ -644,7 +645,12 @@ const Forge=(()=>{
     for(let k=l;k<=r;k++,off++,t+=sx,u+=tx,Z+=dz){
      if(t>=-.00015&&u>=-.00015&&t+u<=1.00015&&Z>=depth[off]){if(col===0x1000000){
        const U=(192+(v[a]+t*(v[b]-v[a])+u*(v[d]-v[a]))*4)|0,V=(224-(v[a+1]+t*(v[b+1]-v[a+1])+u*(v[d+1]-v[a+1]))*4)|0;
-       let clr=mesh.skinMap[U+384*V],L=.85+.23*Math.max(0,ndl);
+       let clr=mesh.skinMap[U+384*V],L=.96+.145*Math.max(0,ndl);
+       // Four-tap footprint keeps fine brows and eyelids from sparkling in motion.
+       const stride=S>1.8?1:2,j0=U+384*V;
+       const A=mesh.skinMap[j0-stride-384*stride],B=mesh.skinMap[j0+stride-384*stride],C=mesh.skinMap[j0-stride+384*stride],D=mesh.skinMap[j0+stride+384*stride];
+       const rb=0xff00ff,gg=0xff00;
+       clr=((((A&rb)+(B&rb)+(C&rb)+(D&rb))>>>2)&rb)|((((A&gg)+(B&gg)+(C&gg)+(D&gg))>>>2)&gg);
        bytes[off]=0xff000000|(Math.min(255,(clr&255)*L)|0)|(Math.min(255,(clr>>8&255)*L)<<8)|(Math.min(255,(clr>>16&255)*L)<<16)
      }else bytes[off]=rgba;depth[off]=Z}
     }
@@ -926,7 +932,7 @@ const Forge=(()=>{
      frames.delete(key);frames.set(key,lastFrame);
      blit(c,x,y,scale);return
    }
-   if(!gpu)S=u.show||scale>1.5?quality:1.42;
+   if(!gpu)S=u.show||scale>1.5?quality:Math.min(quality,1.68);
    let p=built.get(u.id)||build(u),s=styles[u.id],b=s.bulk*(s.heavy?.965:s.slender?.95:.978),mode=u.mode,t=u.t||0;
    if(!gpu){
      for(let row=lowY;row<=highY;row++){
@@ -965,7 +971,7 @@ const Forge=(()=>{
      drawMesh(p['scarf'+e],chain(hip,xf([0,92,-13],-.67*tip+.27*gust+.127*flow+.09,-.11+.16*e+.12*sway,e*.24+.16*flow,b,b,b)))
    }
    drawMesh(p.cape,chain(hip,xf([0,89,-18*b],capeTilt,-.16+.105*sway,-.111+.086*sin(time*2.4),b*1.025,1.035,1.06)));
-   const hs= (lady?.471:s.heavy?.535:.497),yawFace=show?-.105: -.088;
+   const hs= (lady?.471:s.heavy?.535:.497),yawFace=show?-.14: -.183;
    drawMesh(p.head,chain(hip,xf([0,131.5,2.5],-.84*tip+(hurt?-.28:0)+beat*.018-.021,yawFace-.78*yaw+.034*sway,-.045+.033*beat,hs*.95,hs*1.043,hs)));
    for(let side of [-1,1]){
      const hipJoint=[side*17*b,floor-4,side*5];

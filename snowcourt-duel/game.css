@@ -139,7 +139,7 @@ p,.rows{font:500 1.58cqw/1.68 "Microsoft YaHei",sans-serif;color:#e6edf7}p{margi
 #music{display:none;left:2.7%;top:4%;bottom:auto;width:3.8cqw;height:3.8cqw;font-size:1.85cqw;z-index:5}
 [data-phase=home] #music,[data-phase=paused] #music{display:flex}
 #music[aria-pressed="false"]{color:#f5bea7}
-[data-phase=home] #game{background:#061122}
+
 [data-phase=home].cover #design{top:4%;right:2.7%}
 [data-phase=home]:not(.cover) #music{top:17.2%}
 .cover #title{width:31%;left:34.5%;top:8.8%;filter:drop-shadow(0 .46cqw .6cqw #080815aa)}
@@ -147,3 +147,15 @@ p,.rows{font:500 1.58cqw/1.68 "Microsoft YaHei",sans-serif;color:#e6edf7}p{margi
 #menu #createRoom{color:#26140c;text-shadow:0 .06em #ffd898}
 #menu #createRoom:after{background:linear-gradient(#fff1ce,#ffbb76 46%,#d87339 55%,#ffcc82);box-shadow:inset 0 0 0 .16cqw #6c280e,inset 0 0 0 .27cqw #ffe0a9}
 @media (prefers-reduced-motion:reduce){#title{animation:none}}
+
+.viewFace{position:absolute;right:6%;top:64%;font:700 1.27cqw/1.7 Court,serif;z-index:2;min-width:5cqw;height:2.83cqw;padding:0 .65cqw;background:#071121dd;border:1px solid #ffdf9e9c;color:#ffe4ac;gap:.4cqw;box-shadow:0 .14cqw .45cqw #02071455}
+.viewFace svg{font-size:1.55cqw;stroke-width:1.65}
+#selection .side{top:12.4%}
+#selection .turn{inset:13% 1% 25%}
+#selection .detail{top:74%}
+#selection .face span{font-size:1.54cqw;line-height:1.48;background:linear-gradient(transparent,#050819e8 65%,#020714)}
+#selection .face{background-color:#08101c}
+#selection .team{height:5cqw}
+[data-phase=home] #music.listen{border-radius:2cqw;width:10.7cqw;gap:.46cqw;background:#08172ae6}
+[data-phase=home] #music.listen:after{content:"播放配乐";font-size:1.38cqw;letter-spacing:.035em}
+[data-phase=choose] #music{display:flex;left:17.9%;top:3%;width:3.7cqw;height:3.7cqw}

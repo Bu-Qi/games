@@ -2,7 +2,14 @@
 const $=id=>document.getElementById(id),root=$('game');
 let hero=2, opponent=36, level=1, g, mode='loading', prev=0, debt=0, resultDelay=0, intro=0, running=true;
 let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-let held=new Set(),pad={id:-1,x:0,y:0}, sound=true,music=true;
+let held=new Set(),pad={id:-1,x:0,y:0}, sound=true,music=true,waitingForAudio=true;
+function revealSound(){
+ if(!waitingForAudio)return;
+ waitingForAudio=false;
+ $('music').classList.remove('listen');
+ $('music').setAttribute('aria-pressed',String(music));
+ $('music').setAttribute('aria-label',$('music').title=music?'关闭配乐':'开启配乐')
+}
 const commands={KeyJ:'atk',KeyK:'skill',KeyL:'dash',KeyU:'guard',KeyI:'ult',Space:'dash'};
 function applyTouch(on){touch=on;root.classList.toggle('touch',touch)}
 applyTouch(touch);
@@ -24,7 +31,7 @@ function reset(){
  $('level').textContent='难度 · '+['简单','普通','困难'][level]
 }
 function home(){reset();setDesign();g.units[0].x=301;g.units[1].x=1139;phase('home')}
-function play(){reset();phase('play');FX.play('start');intro=.82}
+function play(){reset();phase('play');FX.play('start');intro=1.59}
 function inspect(){
  phase('help');$('heading').textContent='招式说明';$('guide').hidden=false;
  $('guideSkill').textContent=guideText(hero);
@@ -51,6 +58,7 @@ function go(){if(room){if(['paused','over'].includes(mode))room.toggle();return}
 const handlers={createRoom:()=>enterRoom(),padbtn:()=>applyTouch(!touch),start:play,pause,help:inspect,swap:openSelect,design:toggleArt,
  level:()=>{level=(level+1)%3;home()},mainBtn:go,altBtn:()=>{if(room){room.menu('lobby');return}if(mode==='over') [hero,opponent]=[opponent,hero];play()},
  exitBtn:()=>room?leaveRoom():home(),music:()=>{
+   if(waitingForAudio){revealSound();return}
    music=!music;FX.music(music);
    $('music').setAttribute('aria-pressed',String(music));
    $('music').setAttribute('aria-label',$('music').title=music?'关闭配乐':'开启配乐');
@@ -64,10 +72,11 @@ const handlers={createRoom:()=>enterRoom(),padbtn:()=>applyTouch(!touch),start:p
  }};
 if(!document.fullscreenEnabled)$('full').hidden=true;
 for(const [id,action] of Object.entries(handlers)){
- $(id).onclick=e=>{FX.unlock();FX.play('click');e.currentTarget.blur();action()}
+ $(id).onclick=e=>{if(id!=='music')revealSound();FX.unlock();FX.play('click');e.currentTarget.blur();action()}
 }
 function press(k){
  if(held.has(k)||mode!=='play')return;held.add(k);
+ if(!room&&intro>.34)intro=.33;
  if(room)room.input(netKeys.includes(k)?k:null);else if(['atk','dash','skill','ult'].includes(k))g.act(k);
  $(k)?.classList.add('active')
 }
@@ -84,14 +93,18 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Enter'&&document.activeElement.tagName==='BUTTON')return;
  if(mode==='choose'){chooseKey(e);return}
  if(!['KeyW','KeyA','KeyS','KeyD','Escape','KeyP','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',...Object.keys(commands)].includes(e.code))return;
- e.preventDefault();if(e.repeat)return;FX.unlock();
+ e.preventDefault();if(e.repeat)return;FX.unlock();revealSound();
  if(e.code==='Escape'||e.code==='KeyP'){if(mode==='paused')go();else if(mode==='help')home();else pause();return}
  if(e.code==='Enter'||(mode==='home'&&e.code==='Space')){go();return}
  if(mode!=='play')return;
  applyTouch(false);press(commands[e.code]||e.code)
 });
 window.addEventListener('keyup',e=>lift(commands[e.code]||e.code));
-root.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')applyTouch(true);FX.unlock()},{capture:true});
+root.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch')applyTouch(true);
+ if(!e.target.closest('#music'))revealSound();
+ FX.unlock()
+},{capture:true});
 for(let btn of document.querySelectorAll('.action')){
  btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);press(btn.dataset.key)};
  btn.onpointerup=btn.onlostpointercapture=btn.onpointercancel=()=>lift(btn.dataset.key)
@@ -114,9 +127,11 @@ window.addEventListener('contextmenu',e=>e.preventDefault());
 function updateHUD(){
  FX.update(mode,g);
  let u=g.units[g.local];
- $('padbtn').style.visibility=g.cine?'hidden':'visible';
+ const reveal=intro>.34&&!inkMode;
+ $('padbtn').style.visibility=g.cine||reveal?'hidden':'visible';
  $('ult').classList.toggle('ready',u.qi>=100);$('ultimateHint').classList.toggle('ready',u.qi>=100);
- $('controls').style.visibility=$('pause').style.visibility=g.cine?'hidden':'visible';
+ $('controls').style.visibility=g.cine||reveal?'hidden':'visible';
+ $('pause').style.visibility=g.cine?'hidden':'visible';
  if(touch){
   for(let [k,t,s] of [['skill',u.skillCD,u.skill],['dash',u.cd,'闪避'],['ult',0,u.qi===100?'绝技':'气'+u.qi]]){
    const el=$(k).firstElementChild,v=t>0?t.toFixed(1):s;if(el.textContent!==v)el.textContent=v
@@ -142,21 +157,22 @@ function loop(ms){
  }
  if(mode==='choose')renderSelect(dt);else if(!['paused','over'].includes(mode)){
    paint(g,mode==='help'?'home':mode,dt);
-   if(mode==='play'&&intro>0){c.save();c.globalAlpha=Math.min(1,intro*4);
-     label(room&&intro>.34?String(Math.ceil((intro-.34)/.78)):'开 战',720,348,96,'#ffdf8a');c.restore()}
+   if(mode==='play'&&intro>.34&&!inkMode)duelPortraits(g.units[0],g.units[1],false,intro);
+   if(mode==='play'&&intro>0&&(room||inkMode||intro<=.34)){c.save();c.globalAlpha=Math.min(1,intro*4);
+     label(room&&intro>.34?String(Math.ceil((intro-.34)/.78)):'开 战',720,room&&intro>.34?404:348,96,'#ffdf8a');c.restore()}
    if(mode==='finish')label(g.time>0?'决 胜':'时 间 到',720,350,92,'#ffdf8a')
  }
  requestAnimationFrame(loop)
 }
 async function load(){
  const loading=['heroes','dragon','court',...packNames].map(async k=>{
-   let img=art[k]=new Image();img.src=k+'.webp';await img.decode()
+   let img=art[k]=new Image();img.src=k+'.webp'+(packNames.includes(k)?'?v=80':'');await img.decode()
  });
  // Retry a failed image once without making the title art a prerequisite for play.
  loading.push((async()=>{
    const img=$('title');art.title=img;
    if(img.naturalWidth)return;
-   try{await img.decode()}catch{img.src='title.webp?v=67';await img.decode().catch(()=>{})}
+   try{await img.decode()}catch{img.src='title.webp?v=80';await img.decode().catch(()=>{})}
  })());
  loading.push((async()=>{
    const cover=new Image();cover.src='storm.webp';

@@ -26,34 +26,127 @@ function drawUltimate(c, s, art) {
       c.fillStyle=i%5?ice:gold;c.fill();c.restore();
     }c.restore()
   }
+  // The camera cuts between two fixed focal lengths. Only the shutters, sparks
+  // and light move: the character art stays sharp and dimensionally stable.
+  function portrait(x,y,size,span){
+    if(typeof heroCrop==='function')heroCrop(c,id,x-size/2,y-size*.42,size,size,.42,span);
+    else drawFace(c,id,x-size*.61,y-size*.33,size,size)
+  }
+  function cinders(x,y,w,h,n,m,foreground=false){
+    c.save();c.globalCompositeOperation='lighter';
+    for(let i=0;i<n;i++){
+      const u=rand(i+187),q=(rand(i+45)+t*(.17+.27*u))%1;
+      const X=x+rand(i+78)*w+44*Math.sin(2.7*t+i)+109*q,Y=y+(1-q)*h;
+      const a=u**3*(.65+.34*Math.sin(i*.8+13*t)),b=1.2+a*4;
+      const clear=foreground?sat((Math.hypot(X-205,(Y-292)*.8)-126)/64):1;
+      if(!clear)continue;
+      c.save();c.globalAlpha*=clear*m*(.17+.78*a);c.translate(X,Y);
+      c.rotate(.38+.5*Math.cos(i+t*7));c.fillStyle=i%5?gold:ice;
+      c.beginPath();c.moveTo(0,-2*b);c.lineTo(.64*b,0);c.lineTo(0,1.5*b);c.lineTo(-.64*b,0);c.fill();
+      if(a>.37)glow(0,0,5*b,i%5?'#ff7029':ice,.62);
+      c.restore()
+    }
+    c.restore()
+  }
   function eye(){
-    const k=ease(0,.17), exit=ramp(.51,.77), d=ease(.05,.61);
-    const half=(85+245*k+65*d)*(1-exit);
-    c.save();c.beginPath();c.moveTo(0,495-half);c.lineTo(1440,315-half);
-    c.lineTo(1440,315+half);c.lineTo(0,495+half);c.closePath();c.clip();
-    // Near-eye anchors in each 362px portrait, indexed by roster position.
-    const pupils=[
-      [222,110],[208,123],[224,132],[211,110],[240,111],[214,118],[207,109],[231,112],[219,125],[216,123],[214,112],[235,123],
-      [193,128],[199,135],[220,119],[216,106],[204,94],[198,115],[208,107],[214,104],[232,135],[203,114],[200,115],[216,128],
-      [214,122],[240,138],[227,137],[202,131],[236,105],[224,106],[239,122],[243,133],[223,104],[242,103],[228,100],[239,114],
-      [208,139],[221,153],[196,115],[215,127],[227,102],[217,102],[201,103],[206,77],[221,108],[214,108],[215,121],[226,109]
-    ][id];
-    const size=2210-d*640, x=-(size-1440)*.73-105*(1-k)+285*exit,
-          ex=x+size*(alt?pupils[0]/362:mage?.626:.714),ey=392-d*56-48*exit,
-          y=ey-size*(alt?pupils[1]/362:mage?.444:.384);
-    c.save();c.translate(x+(mage?size:0),y);if(mage)c.scale(-1,1);
-    if(alt)drawFace(c,id,0,0,size,size);else c.drawImage(art.heroes,mage?887:0,0,887,887,0,0,size,size);c.restore();
-    fill(gradient(0,605,1250,20,[night,night+'55',night+'00',night+'00']),0,0,1440,810);
-    fill(gradient(0,424,0,735,['#03091600','#03091666','#030916dd']),0,400,1440,410);
-    let shine=ease(.09,.25)*(1-ramp(.25,.56));
-    if(shine>0)spark(ex,ey,shine*94,(alt||mage)?ice:'#ffae3c');
+    const k=ease(0,.17),exit=ramp(.48,.77),half=46+548*k;
+    // Open like a blade cut. Clear from the casting player's side first,
+    // exposing the silhouette without slicing horizontally through the face.
+    const edge=-173+1910*exit;
+    c.save();c.beginPath();c.moveTo(0,514-half);c.lineTo(1440,284-half);
+    c.lineTo(1440,284+half);c.lineTo(0,514+half);c.closePath();c.clip();
+    c.save();c.beginPath();c.moveTo(edge+158,0);c.lineTo(1940,0);
+    c.lineTo(1940,810);c.lineTo(edge-158,810);c.closePath();c.clip();
+    fill('#060a15',0,0,1440,810);
+    if(art.court){
+      c.save();c.globalAlpha*=.45;c.drawImage(art.court,0,0,1440,810);c.restore()
+    }
+    const ex=924,ey=334,span=288;
+    portrait(ex,ey,1200,span/1200);
+    fill(gradient(341,278,695,385,[night,night+'d5',night+'68',night+'00']),0,0,1440,810);
+    fill(gradient(0,396,0,756,['#01051100','#0105111a','#010511b3']),0,390,1440,420);
+    fill(gradient(0,47,0,214,['#01040a99','#01040a00']),0,0,1440,214);
+    fill(gradient(1228,0,1440,0,['#03071400','#03071420','#030714db']),1228,0,212,810);
+    // Orbiting brass inlay, with the outer ring catching light in segments.
+    c.save();c.translate(247,297);c.rotate(.36+t*.26);c.scale(.76,.76);
+    for(let i=0;i<4;i++){
+      c.beginPath();c.arc(0,0,[318,328,362,373][i],0,tau);
+      c.lineWidth=i===1?3:1.4;c.strokeStyle=i===1?gold+'71':ice+'68';c.stroke()
+    }
+    for(let i=0;i<72;i++){
+      c.rotate(tau/72);fill(i%6?ice+'75':gold+'e0',-1,332,i%6?2:3,i%6?10:26);
+      if(i%6===0)line([-13,346,0,311,13,346,0,368,-13,346],gold+'bd',1.5)
+    }
+    c.restore();
+    glow(285,295,441,light,.31);glow(1350,555,311,'#ff6b16',.25);
+    // Symmetric bronze mask in the crest of the battle standard.
+    c.save();c.translate(247,297);c.globalAlpha*=.52*ease(.04,.28);
+    const foil=gradient(0,-123,0,122,['#e2993b',pale,'#d58d39',gold,'#a87042']);
+    c.lineJoin='round';
+    for(const d of [-1,1]){
+      c.save();c.scale(d,1);
+      const plate=p=>{
+        c.beginPath();c.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)c.lineTo(p[k],p[k+1]);
+        c.closePath();c.fillStyle=foil;c.fill()
+      };
+      line([0,-134,74,-109,147,-111,130,-44,114,-25,105,47,62,101,0,132],foil,2.4);
+      line([5,-81,36,-93,92,-82,123,-91,109,-56,66,-38],foil,3);
+      plate([0,-86,23,-69,0,-28]);plate([0,-79,29,-67,102,-69,34,-41,18,-13,93,-38,34,7,21,35,40,55,15,73,0,73,0,54,20,55,0,34,0,-6,17,-47,4,-62]);
+      plate([101,-26,81,9,60,18,31,15,46,11,72,1]);
+      plate([104,-6,85,42,54,53,42,31,76,21]);
+      plate([77,54,45,93,19,102,34,83,42,67]);
+      plate([0,82,22,83,0,115]);
+      line([21,-119,40,-115,50,-96,75,-99,74,-108,63,-108],foil,3);
+      line([124,0,143,-21,143,21,124,34,124,20,134,16],foil,3);
+      glow(62,3,42,gold,.68);c.restore()
+    }
+    c.restore();
+    // Reflected blade light travels across the eye sockets, then fades.
+    const shine=ease(.09,.23)*(1-ramp(.24,.49)),sx=ex-span/2;
+    if(shine>0){
+      c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=shine;
+      c.translate(sx,ey);c.rotate(-.048);c.scale(1,.034);glow(0,0,377,ice,.68);c.restore();
+      spark(sx,ey,shine*54,ice);
+      if(id!==17)spark(ex+span/2,ey,34*shine,'#ffe7ae')
+    }
+    cinders(-137,24,765,760,53,.95);cinders(1156,33,359,782,29,.94);
     c.restore();
     let band=gradient(0,0,1440,0,[gold,ice,pale,ice,gold]);
-    for(let side of [-1,1]){
-      let h=side*half;
-      line([0,495+h,1440,315+h],band,4);
-      line([0,495+h+side*8,1440,315+h+side*8],gold,1);
+    if(k<1)for(let side of [-1,1]){
+      const h=side*half;line([0,514+h,1440,284+h],band,4);
+      line([0,514+h+side*9,1440,284+h+side*9],gold,1);
     }
+    if(exit>0){
+      let a=edge+158,b=edge-158;
+      c.save();c.globalCompositeOperation='lighter';
+      line([a,0,b,810],ice+'46',60);line([a,0,b,810],ice+'b0',11);
+      line([a,0,b,810],pale,4);line([a-23,0,b-23,810],gold,2);
+      spark(a-316*(1-exit),810*(1-exit),106,ice);c.restore()
+    }
+    c.restore()
+  }
+  function emblem(){
+    // As the warrior surges forward the lit edge recedes, handing the
+    // composition to the animated weapon and its elemental follow-through.
+    const close=ramp(1.12,1.39);
+    if(close>=1)return;
+    const X=544-570*close,B=X-230;
+    c.save();c.globalAlpha*=1-close;
+    c.save();c.beginPath();c.moveTo(0,0);c.lineTo(X,0);c.lineTo(B,810);c.lineTo(0,810);c.closePath();c.clip();
+    fill(night,0,0,550,810);
+    portrait(205,291,849,.202);
+    fill(gradient(0,410,0,652,['#03081700','#03081799','#030817']),0,410,552,400);
+    fill(gradient(0,0,0,152,['#000418c5','#00041800']),0,0,552,152);
+    glow(12,188,230,ice,.18);glow(367,513,225,light,.21);
+    cinders(-80,140,408,592,25,.89,true);
+    c.restore();
+    const edge=gradient(X,0,B,810,[ice+'33',pale,gold,ice+'22']);
+    line([X-7,0,B-7,810],edge,1);line([X,0,B,810],edge,4);
+    c.save();c.globalCompositeOperation='lighter';
+    line([X,0,B,810],ice+'4e',16);
+    const p=ease(.61,1.37);
+    spark(X-230*p,810*p,55,ice);c.restore();
+    c.restore()
   }
   function bagua(){
     const z=ease(.56,1.1),strike=step(1.26,1.75)**2;
@@ -361,7 +454,7 @@ function drawUltimate(c, s, art) {
     // Back layer. The hero breaks the ring at the moment of release.
     c.save();c.lineJoin='round';
     const leap=crush?69*sin(pi*ramp(.68,1.37)):k==='launch'?98*sin(pi*ramp(1.11,1.75)):0,
-      hx=cx-58*wind+(caster?-49:thrust?452:tyrant?171:198)*drive-242*(1-charge),
+      hx=cx+145-58*wind+(caster?-99:thrust?360:tyrant?101:128)*drive-242*(1-charge),
       hy=723-leap+14*sin(5*t)+26*blow,
       scale=(id===36?1.68:1.88)-.08*wind+.25*drive;
     weather();
@@ -469,6 +562,7 @@ function drawUltimate(c, s, art) {
     if(k==='pull'){
       for(let i=0;i<5;i++)ring(875-57*strike,405,365+i*69,141+i*12,i%2?gem:metal,4,.21*i,t*2+i,pi*1.37)
     }
+    emblem();
     const focus=cls==='fan'||cls==='staff', poised=focus&&t<1.244;
     const pivot=poised?.61:focus||bow?1.12:cls==='hammer'||cls==='axe'?.52:k==='launch'?.82:.79;
     const turn=whirl?tau*strike:.17*strike;
@@ -512,7 +606,7 @@ function drawUltimate(c, s, art) {
       }
       spark(x,y,36+51*wind,metal)
     }else if(!caster&&!crush&&id!==0){
-      const X=849+147*drive,Y=434-41*surge;
+      const X=849+147*drive+(k==='counter'||k==='flurry'?86*(1-strike):0),Y=434-41*surge;
       let span=whirl?.37:k==='pull'?.48:.77;
       cut(X,Y,449+119*surge,whirl?pi+.19:1.22+strike*1.93,.23,span);
       if(k==='flurry'||k==='counter'||flower)cut(X,Y,462+87*surge,-1.04-strike*1.89,.18,.73,metal)
@@ -567,7 +661,8 @@ function drawUltimate(c, s, art) {
   for(let i=0;i<78;i++){
     let v=rand(20+i),p=(rand(93+i)+t*(.6+v)+.75*step(1.21,1.78)**2)%1,
         x=p*2260-400,y=rand(7+i)*1000-100-p*93;
-    let w=15+v**4*373;
+    let w=15+v**4*279;
+    if(t<.65&&x>637&&x-w<1260&&y>202&&y<520)continue;
     line([x-w,y+w*.123,x,y],i%3?'#ffdd9677':ice+'66',.5+v**2*2);
     if(i%5===0)fill(pale,x,y-1,6,3)
   }

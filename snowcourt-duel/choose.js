@@ -1,10 +1,11 @@
 'use strict';
+let modelsVisible=[false,false];
 const inkPacks={0:'guan',1:'zhu',2:'zhao',26:'sun',36:'lu'};
 let inkMode=false,pickSide=0,campIndex=0,look=[.64,.64],turning=null,lastTouch=[0,0],pickTime=0;
 const pair=()=>[hero,opponent], campList=['蜀','魏','吴','群'];
 const guideText=id=>{let p=profiles[id];return p.name+' · '+p.skill+'，'+p.tip+'。气满后近身释放「'+p.ult+'」。'};
 function setDesign(){
- root.classList.toggle('cover',!!art.storm&&hero===2&&opponent===36&&!inkMode);
+ root.classList.toggle('cover',!!art.storm&&!inkMode);
  const capable=pair().every(i=>!!inkPacks[i]);
  if(!capable)inkMode=false;
  $('design').hidden=!capable;
@@ -29,6 +30,7 @@ function selectSide(index,changeCamp=true){
  refreshPick()
 }
 function openSelect(){
+ modelsVisible=[false,false];
  look=[.64,.64];turning=null;pickTime=0;lastTouch=[0,0];phase('choose');selectSide(room?.side||0)
 }
 function refreshPick(){
@@ -43,7 +45,7 @@ function refreshPick(){
  const idList=pair();
  for(let n=0;n<12;n++){
    let b=$('hero'+n),id=12*campIndex+n,pr=profiles[id];
-   b.style.backgroundImage='url('+packNames[campIndex]+'.webp)';
+   b.style.backgroundImage='url('+packNames[campIndex]+'.webp?v=80)';
    b.querySelector('span').textContent=pr.name;b.setAttribute('aria-label',pr.name);
    b.classList.toggle('one',id===idList[0]&&(!room||room.host||room.link.paired));b.classList.toggle('two',id===idList[1]&&(!room||!room.host||room.link.paired));
    b.setAttribute('aria-pressed',String(id===idList[pickSide]));
@@ -51,7 +53,8 @@ function refreshPick(){
  $('selection').dataset.side=pickSide;
  $('selectDifficulty').textContent='难度 · '+['简单','普通','困难'][level];
  $('arena').setAttribute('aria-label',room&&!room.link.paired?'等待好友加入':profiles[hero].name+' 对战 '+profiles[opponent].name);
- if(room)room.ui()
+ if(room)room.ui();
+ syncViews()
 }
 function pick(id){
  if(room){room.choose(id);return}
@@ -89,6 +92,7 @@ function initializePicker(){
  }
  for(let i=0;i<2;i++){
   attach($('choose'+i),()=>selectSide(i));
+  attach($('view'+i),()=>{modelsVisible[i]=!modelsVisible[i];look[i]=.64;lastTouch[i]=0;syncViews()});
   const area=$('rotate'+i);
   area.onpointerdown=e=>{
    if(turning)return;
@@ -99,6 +103,7 @@ function initializePicker(){
   area.onpointermove=e=>{
    if(turning?.id!==e.pointerId)return;
    const pos=innerHeight>innerWidth?e.clientY:e.clientX;
+   if(!modelsVisible[i]&&Math.abs(pos-turning.start)>4){modelsVisible[i]=true;syncViews()}
    look[i]=turning.angle+(pos-turning.start)*(i?-1:1)*TAU/area.clientWidth;
    lastTouch[i]=pickTime
   };
@@ -123,6 +128,7 @@ function renderSelect(dt){
   if(room&&!room.link.paired&&room.side!==i)continue;
   let x=i?1230:210,p=profiles[pair()[i]],active=pickSide===i,clr=i?'#ff905d':'#57ffde';
   let a=look[i]+(lastTouch[i]?0:Math.sin(tick*.95+i)*.12);
+  if(!modelsVisible[i]){closeUp(x,i,p,clr,active);continue}
   c.save();c.translate(x,520);
   c.scale(i?-1:1,1);glow(0,-132,264,clr+(active?'5a':'24'),clr+'00');
   ellipse(0,0,142,29,'#000817af',clr+'88',1.7);ellipse(0,0,131,26,null,'#ffedc388',1.2);
@@ -133,4 +139,47 @@ function renderSelect(dt){
   c.restore()
  }
  snow(true)
+}
+
+function syncViews(){
+ for(let i=0;i<2;i++){
+   const btn=$('view'+i);
+   btn.hidden=!!(room&&!room.link.paired&&room.side!==i);
+   const model=modelsVisible[i],name=profiles[pair()[i]].name;
+   const icon=model?'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>':'<path d="M12 2 22 7.5v10L12 23 2 17.5v-10ZM2 7.5l10 5.5 10-5.5M12 13v10"/>';
+   btn.innerHTML='<svg viewBox="0 0 24 24">'+icon+'</svg>'+(model?'特写':'立体');
+   btn.setAttribute('aria-label',name+(model?'面部特写':'立体模型'));
+   btn.title=model?'查看面部特写':'查看立体模型，拖动旋转'
+ }
+}
+function closeUp(x,i,p,tint,active){
+ c.save();c.translate(x,182);
+ const w=192,h=355;
+ c.beginPath();c.moveTo(-w,0);c.lineTo(w,0);c.lineTo(w,h-20);
+ c.lineTo(0,h+4);c.lineTo(-w,h-20);c.closePath();c.clip();
+ c.fillStyle='#070e20';c.fillRect(-w,0,2*w,h+5);
+ // Keep a fixed lens and let the ember light move across the frame.
+ heroCrop(c,p.id,-w,0,w*2,h,.418,.259);
+ const shade=c.createLinearGradient(0,0,0,h);
+ shade.addColorStop(0,'#030c216b');shade.addColorStop(.18,'#050a1700');
+ shade.addColorStop(.66,'#02091c00');shade.addColorStop(1,'#03091bde');
+ c.fillStyle=shade;c.fillRect(-w,0,2*w,h+4);
+ c.save();c.globalCompositeOperation='lighter';c.globalAlpha=active?.88:.5;
+ for(const d of [-1,1])glow(d*218,191+36*Math.sin(tick*1.8+i),147,tint+'4d',tint+'00');
+ for(let k=0;k<21;k++){
+   const r=flakes[k+i*23],u=(r[1]/852+tick*(.1+.15*r[2]))%1;
+   const dx=(k%2?1:-1)*(94+r[0]/15+Math.sin(k+u*4)*16),dy=347-u*327;
+   c.globalAlpha=Math.sin(u*Math.PI)*.86;
+   glow(dx,dy,6+r[2]*5,k%3?tint+'60':'#ff9f2899','#fff00000');
+   streak(dx,dy,dx+1,dy-2-r[2]*3,1.8,k%3?tint:'#ffd697')
+ }
+ c.restore();c.restore();
+ c.save();c.translate(x,182);
+ for(const e of [-1,1]){
+   streak(0,h+4,e*w,h-20,1.4,active?tint:'#a88960');
+   streak(e*w,h-20,e*w,0,1,'#ffda916b');
+   streak(e*w,0,e*(w-39),0,2,'#ffe0a1');
+   streak(e*w,0,e*w,34,2,'#ffe0a1')
+ }
+ c.restore()
 }

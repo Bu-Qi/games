@@ -13,8 +13,8 @@ atlas[26]=[[10,0,420,336,225,331],[480,0,510,332,746,322],[1030,0,490,323,1265,3
 atlas[36]=[[0,0,467,332,218,329],[483,0,520,326,706,318],[1025,0,511,326,1243,313],[0,332,446,344,222,675],[447,334,581,345,649,671],[1031,326,505,353,1275,671],[0,676,423,348,216,1018],[435,692,573,332,710,1017],[1020,681,516,343,1263,1016]];
 const packNames=['shu','wei','wu','qun'];
 function drawFace(c,id,x,y,w,h){
- let image=art[packNames[Math.floor(id/12)]],pw=image.width/4,ph=image.height/3;
- c.drawImage(image,id%4*pw+4,Math.floor(id%12/4)*ph+4,pw-8,ph-8,x,y,w,h)
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ heroCrop(c,id,x,y,w,h,.395,.218);c.restore()
 }
 const art={}, fx=[], flakes=Array.from({length:142},()=>[Math.random()*1440,Math.random()*810,Math.random()]);
 const cv=document.querySelector('#arena'),c=cv.getContext('2d',{alpha:false,willReadFrequently:false});
@@ -112,7 +112,7 @@ function fighter(u,home){
     let q=clamp((u.t-.075)*5,0,1);
     c.translate(0,-133*scale);c.rotate(-q*1.47);c.translate(0,133*scale)
    }
-   Forge.draw(c,home?{...u,show:true}:u,0,0,scale,home?.64:.975,tick,drawn);drawn=true;
+   Forge.draw(c,home?{...u,show:true}:u,0,0,scale,home?.64:.937,tick,drawn);drawn=true;
    c.restore();return
   }
   const [sx,sy,w,h,ax,ay]=atlas[u.id][p];
@@ -233,8 +233,12 @@ function opening(){
 function paint(game,phase,dt){
  tick+=dt;
  let home=phase==='home', [p,b]=game.units;
- if(home&&art.storm&&p.id===2&&b.id===36&&!inkMode){opening();return}
- const zoom=home?1:1+clamp((730-Math.abs(p.x-b.x))*.00052,0,.29);
+ if(home&&art.storm&&!inkMode){
+   if(p.id===2&&b.id===36)opening();
+   else duelPortraits(p,b,true);
+   return
+ }
+ const zoom=home?1:1+clamp((730-Math.abs(p.x-b.x))*.00058,0,.305);
  cam.zoom=mix(cam.zoom,zoom,Math.min(1,dt*5.7));
  const edge=720/cam.zoom;
  cam.x=mix(cam.x,clamp((p.x+b.x)*.5,edge,1440-edge),Math.min(1,dt*9));
@@ -267,4 +271,46 @@ function paint(game,phase,dt){
  }
  if(game.cine)drawUltimate(c,game.cine,art)
  
+}
+
+// The line-up reveal uses the same portrait landmarks as the model textures.
+// Its wipe is entirely visual. Network time and the simulation don't wait on it.
+function duelPortraits(left,right,home,remaining=1){
+ c.save();const alpha=home?1:clamp((remaining-.35)/.29,0,1);
+ c.globalAlpha=alpha;
+ c.fillStyle='#040817';c.fillRect(0,0,1440,810);
+ for(const [i,u] of [left,right].entries()){
+   const cool=!i,col=cool?'#5bcfff':'#ff8051',d=i?-1:1;
+   const cx=i?1115:325;
+   c.save();c.beginPath();c.moveTo(i?1440:0,0);c.lineTo(810,0);c.lineTo(630,810);c.lineTo(i?1440:0,810);c.closePath();c.clip();
+   heroCrop(c,u.id,cx-482,0,964,810,.409,.215);
+   const shade=c.createLinearGradient(0,0,0,810);
+   shade.addColorStop(0,'#0207128a');shade.addColorStop(.22,'#01050d00');shade.addColorStop(.55,'#03050f0f');shade.addColorStop(1,'#03091af5');
+   c.fillStyle=shade;c.fillRect(0,0,1440,810);
+   const ink=c.createLinearGradient(720-d*260,0,720+d*40,0);
+   ink.addColorStop(0,'#03091a00');ink.addColorStop(1,'#03091ae8');c.fillStyle=ink;c.fillRect(0,0,1440,810);
+   c.globalCompositeOperation='lighter';
+   glow(cx-d*399,382,363,col+'5f',col+'00');
+   glow(720+d*16,225,350,col+'46',col+'00');
+   for(let k=0;k<54;k++){
+     const [x,y,z]=flakes[k+56*i],q=(y/868+tick*(.09+.17*z))%1;
+     const X=cx+d*((k%2?1:-1)*(175+x*.17)-q*106),Y=805-q*810;
+     c.globalAlpha=alpha*Math.sin(q*Math.PI);
+     if(k%4===0)glow(X,Y,14,col+'86',col+'00');
+     streak(X,Y,X-d*(1+z*4),Y-z*12,1+z,col)
+   }c.restore();
+   const y=home?537:624;
+   label(u.name,cx,y,62,'#fff1c5');
+   for(let e of [-1,1])streak(cx+e*114,y,cx+e*196,y,1.6,col);
+   if(!home)label(u.weapon,cx,y+65,32,col)
+ }
+ streak(810,0,630,810,3,'#e4bf82');streak(802,0,622,810,1,'#e4bf8277');
+ if(!home){
+   c.translate(720,404);c.rotate(Math.PI/4);
+   c.fillStyle='#050a19ed';c.fillRect(-80,-80,160,160);c.strokeStyle='#ffdb84';c.lineWidth=2;
+   for(const v of [73,82])c.strokeRect(-v,-v,v*2,v*2);
+   c.rotate(-Math.PI/4);glow(0,0,102,'#de912944','#ffaf2400');
+   if(!room)label('战',0,1,96,'#fff0b8')
+ }
+ c.restore()
 }
