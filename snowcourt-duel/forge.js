@@ -1031,6 +1031,13 @@ const Forge=(()=>{
   [ 13, 32,-118,-67,15, 15,25,48,121],
   [ 12, 86, 44,-54,51, -3,44,48]
  ];
+ // Close guard: angle from vertical, grip above belt, rearward travel.
+ const inside={
+   0:[73,12,29],2:[111,23,33],3:[99,46,23],4:[78,17,22],
+   7:[103,27,34],8:[109,35,25],10:[82,25,31],14:[77,11,26],
+   21:[74,15,36],27:[105,42,24],32:[100,31,39],36:[71,15,38],
+   42:[76,21,35],43:[95,45,18],44:[80,19,27],47:[97,39,21]
+ };
  const physiques=measurements.map(([stature,heads,span,ratio,girth,step,lean],id)=>{
    const head=stature/heads,hip=stature*ratio/100,neck=stature-hip-head*55/103;
    const body=girth/100,size=stature/335,spanScale=span/80;
@@ -2209,8 +2216,16 @@ const Forge=(()=>{
    const arch=bow,rod=pole||hammer,shaft=rod&&!(show&&u.id===36);
    let h=[hx*b,hy+1.65*beat,hz],off=[45*b,freeY+beat,freeZ];
    let a=pitch0*rad+.015*sway,twist=swivel*rad,roll=0,offA=otherPitch*rad,offTwist=.43;
-   // At touching distance, lower points into a bind, clear of both heads.
-   if(!show&&(rod||kind==='sword')&&twist>0&&a<1.51)a=lerp(a,1.51,slide);
+   // At very short range draw back the butt, leave the guide hand
+   // forward and keep the two cutting edges out of the head silhouettes.
+   // Each pole retains its own high or low line even at minimum distance.
+   if(pole&&slide){
+     const [tilt,rise,pull]=inside[u.id];
+     h[1]=lerp(h[1],rise+1.65*beat,slide);
+     h[2]-=pull*slide;
+     a=lerp(a,tilt*rad+.017*sway,slide);
+     twist=lerp(twist,.64,slide)
+   }else if(!show&&(hammer||kind==='sword')&&twist>0&&a<1.51)a=lerp(a,1.51,slide);
    if(show&&u.id===36){h=[-62*b,21+beat*2,21];a=.34;twist=-1.38}
    if(show&&u.id===2){h=[-54*b,33+beat,22];a=1.71;twist=1.23}
    const restGrip=[...h,...off,a,twist,offA,offTwist];
