@@ -133,6 +133,13 @@ if(!args.includes('--combat')&&fps===60) {
    assert(metrics.slide.total/metrics.slide.count<1.1,state+' planted foot drift')
  }
 }
+if(args.includes("--combat")&&fps===60){
+ // Catch a pole flip within one frame, even with both grips still on-axis.
+ for(const [state,m] of Object.entries(stats)){
+   assert(m["arm°"].max<73,state+" upper arm flip");
+   assert(m["brace°"].max<73,state+" forearm flip")
+ }
+}
 const tidy=n=>Number(n.toFixed(2));
 console.log({dir,fps,poses});
 const summary=(fn)=>Object.fromEntries(Object.entries(stats).map(([k,b])=>[k,Object.fromEntries(Object.entries(b).map(([label,data])=>[label,tidy(fn(data))]))]));

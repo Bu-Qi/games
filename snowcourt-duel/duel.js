@@ -46,12 +46,14 @@ class Duel {
    }
    return {...brain.move,guard:brain.guard>now};
  }
- hit(a,b,dmg,kind,dir=a.face,comboTime=a.comboTime){
+ hit(a,b,dmg,kind,dir=a.face,comboTime=a.comboTime,form=null){
    if(b.inv>0||b.mode==='fall')return false;
-   if(b.kind==='counter'&&b.mode==='special'&&b.t<.43&&kind!=='ult'&&kind!=='orb'){
+   if(b.kind==='counter'&&b.mode==='special'&&!b.struck&&b.t<(b.form.window??.43)&&kind!=='ult'&&kind!=='orb'){
      this.set(b,'special',.29);b.struck=true;b.face=Math.sign(a.x-b.x)||b.face;
      this.emit('guard',b,true);this.emit('slash',b,'finish');this.gain(b,12);
-     this.hit(b,a,109,'finish');return false
+     const damage=109+(b.hp<500?b.form.desperate||0:0);
+     if(this.hit(b,a,damage,'finish',b.face,b.comboTime,b.form)&&b.form.mend)this.heal(b,b.form.mend);
+     return false
    }
    if(b.mode==='block'&&kind!=='crush'){
      const perfect=b.t<.19;
@@ -67,13 +69,13 @@ class Duel {
    if(a.combo>4&&!ult)dmg=Math.round(dmg*.78);
    b.hp=Math.max(0,b.hp-dmg);b.delay=.36;b.lastHit=this.clock;b.flash=.112;
    a.combo++;a.comboTime=1.18;a.damage+=dmg;b.comboTime=0;b.chain=0;b.link=0;
-   if(!ult)this.gain(a,kind==='orb'?13:11);this.gain(b,ult?16:7);
+   if(!ult)this.gain(a,(kind==='orb'?13:11)+(form?.energy||0)+(a.hp>=500?form?.vigor||0:0));this.gain(b,ult?16:7);
    const fallen=heavy||!b.hp||a.combo>=7;
-   b.vx=dir*(fallen?660:launch?155:215);
-   if(launch&&!fallen)b.vh=770;
-   else if(fallen)b.vh=kind==='air'?-510:360;
+   b.vx=dir*(fallen?(form?.push??660):launch?(form?.push??155):215);
+   if(launch&&!fallen)b.vh=form?.lift??770;
+   else if(fallen)b.vh=kind==='air'?-510:(form?.hop??360);
    else if(b.h>0)b.vh=200;
-   this.set(b,fallen?'fall':'hurt',fallen?.76:launch?.68:.265);
+   this.set(b,fallen?'fall':'hurt',fallen?(form?.down??.76):launch?.68:.265);
    this.stop=ult?.14:heavy?.074:.045;
    this.emit('hit',b,{kind,dmg,dir});return true
  }
@@ -90,11 +92,14 @@ class Duel {
    }else if(key==='skill'){
      if(u.skillCD>0)return false;
      u.skillCD=u.cooldown;u.pulses=0;
-     const k=u.kind;
-     this.set(u,'special',({flurry:.64,crush:.65,rush:.43,launch:.48,pull:.42,counter:.58})[k]||.55);
-     if(k==='rush')u.inv=.135;
+     const k=u.kind,form=u.form;
+     // Sample approach distance once. Clients receive resolved damage
+     // and motion from the host, never locally recompute the bonus.
+     u.approach=d;
+     this.set(u,'special',form.recovery||({flurry:.64,crush:.65,rush:.43,launch:.48,pull:.42,counter:.58})[k]||.55);
+     if(k==='rush')u.inv=form.safe??.135;
      if(!rangedSkill(k)&&k!=='counter'&&k!=='pull'){
-       u.vx=u.face*clamp((d-150)*(k==='rush'?8:6),0,k==='rush'?2850:1670)
+       u.vx=u.face*clamp((d-150)*(form.speed??6),0,form.charge??1670)
      }
      this.emit('skill',u)
    }else if(key==='atk'){
@@ -164,11 +169,11 @@ class Duel {
    const k=u.kind;
    if(spec&&k==='counter')return;
    const at=spec?({rush:.16,crush:.285,flurry:.112+u.pulses*.157,bolt:.17}[k]||.215):air?.235:u.chain===3?.18:.116;
-   if(t<at){u.y+=clamp(gap,-60,60)*dt*5;return}
+   if(t<at){u.y+=clamp(gap,-60,60)*dt*(spec?u.form.track??5:5);return}
    if(u.struck)return;
    u.struck=true;
    if(spec&&rangedSkill(k)){
-     for(const vy of k==='spread'?[-133,0,133]:[0]){
+     for(const vy of k==='spread'?[-u.form.fan,0,u.form.fan]:[0]){
        this.bullets.push({owner:u,x:u.x+u.face*105,y:u.y,dir:u.face,life:2.05,
          kind:k,vy,speed:{spread:866,bolt:1190,fire:635,orb:704}[k]})
      }
@@ -179,22 +184,33 @@ class Duel {
    const kind=air?'air':!spec?(u.chain===3?'finish':'cut'):
      k==='launch'?'launch':k==='crush'?'crush':pull||flurry&&!u.struck?'cut':'finish';
    this.emit('slash',u,kind==='crush'?'finish':kind);
-   const reach=u.reach+(pull?235:spin?99:spec||air?53:15);
-   const points=air?86:spec?({rush:83,crush:118,spin:88,pull:58,flurry:u.struck?48:32,drain:72}[k]||63):[0,36,42,65][u.chain];
+   const form=spec?u.form:null;
+   const reach=u.reach+(form?.extra||0)+(pull?235:spin?99:spec||air?53:15);
+   const points=air?86:spec?form.damage??({rush:83,crush:118,spin:88,pull:58,flurry:u.struck?48:32,drain:72}[k]||63):[0,36,42,65][u.chain];
    const comboTime=u.comboTime;
+   // Use the pre-contact state of BOTH fighters for simultaneous trades.
+   let damage=points;
+   if(form){
+     if(d<212)damage+=form.close||0;
+     if(u.approach>=form.runUp)damage+=form.bonus;
+     if(u.hp<500)damage+=form.desperate||0;
+     if(target.mode==='block')damage+=form.breaker||0;
+     if(spin&&(target.x-u.x)*u.face<0)damage+=form.rear||0;
+     if(flurry&&u.pulses===1)damage+=form.opener||0
+   }
    const strike=()=>{
      const dist=Math.abs(v.x-u.x);
-     if((spin||(v.x-u.x)*u.face>=-15)&&dist<reach&&Math.abs(v.y-u.y)<(spin?150:66)&&Math.abs(u.h-v.h)<(air?198:126)){
-       if(this.hit(u,v,points,kind,spin?Math.sign(v.x-u.x)||u.face:u.face,comboTime)){
-         if(pull&&v.mode==='hurt'){v.vx=-u.face*clamp((dist-152)*6,0,2100);v.len=.43}
+     if((spin||(v.x-u.x)*u.face>=-15)&&dist<reach&&Math.abs(v.y-u.y)<(form?.wide??(spin?150:66))&&Math.abs(u.h-v.h)<(air?198:126)){
+       if(this.hit(u,v,damage,kind,spin?Math.sign(v.x-u.x)||u.face:u.face,comboTime,form)){
+         if(pull&&v.mode==='hurt'){v.vx=-u.face*clamp((dist-form.pullTo)*6,0,2500);v.len=form.pin}
          if(spec&&k==='drain')return u
        }
      }
    };
    if(resolve)resolve.push(strike);else this.heal(strike())
  }
- heal(u){
-   if(u&&u.hp>0){u.hp=Math.min(1000,u.hp+38);u.echo=Math.max(u.echo,u.hp)}
+ heal(u,amount){
+   if(u&&u.hp>0){u.hp=Math.min(1000,u.hp+(amount??(u.form.heal+(u.hp<500?u.form.crisis||0:0))));u.echo=Math.max(u.echo,u.hp)}
  }
  // Both players move from the same frame. A same-frame hit trades instead of
  // cancelling the second player's attack, and simultaneous finishers clash.
@@ -236,10 +252,18 @@ class Duel {
    if(this.cine)return;
    for(let b of this.bullets){
      b.life-=dt;let target=this.units[1-b.owner.i];b.x+=dt*b.speed*b.dir;
-     if(b.kind==='orb')b.vy=clamp((target.y-b.y)*2.5,-84,84);b.y+=b.vy*dt;
+     const form=b.owner.form,travel=2.05-b.life;
+     if(b.kind==='orb'){
+       const late=form.late&&travel>.32,limit=late?132:form.turn;
+       b.vy=clamp((target.y-b.y)*(late?6:form.tracking),-limit,limit)
+     }
+     b.y+=b.vy*dt;
      if(Math.abs(b.x-target.x)<68&&Math.abs(b.y-target.y)<50&&target.h<120&&target.inv<=0){
-       const damage={orb:76,bolt:90,spread:77,fire:61}[b.kind];
-       if(this.hit(b.owner,target,damage,'orb',b.dir)&&b.kind==='fire'){
+       let damage=form.damage??{orb:76,bolt:90,spread:77,fire:61}[b.kind];
+       if(form.sniper)damage+=Math.round(form.sniper*clamp((b.speed*travel-220)/540,0,1));
+       if(b.speed*travel<225)damage+=form.pointBlank||0;
+       if(b.vy)damage+=form.wing||0;
+       if(this.hit(b.owner,target,damage,'orb',b.dir,b.owner.comboTime,form)&&b.kind==='fire'){
          target.burn=2;target.burnTick=!this.online&&b.owner.i?[5,7,9][this.level]:9
        }
        b.life=0

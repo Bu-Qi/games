@@ -55,29 +55,34 @@ function equip3D(m,u,s,off=false){
        const z=-(2+12.5*t+9.5*f+j*(.16+.38*t))+t*7*sn(7*t+phase*.72)+phase*(2+5*t);
        shape.push([x*scale,y-long*t*scale,z*scale,(.93+.95*f)*(1-t**4)*scale])
      }
-     fold(shape,i%5===0?thread:i<0?'#a6142c':col,j%4===0?hi:col,.43)
+     fold(shape,i%5===0?thread:i<0&&col==='#ec2133'?'#a6142c':col,j%4===0?hi:col,.43)
    }
    ring(y,6.1*scale,b,3.9);ring(y+1.7,6.28*scale,l,1.25)
  }
  function handle(low,top,col=metal){
    // Joined shell, bronze ferrules, socket, ridged grip and a faceted counterweight.
-   lathe([[low,0],[low+12,6.1],[low+17,4],[top,4.5]],col,8);
+   lathe([[low,0],[low+12,6.1],[low+17,3.35],[top,3.65]],col,8);
    lathe([[low+9,5.4],[low+13,6.8],[low+20,5],[low+26,4.5]],g);
    ring(low+14,6.9,l,1.6);
-   shaft(-25,21,4.7,4.7,black);ring(0,4.88,'#632525',32);
+   shaft(-25,21,4.25,4.25,black);ring(0,4.47,'#632525',32);
    for(let i of sides)for(let h of [-18,-11,-4,3,10]){
-     m.quad([i*2,h-2,-4.6],[i*5.04,h,0],[i*5.04,h+2,0],[i*2,h,-4.6],'#bd7141');
-     m.quad([i*5.04,h,0],[i*2,h+2,4.6],[i*2,h+4,4.6],[i*5.04,h+2,0],'#7e4933')
+     m.quad([i*2,h-2,-4.25],[i*4.63,h,0],[i*4.63,h+2,0],[i*2,h,-4.25],'#bd7141');
+     m.quad([i*4.63,h,0],[i*2,h+2,4.25],[i*2,h+4,4.25],[i*4.63,h+2,0],'#7e4933')
    }
-   for(let h of [-25,21,top-22,top-16])ring(h,5.6,g,2.8);
+   for(let h of [-25,21,top-22,top-16])ring(h,4.8,g,2.5);
+   // Clear cylindrical landing for the guide hand. Leave room for its slide.
+   if(top>112){
+     shaft(40,83,3.94,3.96,has(2,44)?'#536587':black);
+     for(let h of [39,43,80,84])ring(h,4.25,h===39||h===84?g:b,1.65);
+   }
    if(top>65){
      ring(top-42,5,g,2);
      // Raised sleeves protect the lacquer where the shaft meets either ferrule.
      for(let e of sides){
        let lo=e===1?top-21:low+23;
        const h=q=>lo-q*e;
-       fold([[4.8*e,h(0),0,3],[4.6*e,h(9),0,2],[4.4*e,h(20),0,0]],b,l);
-       fold([[-4.8*e,h(0),0,3],[-4.6*e,h(9),0,2],[-4.4*e,h(20),0,0]],b,l)
+       fold([[4.1*e,h(0),0,3],[3.66*e,h(9),0,2],[3.37*e,h(20),0,0]],b,l);
+       fold([[-4.1*e,h(0),0,3],[-3.66*e,h(9),0,2],[-3.37*e,h(20),0,0]],b,l)
      }
      shaft(top-13,top,5.5,8,b);
      ring(top-8,7.3,l,2)
@@ -106,83 +111,131 @@ function equip3D(m,u,s,off=false){
    }
    ring(h-10*scale,7.7*scale,l,2.5)
  }
+ // The shaft is made to length, so the wrist and the guide hand stay put.
+ // All measurements below are local and the socket is the start of the head.
  if(k==='guandao'){
-   const jade=id===0,swift=id===32,core=jade?'#086253':id===8?'#981921':id===42?'#ae6223':swift?'#477798':'#246165';
-   handle(-106,90,jade?'#064d4b':id===42?'#492829':iron);
-   const tilt=swift?1.23:id===10?.76:1,wide=id===42?1.2:swift?.82:1;
-   const rows=[[81,0,-4,6,4],[101,0,-7,12,6],[111,-2,-10,18,6],[123,-2,-14,27,7],[135,2,-16,34,7],[146,8,-11,39,6],[157,14,0,42,5],[167,25,18,44,3],[179,47,47,47,0]];
-   steel(rows.map(([y,z,a,d,t])=>[y,tilt*z,tilt*z+(a-z)*wide,tilt*z+(d-z)*wide,t]),[l,core,swift?'#7eafd7':'#90bfda',white]);
-   // The concave spine terminates in a split hook.
-   steel([[108,-7,-7,-7,0],[115,-11,-19,-6,4],[118,-15,-26,-8,4],[126,-22,-30,-18,3],[137,-27,-27,-27,0]],[l,g,core,ice]);
-   for(let sign of sides){
-     const a=(x,y,z,r)=>[x*sign,y,z*tilt,r];
-     fold([a(5,94,4,0),a(7,117,2,2.1),a(7,132,5,2.6),a(5,146,12,1.7),a(2,165,32,0)],b,l);
-     fold([a(7,112,2,1),a(7.5,122,3,3),a(7.2,126,12,3),a(6,137,14,0)],core,g);
-     fold([a(7,120,-2,1),a(7,130,-5,3),a(6,140,-3,2),a(5,148,7,0)],g,l);
-     gemCut(sign*7.2,130,-1,3.6,6.4)
+   // socket, heel, blade length, sweep, belly, enamel
+   const [h,heel,len,tilt,wide,core]=({
+     0:[112,124,103,1,.94,'#056651'],8:[117,116,90,.63,.86,'#991527'],
+     10:[106,120,107,.38,.78,'#295157'],32:[118,112,92,1.06,.64,'#477798'],
+     42:[110,122,94,.55,1.1,'#ae6223']
+   })[id];
+   const jade=id===0,swift=id===32;
+   handle(-heel,h+2,jade?'#064d4b':id===42?'#492829':iron);
+   const Y=v=>h+len*v/100;
+   // The long silver bevel is cut separately from the lacquered fuller.
+   const rows=[[-6,0,-4,5,3],[8,-1,-6,9,4],[21,-2,-9,15,5],[37,-1,-11,22,5.5],
+     [53,2,-11,28,5.5],[65,7,-6,32,5],[77,14,3,34,4],[88,23,17,36,2.6],[100,38,38,38,0]];
+   steel(rows.map(([y,z,a,d,t])=>[Y(y),tilt*z,tilt*z+(a-z)*wide,tilt*z+(d-z)*wide,t]),[id===42?gold:l,core,swift?'#91bad7':'#81abcd',white]);
+   if(jade||id===8){
+     for(let n=0;n<(jade?1:3);n++){
+       const y=Y(18+n*10),d=jade?1:.58;
+       steel([[y,-6,-6,-6,0],[y+5*d,-11,-17,-6,3],[y+12*d,-17,-22,-9,3],[y+18*d,-19,-23,-15,2],[y+28*d,-19,-19,-19,0]],[l,g,core,ice]);
+     }
    }
-   if(!swift)tuft(76,.86,jade?'#b11a22':accent,jade?'#ff5734':gem);
-   mask(92,1.16,core);return
+   for(let sign of sides){
+     const a=(x,y,z,r)=>[x*sign,Y(y),z*tilt,r];
+     fold([a(4,4,0,0),a(5.7,28,-1,1.2),a(5.8,50,2,1.5),a(4.7,69,10,1),a(2,90,26,0)],b,l);
+     if(jade||id===42){
+       fold([a(5.6,19,0,.3),a(5.65,29,4,2),a(5,35,12,2),a(4,45,15,0)],core,g);
+       fold([a(5.65,35,0,.4),a(5.7,42,-5,2.4),a(5.65,53,-3,1.5),a(5,64,7,0)],g,l);
+       if(jade)for(let j=0;j<4;j++)fold([a(5.4,46+j*6,3+j*2,1),a(5.2-j*.3,49+j*6,10+j*2,1.5),a(4-j*.3,55+j*6,14+j*2,0)],core,l);
+     }
+     if(id===10)fold([a(7,0,0,3),a(7,8,-15,4),a(5,19,-21,2),a(2,32,-21,0)],main,l);
+     if(id===42)for(let j=0;j<3;j++){
+       const cy=26+j*10;
+       for(let q=0;q<8;q++){
+         const loop=t=>a(1,cy+4.3*cs(t*pi/4),(-15+5.8*sn(t*pi/4))/tilt,1).slice(0,3);
+         rod(loop(q),loop(q+1),1.25,1.25,g,4)
+       }
+     }
+     gemCut(sign*5.7,Y(26),-1,2.75,5.5)
+   }
+   if(!swift)tuft(h-12,id===10?.62:.74,jade?'#b11a22':accent,jade?'#ff5734':gem);
+   mask(h,jade?1:.82,core);return
  }
  if(k==='spear'){
-   const snake=id===3,chief=id===27,gilt=id===4,pale=id===2||id===44;
-   const core=pale?'#3476a4':gilt?'#e19028':snake?'#68312b':id===7?'#08766b':iron;
-   handle(-106,109,pale?'#91b4d0':gilt?'#af672b':id===7?'#134d4d':'#392429');
+   // socket, heel, point length, blade half-width, enamel
+   const [h,heel,len,w,core]=({
+     2:[148,123,74,8.4,'#3073a3'],3:[137,126,88,8,'#612326'],
+     4:[144,120,69,10,'#d58b1a'],7:[144,118,70,9,'#08766b'],
+     21:[155,123,62,6.7,'#152b40'],27:[139,121,76,12,'#991b24'],
+     43:[148,119,66,9.7,'#392443'],44:[152,121,69,7,'#a1c8de'],
+     47:[150,122,67,8,'#a05527']
+   })[id];
+   const snake=id===3,gilt=id===4,pale=id===2||id===44;
+   handle(-heel,h,pale?'#91b4d0':gilt?'#af672b':id===7?'#134d4d':'#392429');
    if(snake){
-     const flank=[[112,0,6],[121,3,9],[129,8,9],[136,7,8],[144,-3,7.5],[150,-7,7],[156,-3,6.5],[164,6,5.5],[170,7,4],[181,0,0]];
-     steel(flank.map(([h,z,w])=>[h,z,z-w,z+w,w*.62]),[white,core,blue,white]);
-     for(let e of sides)fold(flank.map(([h,z,w])=>[e*w*.68,h,z,w*.19]),gold,accent)
+     const flank=[[0,0,4],[10,2,7],[19,7,8],[25,8,7],[31,5,6.8],[40,-5,6.6],[46,-8,6.4],[52,-7,6],[62,4,5],[69,7,4],[76,6,3],[88,-3,0]];
+     steel(flank.map(([y,z,r])=>[h+y,z,z-r,z+r,r*.55]),[white,core,blue,white]);
+     for(let e of sides)fold(flank.map(([y,z,r])=>[e*r*.58,h+y,z,r*.16]),gold,accent)
    }else{
-     const w=gilt?14:chief?15.5:id===21?8:id===44?10:12;
-     steel([[108,0,-5,5,4],[120,0,-9,9,6],[130,0,-w,w,6],[140,0,-w*.74,w*.74,5],[162,0,-4,4,2.8],[181,0,0,0,0]],
-       [white,core,gilt?glint:ice,white]);
+     const profile=id===2?[[0,.41],[.14,.65],[.28,1],[.41,.89],[.65,.51],[1,0]]:
+       id===27?[[0,.42],[.23,.54],[.18,1],[.38,.88],[.66,.39],[1,0]]:
+       id===47?[[0,.52],[.29,.55],[.36,1],[.83,.57],[1,0]]:
+       [[0,.5],[.22,1],[.4,.82],[.7,.39],[1,0]];
+     const rows=profile.map(([u,r])=>{
+       const z=id===47?u*u*14:0;
+       return [h+len*u,z,z-w*r,z+w*r,Math.min(4.1,r*6)]
+     });
+     steel(rows,[white,core,gilt?glint:ice,white]);
      for(let a of sides){
-       const z=a*w;
-       fold([[6*a,118,0,.3],[6.5*a,129,0,2.8],[4.5*a,146,0,1.45],[1.2*a,168,0,0]],g,l);
-       if(id===43||chief||id===7){
-         steel([[id===43?96:115,2*z,2*z,2*z,0],[120,1.45*z,1.72*z,1*z,4],[131,z,1.46*z,.64*z,4],[140,.91*z,.91*z,.91*z,0]],[white,g,core,white])
-       }else if(id===2||id===44||id===4){
-         fold([[0,115,a*3,4],[0,123,a*13,4],[0,132,a*17,3.4],[0,145,a*16,0]],blue,l,.8);
-         fold([[0,113,a*4,4],[0,115,a*16,3],[0,124,a*22,0]],g,white)
+       const p=(y,z,r,x=0)=>[x,h+y,a*z,r];
+       fold(rows.map(([y,z,lo,hi,t])=>[a*t*1.07,y,z,t*.25]),g,l);
+       if(id===43||id===27||id===7){
+         const hook=id===43?[-13,19]:id===27?[2,24]:[36,15];
+         fold([p(4,2,3),p(11,12,4.2),p(16,17,2.5),p(...hook,0)],id===7?l:ice,core,.78)
+       }else if(id===2){
+         // Silver wings grow out of the ferrule, leaving the leaf point clear.
+         fold([p(2,3,3),p(9,9,2.5),p(18,12,1.45),p(28,12,0)],blue,white,.78);
+         gemCut(5.1*a,h+12,0,3.5,7,'#2cbcff')
+       }else if(id===4){
+         fold([p(-3,3,3),p(4,14,3),p(18,18,2),p(26,16,0)],b,l,.73)
+       }else if(id===44){
+         fold([p(-2,3,3),p(3,11,3),p(12,16,0)],blue,l)
        }
      }
    }
-   tuft(101,has(2,3,4,27)?1.24:.9,id===44?'#f7fcff':accent);
-   if(has(2,3,4,7,27,43))mask(108,1,core,gilt);
-   else {ring(108,9,g,11);for(let a of sides)gemCut(a*9,109,0,6,9)}
+   tuft(h-10,has(2,3,4,27)?.94:.68,id===44?'#f7fcff':accent);
+   if(has(2,3,4,7,27,43))mask(h,gilt?.95:id===2?.63:.77,core,gilt);
+   else {ring(h,6.8,g,11);for(let a of sides)gemCut(a*7,h,0,4.6,8)}
    return
  }
  if(k==='ji'||k==='dualJi'){
-   let short=k==='dualJi',double=id===36,core=double?'#a70e25':id===29?'#1d537a':iron;
-   let h=short?63:119,r=short?.82:double?1:1.15;
-   handle(short?-40:-106,h-9,double?'#6e1524':iron);
-   steel([[h-26,0,-6,6,5],[h-5,0,-11,11,6],[h+12,0,-10,10,5],[h+24,0,-7,7,4],[h+(short?39:62),0,0,0,0]],[white,core,ice,white]);
+   const short=k==='dualJi',double=id===36,core=double?'#a70e25':id===29?'#1d537a':iron;
+   const h=short?(id===16?72:77):double?148:143,r=double?.8:id===14?.95:id===16?.76:.61;
+   handle(short?-43:-122,h-9,double?'#6e1524':iron);
+   steel([[h-26,0,-4,4,3],[h-5,0,-7,7,4],[h+12,0,-7,7,4],[h+24,0,-5,5,3],[h+(short?42:double?74:65),0,0,0,0]],[white,core,ice,white]);
    for(let sign of double?sides:[off?-1:1]){
      const p=z=>sign*z*r;
-     for(let step of [-7,4]){
-       rod([0,h+step,0],[0,h+step+2,p(26)],3,2,g);
-       rod([0,h+step,0],[0,h+step+2,p(25)],2,1,l)
+     for(let step of [-8,6]){
+       rod([0,h+step,0],[0,h+step+2,p(28)],2.2,1.6,g);
+       rod([0,h+step,0],[0,h+step+2,p(26)],1.7,1,l)
      }
-     const shape=[[-41,11,11,11,0],[-29,21,20,25,3],[-15,28,24,34,5],[0,30,23,38,6],[16,28,24,34,5],[30,22,21,26,3],[44,12,12,12,0]];
-     steel(shape.map(([y,z,a,d,t])=>[h+y*r,p(z),p(a),p(d),t]),[g,core,blue,white]);
+     const shape=has(14,29)?[[-57,9,9,9,0],[-37,22,17,26,3],[-17,29,24,36,4],[0,30,22,38,5],[15,26,20,32,4],[25,22,20,27,3],[36,16,16,16,0]]:
+       [[-40,11,11,11,0],[-27,19,17,22,3],[-15,26,22,31,4],[0,28,21,35,4],[17,26,22,31,4],[30,20,18,24,3],[46,8,8,8,0]];
+     const y=v=>h+v*(short?.64:1);
+     steel(shape.map(([a,z,lo,hi,t])=>[y(a),p(z),p(lo),p(hi),t]),[g,core,blue,white]);
      for(let a of sides){
-       fold(shape.map(([y,z,lo,hi,t])=>[a*t*1.07,h+y*r,p(z),t*.31]),l,g);
-       gemCut(6.1*a,h,p(29),5,10,gem)
+       fold(shape.map(([v,z,lo,hi,t])=>[a*t*1.07,y(v),p(z),t*.22]),l,g);
+       gemCut(4.3*a,h,p(28),3,6,gem)
      }
+     if(id===16)fold([[0,h-14,0,2],[0,h-18,-p(18),5],[0,h-27,-p(32),0]],blue,white,.87);
    }
    for(let a of sides){
-     fold([[a*5,h-17,0,0],[a*7,h,0,3],[a*5,h+13,0,2],[a*2,h+36,0,0]],g,l);
-     gemCut(a*7,h,0,8,13,gem)
+     fold([[a*4,h-17,0,0],[a*5,h,0,2],[a*4,h+13,0,1.35],[a*2,h+40,0,0]],g,l);
+     gemCut(a*5,h,0,5.6,10,gem)
    }
-   mask(h-22,short?.61:.89,core);
-   if(!short)tuft(h-37,.9,double?'#cc0f25':accent);
+   mask(h-22,short?.57:.71,core);
+   if(!short)tuft(h-37,.83,double?'#cc0f25':accent);
    return
  }
  if(k==='fan'){
    const night=id===13;
    grip(14);
    for(let j=-5;j<=5;j++){
-     const angle=j*.195,cy=cs(angle),cz=sn(angle),len=111-Math.abs(j)*4,offset=-Math.abs(j)*1.12;
+     const angle=j*(night?.176:.196),cy=cs(angle),cz=sn(angle);
+     const len=night?98+Math.abs(j)*1.6-(j%2?15:0):105-Math.abs(j)*5,offset=-Math.abs(j)*1.12;
      const p=(d,z,x=0)=>[x+offset*d/len,d*cy-z*cz+11,d*cz+z*cy];
      const outline=[[0,0],[32,7],[52,10],[68,11.5],[73,8],[75,11],[84,10],[93,8],[100,4],[111,0]];
      for(let side of sides){
@@ -213,21 +266,26 @@ function equip3D(m,u,s,off=false){
    shaft(-17,17,4.4,4.4,'#442727');
    for(let sign of sides){
      const p=(x,y,z,w)=>[x,sign*y,z,w];
-     const bow=[[10,0,5],[27,8,7],[42,9,6],[56,4,5.6],[70,-5,4.2],[81,-17,2.8],[92,-22,2.5],[101,-16,0]];
+     const bow=wing?[[10,0,4],[27,7,5.6],[42,9,5],[56,4,4.7],[70,-5,3.7],[81,-17,2.9],[99,-22,2.2],[113,-9,0]]:
+       id===18?[[10,0,4],[27,7,5],[42,9,5],[56,4,4],[70,-5,3.5],[85,-20,2.8],[97,-26,2],[104,-33,0]]:
+       [[10,0,5],[27,8,7],[42,9,6],[56,4,5.6],[70,-5,4.2],[94,-24,3.2],[114,-27,2.5],[126,-18,0]];
      fold(bow.map(([y,z,r])=>p(0,y,z,r)),id===5?iron:main,trim,.92);
      for(let side of sides){
        fold(bow.map(([y,z,r])=>p(side*r*.88,y,z,r*.23)),g,l);
        gemCut(side*6.7,sign*36,8,6.5,10);
        fold([p(5*side,44,11,0),p(6*side,57,3,2.2),p(5*side,67,-4,1.6),p(3*side,79,-15,0)],l,gem);
      }
-     fold([p(0,21,7,3),p(0,29,14,5),p(0,44,16,3),p(0,56,24,0)],b,trim,.97);
-     fold([p(0,70,-5,2),p(0,74,-9,4.2),p(0,76,-15,3),p(0,80,-23,0)],b,trim);
+     if(id!==18)fold([p(0,21,7,3),p(0,29,14,5),p(0,44,16,3),p(0,56,24,0)],b,trim,.97);
+     if(id!==18)fold([p(0,70,-5,2),p(0,74,-9,4.2),p(0,76,-15,3),p(0,80,-23,0)],b,trim);
      if(wing)for(let j=0;j<3;j++){
        fold([p(0,29+j*8,12,3),p(0,42+j*8,19-j*3,6-j),p(0,56+j*9,28-j*7,0)],j%2?main:accent,l,.7)
      }
      else fold([p(0,27,1,3),p(0,36,-5,4),p(0,53,-8,0)],b,l);
      ring(sign*13,6,trim,5);
-     rod([0,sign*92,-22],[0,0,-59],.82,.82,white,4);
+     const [ny,nz]=bow[bow.length-2];
+     rod([0,sign*ny,nz],[0,0,-59],.68,.68,white,4);
+     m.ball([0,sign*ny,nz],[3,3,3],trim,6,4);
+     if(id===5)for(let a of sides)fold([p(a*3,65,-2,1),p(a*4,79,-5,3),p(a*3,91,-9,2.2),p(0,105,-6,0)],b,l);
      fold([[4,sign*1,-42,1],[4,sign*6,-54,4],[4,sign*8,-63,0]],accent,g)
    }
    rod([4,0,-62],[4,0,56],1.9,1.7,id===5?g:ice,5);
@@ -236,10 +294,14 @@ function equip3D(m,u,s,off=false){
  }
  if(k==='axe'){
    const tiger=id===40,core=tiger?'#a22d17':'#295478';
-   handle(-79,125,iron);shaft(108,148,8,5,b);
+   handle(-88,125,iron);shaft(108,148,6.2,4,b);
    steel([[135,0,-4,4,4],[148,0,-10,10,6],[176,0,0,0,0]],[white,g,blue,white]);
    for(let sign of sides){
-     const sweep=tiger||sign>0?1:.66;
+     if(!tiger&&sign<0){
+       steel([[100,-12,-19,-5,3],[109,-23,-46,-5,6],[119,-12,-23,-5,3],[134,-26,-26,-26,0]],[white,g,core,ice]);
+       continue
+     }
+     const sweep=tiger?.77:.92;
      const p=(x,y,z)=>[x,111+(y-111)*sweep,z*sign*sweep];
      let prev;
      for(let [z,base,tip,t] of [[0,94,128,10],[17,88,130,11],[31,79,136,9],[43,68,145,7],[49,61,151,2],[55,73,141,1],[62,97,125,.1],[63,111,111,0]]){
@@ -254,36 +316,44 @@ function equip3D(m,u,s,off=false){
        gemCut(12*a,107,sign*17*sweep,7,12)
      }
    }
-   mask(92,1.3,core,true);tuft(76,.7,accent);return
+   mask(96,.89,core,true);tuft(83,.63,accent);return
  }
  if(k==='hammer'){
    const small=id===11,wild=id===45,body=small?'#367774':id===33?'#375473':iron;
-   const h=small?105:89,L=small?.86:wild?1.14:1;
-   handle(-59,h-17,iron);
-   function cap(z,Z,r,R,c){rod([0,h,z*L],[0,h,Z*L],r*L,R*L,c,9)}
+   const h=small?129:wild?107:id===33?123:115,L=small?.63:wild?.91:id===33?.68:.82;
+   handle(small?-65:-77,h-9,iron);
+   function cap(z,Z,r,R,c){rod([0,h,z*L],[0,h,Z*L],r*L,R*L,c,id===15?6:id===33?8:9)}
    cap(-30,30,25,25,body);
+   if(small){
+     m.ball([0,h,0],[22,22,23],body,10,7);
+     ring(h-16,15,l,2.5)
+   }
    for(let a of sides){
+     if(a<0&&id===33){
+       cap(-26,-39,23,14,g);cap(-39,-71,14,0,ice);continue
+     }
      cap(a*12,a*17,26,28,g);cap(a*16,a*27,28,31,metal);
      cap(a*24,a*31,31,32,g);cap(a*30,a*39,33,28,blue);cap(a*39,a*40,28,26,l);cap(a*40,a*43,22,22,body);cap(a*43,a*49,15,9,g);
      gemCut(a*25*L,h,0,11*L,19*L);
-     for(let j=0;j<8;j++){
+     for(let j=0;j<(id===15?0:8);j++){
        let T=j*pi/4,x=sn(T)*L,y=cs(T)*L;
        let p=(d,z)=>[x*d,h+y*d,a*z*L];
-       rod(p(27,27),p(wild?43:35,wild?34:31),4,small||wild?.2:2,wild?ice:l,4)
+       rod(p(27,27),p(wild?44:36,wild?34:31),3.8*L,small||wild?.2:2,wild?ice:l,4)
      }
    }
-   shaft(h+21*L,h+32*L,10,6,g);shaft(h+31*L,h+(small?54:46)*L,7,.1,small?gem:white);tuft(h-30,.67);return
+   shaft(h+21*L,h+32*L,10,6,g);shaft(h+31*L,h+(small?54:46)*L,7,.1,small?gem:white);tuft(h-32,.58);return
  }
  if(k==='staff'){
    const bird=id===9,center=138;
-   handle(-102,108,metal);
+   handle(bird?-121:-127,108,metal);
    for(let side of sides){
      const p=(x,y,z,r)=>[x,y,z*side,r];
      fold([p(0,92,0,3),p(0,114,18,7),p(0,132,27,6),p(0,152,24,5),p(0,166,14,0)],g,l,.84);
      if(bird){
-       for(let j=0;j<3;j++)fold([p(0,112+j*8,15+j*4,4),p(0,130+j*4,36+j*3,5.5-j),p(0,168-j*18,43+j*7,0)],j===1?main:accent,j===1?gem:l)
+       for(let j=0;j<3;j++)fold([p(0,112+j*8,15+j*4,4),p(0,130+j*4,36+j*3,5.5-j),p(0,168-j*18,38+j*6,0)],j===1?main:accent,j===1?gem:l)
      }else{
-       fold([p(0,112,12,4),p(0,116,38,3),p(0,144,41,5),p(0,153,32,0)],main,g);
+       fold([p(0,112,12,4),p(0,116,35,3),p(0,145,37,4),p(0,166,30,0)],main,g);
+       fold([p(0,132,36,2),p(0,116,44,3),p(0,76,41,0)],accent,l);
        for(let x of sides)gemCut(6*x,132,26*side,5,10)
      }
      fold([p(0,146,23,4),p(0,158,11,3),p(0,161,0,3)],g,l)
@@ -313,10 +383,10 @@ function equip3D(m,u,s,off=false){
    rod([0,0,34],[0,0,44],11,4,gem,8);m.box([0,0,4],[8,22,10],black);return
  }
  if(k==='claws'){
-   grip(14);m.box([0,14,0],[42,10,16],metal);
+   grip(14);m.box([0,14,0],[40,10,14],metal);
    for(let j=-1;j<=1;j++){
      let r=1-Math.abs(j)*.12;
-     steel([[15,1,-5,8,4],[30,3,-5,13,6],[47,8,1,16,4],[68*r,24,19,30,3],[78*r,49,49,49,0]],[white,'#8052a9',ice,white],j*16);
+     steel([[15,1,-5,8,4],[30,3,-5,13,6],[47,8,1,16,4],[77*r,20,16,25,3],[93*r,39,39,39,0]],[white,'#8052a9',ice,white],j*16);
      fold([[j*16,9,7,3],[j*16,14,13,7],[j*16,32,11,0]],g,l);
      m.ball([j*16,14,15],[4,4,3],gem,6,3)
    }
@@ -331,7 +401,7 @@ function equip3D(m,u,s,off=false){
    if(k==='whip'){
      const points=[[41,0],[51,6],[60,13],[70,16],[80,15],[90,8],[100,-5],[110,-17],[119,-23],[127,-24],[136,-22],[144,-17],[151,-8],[156,2],[159,16],[157,27],[147,39]];
      for(let j=1;j<points.length;j++){
-       let p=[0,...points[j-1]],q=[0,...points[j]],r=4.3-j*.14;
+       let p=[0,...points[j-1]],q=[0,...points[j]],r=3.65-j*.14;
        rod(p,q,r,r*.87,j%3===1?metal:main);
        m.ball(q,[r,r,r],j%3===2?gem:g,5,3)
      }
@@ -345,7 +415,7 @@ function equip3D(m,u,s,off=false){
      let p=[0,42,0];
      for(let j=1;j<=5;j++){
        const q=[0,42+j*6,j*j*.7];
-       rod(p,q,2,2,g);
+       rod(p,q,1.5,1.5,g);
        m.ball(q,[3.2,3.2,3.2],j%2?main:g,6,3);p=q
      }
      for(let [d,e,r,c] of [[0,5,6,g],[5,59,5.5,metal],[13,15,6,gem],[49,53,6,g],[58,64,6.6,l],[63,69,4,g]]){
@@ -357,13 +427,22 @@ function equip3D(m,u,s,off=false){
  }
  // Jian and dao. Straight blades use a central fuller, heavy sabres a swept cutting edge.
  grip(17);
- const two=k==='dualSword',h=two?(off?98:111):id===22?94:id===12?141:131;
- const curved=has(17,28,30,34,38,46),flame=has(25,31,46),w=has(17,28,34,38)?16:two?9:11;
+ // Point height, half-width, belly, tip offset and swept guard radius.
+ const [h,w,belly,sweep,guard]=({
+   6:[off?111:136,7.3,0,0,21],12:[164,9.1,0,0,27],17:[143,12.6,1.29,19,20],
+   22:[109,10.3,1,10,18],23:[159,6.5,0,0,19],24:[151,8.2,0,0,23],
+   25:[156,7.5,0,0,21],28:[149,11.1,1.04,8,20],30:[off?110:127,9.3,1.29,30,17],
+   31:[147,7.3,0,0,24],34:[156,10.4,1.19,24,17],38:[141,12.2,1.31,23,25],
+   39:[156,10,0,0,26],46:[off?107:122,9,1.28,36,21]
+ })[id];
+ const curved=!!sweep,flame=has(25,31,46);
  const core=has(12,23)?'#364c71':flame?'#bb391d':id===24?'#7f4f9e':id===39?'#b77728':id===30?'#256986':metal;
  const colors=id===39?[glint,core,g,white]:[white,core,ice,white];
- let rows=curved?
-   [[17,0,-5,7,5],[33,-2,-9,w*.75,5],[h*.62,-1,-9,w*.91,5],[h*.8,2,-9,w*1.37,5],[h*.91,8,1,w*1.46,4],[h,has(46,30)?32:24,has(46,30)?32:24,has(46,30)?32:24,0]]:
-   [[17,0,-6,6,4],[31,0,-w,w,5],[h*.44,0,-w*.84,w*.84,5],[h*.79,0,-w*.7,w*.7,4],[h,0,0,0,0]];
+ const rows=curved?
+   [[17,0,-4,5,3],[33,-1,-w*.69,w*.66,4],[h*.62,0,-w*.58,w*.78,4],
+    [h*.78,sweep*.12,sweep*.12-w*.54,sweep*.12+w*belly,4],
+    [h*.91,sweep*.42,sweep*.42-w*.29,sweep*.42+w*.9,3],[h,sweep,sweep,sweep,0]]:
+   [[17,0,-5,5,3],[31,0,-w,w,4],[h*.44,0,-w*.86,w*.86,4],[h*.82,0,-w*.64,w*.64,3],[h,0,0,0,0]];
  steel(rows,colors);
  for(let side of sides){
    fold(rows.map(([y,z,lo,hi,t])=>[side*t*1.1,y,z,t*.25]),g,id===12?gem:l);
@@ -371,13 +450,19 @@ function equip3D(m,u,s,off=false){
      fold([[side*6,20,dir*4,1],[side*5.5,30,dir*6,2.3],[side*5,36,dir*4,2],[side*5,46,dir*5,0]],g,l);
      fold([[side*6,20,dir*6,2],[side*4,20,dir*14,1.7],[side*3,14,dir*22,0]],accent,l)
    }
-   if(id===38)for(let j=0;j<7;j++)gemCut(side*5.55,40+j*10,j%2?2:-1,2.5,3,gem);
-   if(id===17)for(let j=0;j<3;j++)fold([[0,h*.6+j*9,-5,2],[0,h*.62+j*9,-13,4],[0,h*.64+j*9,-19,0]],g,l);
+   if(id===38)for(let j=0;j<7;j++)gemCut(side*4.25,40+j*10,j%2?2:-1,2.5,3,gem);
+   if(id===17&&side===1)for(let j=0;j<3;j++)fold([[0,h*.6+j*9,-5,2],[0,h*.62+j*9,-13,4],[0,h*.64+j*9,-19,0]],g,l);
    if(flame)for(let j=0;j<2;j++)fold([[0,23,side*6,2],[0,29+j*4,side*(14+j*5),4],[0,55-j*11,side*(13+j*11),0]],accent,g);
-   fold([[0,17,0,4],[0,18,side*14,5],[0,curved?25:13,side*24,3],[0,curved?34:14,side*31,0]],g,l,1.1);
+   const y=has(12,6,23)?8:has(28,34)?18:id===24?side*13+18:id===31?43:31;
+   fold([[0,17,0,3],[0,18,side*guard*.52,4],[0,(y+18)/2,side*guard*.84,2.6],[0,y,side*guard,0]],g,l,1.1);
+   if(id===39)fold([[0,16,side*4,3],[0,23,side*16,4],[0,43,side*17,0]],g,l);
+   if(id===31)fold([[0,19,side*6,3],[0,29,side*14,5],[0,48,side*9,0]],main,accent);
+   if(id===30)for(let n=0;n<2;n++)m.ball([0,-21-n*6,side*(5+n*3)],[3,4,3],g,7,4);
+   if(id===28)rod([0,18,side*13],[0,18,side*17],6,5,b);
+   if(id===6)fold([[0,17,0,4],[0,21,side*12,3],[0,34,side*18,0]],off?ice:g,l);
    fold([[0,14,side*4,3],[0,25,side*11,4],[0,37,side*15,0]],b,g,.91);
-   gemCut(side*7,20,0,8,13);
+   gemCut(side*6.6,20,0,6.2,9);
  }
  lathe([[10,5],[16,7],[24,7],[32,0]],g,7);
- if(has(6,12,23,24,25,30,31,39,46))tuft(-26,(off?.58:.78),accent);
+ if(has(6,12,23,24,25,30,31,39,46))tuft(-26,off?.48:id===23?.84:.61,accent);
 }

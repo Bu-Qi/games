@@ -107,7 +107,8 @@ function garment(mesh,key,u,s){
    else if(shaft)k=(shin||brace)&&!s.robe&&!dyed?3:bright?1:dyed||s.robe?7:8;
    else if(key==='boot'||key==='hand')k=bright?1:8;
    else k=bright?1:3;
-   if(detail){
+   if(shoulder&&j>=mesh.applique)k=mesh.underFur?2:dyed?7:k;
+   else if(detail){
      const front=.668*((v[a]+v[d]+v[e])*side/(3*localScale)-3.8)+.744*(v[a+2]+v[d+2]+v[e+2])/(3*localScale);
      if(front>11&&y>-22&&y<25)k=11
    }
@@ -159,8 +160,13 @@ function bladeTrail(c,u,tip,x,y,scale,time){
 function shinePower(u){
  if(u.mode==='hurt'||u.mode==='fall')return .67*Math.max(0,1-u.t*7);
  if(u.mode==='windup')return .5+.45*Math.sin(u.t*5);
- if(u.mode==='attack'||u.mode==='special'||u.mode==='pursue')
-   return (u.mode==='attack'?.46:.98)*Math.max(0,1-Math.abs((u.t||0)-.19)*4);
+ if(u.mode==='attack'||u.mode==='special'||u.mode==='pursue'){
+   const t=u.t||0,normal=u.mode==='attack';
+   const impact=normal?(u.chain===3?.18:.116):u.mode==='pursue'?.235:
+     u.kind==='flurry'?.112+.157*Math.max(0,Math.min(2,Math.round((t-.112)/.157))):
+     ({crush:.285,rush:.16,bolt:.17,counter:u.len<.4?.043:.24}[u.kind]||.215);
+   return (normal?.46:.98)*Math.max(0,1-Math.abs(t-impact)*(normal?6.5:u.kind==='flurry'?9:4.5))
+ }
  return 0
 }
 
@@ -170,7 +176,7 @@ function forgeStage(){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true,stencil:false,premultipliedAlpha:true,failIfMajorPerformanceCaveat:true});
  if(!gl||typeof gl.createVertexArray!=='function')return null;
  let scale=matchMedia('(pointer:coarse)').matches?1.88:2.2;
- const W=canvas.width=Math.ceil(708*scale),H=canvas.height=Math.ceil(550*scale);
+ const W=canvas.width=Math.ceil(708*scale),H=canvas.height=Math.ceil(600*scale);
  let lost=false;canvas.addEventListener('webglcontextlost',()=>lost=true);
  const shared=`#version 300 es
  precision highp float;
@@ -231,7 +237,7 @@ function forgeStage(){
    normal=transpose(inverse(mat3(model)))*N;
    albedo=C;surface=detail;
    uv=vec2(.5+P.x/96.,.5-P.y/112.);
-   gl_Position=vec4(p.x/354.,(p.y*.994-p.z*.103-190.)/275.,-(p.z*.994+p.y*.103)/440.,1.);
+   gl_Position=vec4(p.x/354.,(p.y*.994-p.z*.103-215.)/300.,-(p.z*.994+p.y*.103)/440.,1.);
  }`,shared+`
  in vec3 normal;
  in vec3 albedo;
@@ -428,7 +434,7 @@ function forgeStage(){
    blit(c,x,y,s)
  }
  function blit(c,x,y,s){
-   c.drawImage(canvas,x-354*s,y-465*s,708*s,550*s)
+   c.drawImage(canvas,x-354*s,y-515*s,708*s,600*s)
  }
  function dispose(group){
    for(let m of Object.values(group)){
@@ -922,68 +928,122 @@ const Forge=(()=>{
  // Stature, heads tall, shoulder joint span, hip height %, torso girth %,
  // half step and forward inclination. Positions follow roster.js.
  const measurements=[
-   [349,7.42,79,52.9,102,54, 6], // 关羽
-   [334,7.38,67,53.1, 84,30, 2], // 诸葛亮
-   [339,7.48,73,53.6, 90,51, 8], // 赵云
-   [342,7.09,84,51.9,111,56,10], // 张飞
-   [340,7.43,74,53.5, 93,52, 7], // 马超
-   [325,7.15,73,52.1, 97,41, 6], // 黄忠
-   [330,7.25,71,52.5, 94,38, 4], // 刘备
-   [334,7.47,71,53.9, 89,48, 7], // 姜维
-   [343,7.30,78,52.8,101,52, 9], // 魏延
-   [314,7.05,66,52.0, 90,32, 5], // 庞统
-   [337,7.38,76,53.3, 97,50, 7], // 关平
-   [321,7.46,65,54.1, 83,42, 6], // 关银屏
-   [319,7.11,70,52.2, 95,35, 3], // 曹操
-   [333,7.36,67,53.2, 83,31, 4], // 司马懿
-   [341,7.36,76,53.0, 96,49, 6], // 张辽
-   [346,7.04,86,51.7,114,57, 9], // 许褚
-   [350,7.18,85,52.4,110,55, 9], // 典韦
-   [338,7.26,78,52.7, 99,47, 9], // 夏侯惇
-   [335,7.34,74,53.1, 93,42, 5], // 夏侯渊
-   [342,7.21,81,52.3,105,54, 7], // 徐晃
-   [332,7.51,68,54.2, 85,44, 9], // 张郃
-   [331,7.29,74,52.9, 94,46, 5], // 于禁
-   [332,7.12,80,52.0,106,48, 8], // 曹仁
-   [330,7.37,69,53.4, 88,41, 4], // 曹丕
-   [331,7.24,72,52.6, 95,38, 4], // 孙权
-   [335,7.52,70,53.6, 87,39, 4], // 周瑜
-   [315,7.48,61,54.4, 78,36, 4], // 孙尚香
-   [339,7.40,75,53.3, 94,52, 8], // 孙策
-   [340,7.26,78,52.7,100,47, 6], // 孙坚
-   [345,7.39,79,53.0, 98,51, 8], // 太史慈
-   [337,7.28,77,52.9, 99,50,10], // 甘宁
-   [328,7.45,66,53.8, 84,33, 4], // 陆逊
-   [336,7.31,74,53.1, 93,49, 7], // 吕蒙
-   [329,7.07,78,51.9,103,49, 8], // 黄盖
-   [342,7.28,79,52.7,100,51, 9], // 周泰
-   [334,7.47,72,53.8, 91,48, 9], // 凌统
-   [356,7.55,82,53.2,101,57, 6], // 吕布
-   [313,7.55,59,54.7, 75,32, 3], // 貂蝉
-   [337,7.02,81,51.4,117,46, 5], // 董卓
-   [333,7.26,72,52.7, 94,37, 3], // 袁绍
-   [346,7.17,83,52.2,107,54, 8], // 华雄
-   [322,7.16,66,52.6, 85,30, 6], // 张角
-   [341,7.27,79,52.6,100,52, 7], // 颜良
-   [345,7.11,84,52.1,109,56, 9], // 文丑
-   [335,7.40,72,53.3, 90,48, 5], // 公孙瓒
-   [344,7.03,85,51.6,113,57,10], // 孟获
-   [323,7.44,66,54.0, 86,44, 8], // 祝融
-   [338,7.26,76,52.6, 98,49, 6]  // 马腾
+   [354,7.78,83,54,103,49,3], // 关羽
+   [339,7.61,65,54,79,25,1], // 诸葛亮
+   [342,7.85,75,55,87,53,10], // 赵云
+   [346,7.39,92,52.3,118,56,12], // 张飞
+   [347,7.8,79,54.6,92,43,6], // 马超
+   [322,7.36,71,52.9,94,42,8], // 黄忠
+   [330,7.53,70,53.6,90,33,3], // 刘备
+   [337,7.72,69,55,83,46,11], // 姜维
+   [344,7.61,81,53.7,104,52,12], // 魏延
+   [309,7.24,65,52.4,91,29,7], // 庞统
+   [333,7.55,76,53.9,95,48,6], // 关平
+   [318,7.65,63,55,80,40,8], // 关银屏
+   [320,7.43,69,53,90,29,2], // 曹操
+   [337,7.68,64,54.7,77,28,6], // 司马懿
+   [343,7.7,78,54.1,94,49,7], // 张辽
+   [345,7.36,94,51.9,121,57,11], // 许褚
+   [354,7.47,91,53,115,49,6], // 典韦
+   [339,7.55,81,53.6,101,46,10], // 夏侯惇
+   [332,7.65,72,54,89,45,9], // 夏侯渊
+   [344,7.5,86,53,109,48,7], // 徐晃
+   [334,7.76,67,55,82,51,14], // 张郃
+   [336,7.61,75,53.8,94,35,3], // 于禁
+   [329,7.37,84,52.5,111,45,12], // 曹仁
+   [330,7.69,67,54.4,83,39,5], // 曹丕
+   [331,7.52,72,53.5,94,32,2], // 孙权
+   [339,7.79,69,54.8,84,37,3], // 周瑜
+   [314,7.66,59,55.4,75,35,5], // 孙尚香
+   [341,7.69,77,54.3,93,55,11], // 孙策
+   [342,7.6,81,53.6,104,41,6], // 孙坚
+   [348,7.69,82,54.4,99,50,9], // 太史慈
+   [335,7.53,78,53.8,97,51,13], // 甘宁
+   [326,7.65,64,54.6,78,29,4], // 陆逊
+   [336,7.62,74,54,90,40,5], // 吕蒙
+   [322,7.32,80,52.2,106,47,9], // 黄盖
+   [344,7.52,84,53.5,105,56,13], // 周泰
+   [333,7.73,70,54.9,85,46,11], // 凌统
+   [359,7.86,87,54.5,103,52,3], // 吕布
+   [312,7.75,57,55.7,72,27,2], // 貂蝉
+   [335,7.24,87,51.2,124,41,5], // 董卓
+   [334,7.57,73,54,93,32,1], // 袁绍
+   [349,7.46,88,52.8,112,55,10], // 华雄
+   [318,7.37,64,53.4,81,26,4], // 张角
+   [342,7.53,82,53.3,103,45,6], // 颜良
+   [348,7.42,86,52.5,112,54,12], // 文丑
+   [338,7.75,72,54.7,88,40,4], // 公孙瓒
+   [348,7.31,93,51.6,122,58,14], // 孟获
+   [323,7.67,66,54.9,84,43,10], // 祝融
+   [339,7.52,78,53.3,99,47,7]  // 马腾
+ ];
+ // Personal resting guards. The first angles are the opening of the ribs
+ // and the angle of the main weapon from vertical, in degrees. The origin
+ // of the grip is measured from the belt. Dual wielders use both targets.
+ const guards=[
+ // chest, tilt, swivel, hand X Y Z, free-hand height, extension, second tilt
+  [ 10, 52, 39,-56,15,  6,46,55], // 关羽
+  [  5, 54, 41,-41,32, 48,16,23],
+  [ 27, 98, 49,-51,36, 13,42,56],
+  [  7, 84, 52,-61,48, -2,54,57],
+  [ 18, 67, 39,-50,19, -9,39,54],
+  [ 20, 13, 17, 29,45, 73,28,54],
+  [  9,132, 13,-64,19, 31,33,50, 38],
+  [ 33, 81, 33,-42,26,  9,34,55],
+  [ 24,102, 43,-53,39,  6,54,47],
+  [ 15, 16,-121,-60,26, 13,49,55],
+  [ 19, 75, 40,-51,23, 14,49,47],
+  [ 28,110, 54,-47,26, 24,34,47],
+  [  7,123, 39,-55,16, 30,24,24], // 曹操
+  [ 21, 85, 44,-47,16, 42,56,43],
+  [ 25, 62, 52,-58,14, 11,45,53],
+  [  8, 51, 27,-36,27, 32,47,46],
+  [  5, 26,-75,-72,22, 13,32,48,103],
+  [ 26,104, 40,-52,42, 46,73,58],
+  [ 29,-22, 32, 33,54, 80,45,55],
+  [ 13, 72, 48,-47,41,  6,48,52],
+  [ 35,118,-82,-52,15,  6,62,63, 75],
+  [  5, 47, 28,-53,13, 17,53,51],
+  [ 31,118, 33,-59,18, 39,52,68],
+  [ 18, 56, 35,-51,28, 41,42,56],
+  [  8, 80, 59,-47,15, 29,40,32], // 孙权
+  [ 16,146,  5,-59,22, 24,50,43],
+  [  8, 36, 25, 39,37, 73,46,59],
+  [  9, 93, 53,-63,25, -9,45,45],
+  [ 24, 62, 38,-55,31, 49,53,60],
+  [ 18,143, 18,-66,26, 33,48,63, 42],
+  [ 30,149, 14,-56,19, 27,44,67,108],
+  [  6,110, 61,-51,23, 40,53,43],
+  [ 21, 87, 53,-57,33,  5,51,44],
+  [ 21, 86, 41,-31,28, 39,47,44],
+  [ 32,126, 26,-58,39, 48,63,63],
+  [ 26, 34,-103,-63,29,  8,65,56],
+  [  4, 43, 37,-56,17, 18,48,52], // 吕布
+  [ 14, 53,-125,-62,21, 14,60,54],
+  [  7,101, 49,-60,34, 22,33,42],
+  [  3, 42, 39,-41,22, 50,25,16],
+  [ 24,109, 49,-53,29, 28,42,45],
+  [  6, 19,-123,-66,21, 24,67,50],
+  [ 13, 65, 42,-55,37,  3,52,54],
+  [ 26, 75, 44,-58,39, -8,44,55],
+  [ 17, 57, 46,-52,13, 11,43,52],
+  [  5,105, 43,-39,22, 35,34,56],
+  [ 13, 32,-118,-67,15, 15,25,48,121],
+  [ 12, 86, 44,-54,51, -3,44,48]
  ];
  const physiques=measurements.map(([stature,heads,span,ratio,girth,step,lean],id)=>{
    const head=stature/heads,hip=stature*ratio/100,neck=stature-hip-head*55/103;
    const body=girth/100,size=stature/335,spanScale=span/80;
    const heavy=styles[id].heavy,woman=[11,26,37,46].includes(id);
-   const arm=stature*(heavy?.313:woman?.305:.309);
+   const arm=stature*(heavy?.32:woman?.311:.317);
    // The two hip sockets lie below the centre of the belt. A few extra
    // units allow for lateral separation of the feet at full height.
    const leg=hip-4-13+4.7,thigh=leg*(heavy?.518:.51);
    return {stature,hip,head,neck,arm,leg,thigh,span,body,size,step,lean:lean*.0174533,
-     upper:neck/131.5,shoulder:span*.5,armour:spanScale*(woman?.82:heavy?.894:.882),
-     pelvis:woman?.835:body*.59+.37,limb:body*.76+.18*size,
-     boot:(woman?.887:heavy?1.015:.965)*size,
-     ankle:woman?13:heavy?17:15.2,stance:(woman?17:heavy?25:21)*size}
+     upper:neck/131.5,shoulder:span*.5,armour:spanScale*(woman?.765:heavy?.85:styles[id].slender?.776:.846),
+     pelvis:woman?.786:body*.52+.399,limb:body*.74+.20*size,
+     boot:(woman?.827:heavy?.975:.898)*size,
+     ankle:woman?13:heavy?17:15.2,stance:(woman?15.5:heavy?24:styles[id].slender?16:19)*size}
  });
  // Two bones meet at a point on the circle perpendicular to the joint axis.
  // The pole vector selects the side of the axis the joint bends toward.
@@ -1105,7 +1165,7 @@ const Forge=(()=>{
    if(!initialized){initialized=true;try{if(typeof forgeStage==="function")gpu=forgeStage()}catch(err){console.warn("3D renderer fallback",err)}}
    if(gpu?.lost)gpu=null;
    if(gpu||buf)return;
-   S=quality=typeof navigator!=="undefined"&&navigator.maxTouchPoints?1.78:2.12;W=Math.ceil(710*S);H=Math.ceil(550*S);X=W/2;Y=465*S;
+   S=quality=typeof navigator!=="undefined"&&navigator.maxTouchPoints?1.78:2.12;W=Math.ceil(710*S);H=Math.ceil(600*S);X=W/2;Y=515*S;
    buf=document.createElement('canvas');buf.width=W;buf.height=H;ctx=buf.getContext('2d');
    pixels=ctx.createImageData(W,H);bytes=new Uint32Array(pixels.data.buffer);depth=new Float32Array(W*H).fill(-1000)
  }
@@ -1256,8 +1316,226 @@ const Forge=(()=>{
   make('head',()=>head3D(m,u,s));
   make('weapon',()=>equip3D(m,u,s,false));
   if(['dualJi','dualSword','claws','shield'].includes(u.type))make('second',()=>equip3D(m,u,s,true));
+
+  // Each row is a cut pattern: mantle shape, drop, dye, scarf length and
+  // colour, side tails, robe, shoulder dress, shoulder colour, back piece.
+  // All mounted on the existing articulated torso, pauldrons and cloth.
+  const [cut,drop,dye,ribbon,ribbonDye,tails,robeDrop,dress,crestDye,gear]=[
+   ['cross',212,'056347',123,'37ac75',128,119,'stole','0c9159'], // 关羽
+   ['robe',180,'b4cbdf',48,'bad7ff',148,131,'cloud','eff7ff','jade'],
+   ['kite',204,'cee5fc',174,'197bff',83,86,'wing','b6dbfe'],
+   ['hide',105,'824420',40,'302439',39,62,'tiger','d89344','fang'],
+   ['cross',142,'234b91',131,'2d77ec',71,89,'wolf','f4efe7'],
+   ['short',64,'724b25',57,'ecbd53',59,81,'stole','a07239','arrows'],
+   ['royal',210,'2a8451',39,'ffd570',119,111,'court','edd275','jade'],
+   ['split',149,'138889',168,'4ae1bf',76,85,'horn','b4ebff'],
+   ['torn',137,'882229',93,'ec461c',37,64,'fang','c37c46'],
+   ['kite',195,'4c234d',83,'ce843f',118,116,'feather','cf5736','jade'],
+   ['short',83,'187157',130,'d34523',65,81,'wing','4ac591'],
+   ['petal',149,'2ca284',172,'70fbd3',110,73,'cloud','6fefd2'],
+   ['royal',217,'212150',49,'f5bf5c',119,113,'sable','afa2b1','chain'], // 曹操
+   ['torn',198,'322143',152,'80549e',145,129,'feather','64528e'],
+   ['cross',167,'25449b',77,'9ad5ff',75,82,'crescent','e9edff'],
+   ['hide',92,'6f4627',28,'ad6c29',33,52,'bear','82532c','fang'],
+   ['short',58,'692929',82,'b32e23',32,59,'fang','ebcd8a','chain'],
+   ['torn',165,'182754',105,'2357c5',87,75,'wolf','536b93'],
+   ['hide',105,'254b77',108,'3ca9fc',48,78,'wing','8bcafd','arrows'],
+   ['cross',112,'4b341f',164,'f4eee1',49,65,'stole','dccfbc'],
+   ['petal',178,'673399',171,'c364fd',117,83,'feather','a158db'],
+   ['robe',182,'183967',41,'946940',83,99,'court','7799bc','flag'],
+   ['short',78,'1f3150',53,'d5985b',58,78,'wall','d89c45'],
+   ['split',196,'363787',126,'85b5ff',98,110,'cloud','acd9ff','jade'],
+   ['royal',210,'752444',64,'c33823',124,118,'court','ffbc63','chain'], // 孙权
+   ['cross',203,'c51524',153,'f42a23',107,114,'wing','ffdd9a'],
+   ['petal',127,'ac2035',127,'fc533e',89,75,'feather','f77a3b','arrows'],
+   ['kite',149,'b32f1b',189,'fb4021',73,90,'crescent','f6b159'],
+   ['hide',147,'863f17',92,'f16b15',78,92,'tiger','f1b34d','chain'],
+   ['short',82,'67331e',145,'e63123',51,71,'horn','c2dbff','daggers'],
+   ['short',54,'1a5b7f',173,'18c1de',45,57,'stole','2c98ad','bells'],
+   ['split',183,'ba3315',103,'ff973f',126,121,'cloud','fec486'],
+   ['robe',198,'d7dcdf',61,'f7f4ec',106,113,'stole','efefeb'],
+   ['torn',113,'af5128',82,'ff941d',41,64,'wall','b96327','flag'],
+   ['short',71,'60262e',121,'ac393c',35,60,'fang','704147','chain'],
+   ['split',109,'1b4d64',173,'ef392d',63,68,'wing','73ced9'],
+   ['royal',219,'c10f19',190,'ff1616',97,90,'flame','ed3533'], // 吕布
+   ['petal',180,'ae4d99',194,'fc99ef',137,109,'petal','fdb2e5'],
+   ['royal',191,'601b38',42,'951535',92,105,'bear','492b3d','chain'],
+   ['royal',199,'a07123',64,'efd591',123,116,'court','ffdf78','flag'],
+   ['torn',107,'952d1b',94,'ed4926',49,69,'horn','e99f3e','fang'],
+   ['split',167,'ac771c',123,'fff048',133,127,'stole','fee04c','seal'],
+   ['cross',148,'493673',89,'675ab4',59,81,'wall','e9b538','flag'],
+   ['short',77,'712635',108,'af1626',46,63,'crescent','c26e38'],
+   ['kite',178,'e8f3ff',138,'b3d4fd',99,83,'wolf','c5ddff','flag'],
+   ['hide',98,'90410c',34,'c7602b',34,52,'bear','dbae62','fang'],
+   ['petal',106,'cd4721',136,'ff8e22',67,63,'feather','ff5422','fang'],
+   ['torn',155,'153149',94,'437bb3',73,78,'sable','8c7964','daggers']
+  ][id];
+  const mantle='#'+dye,crestTone='#'+crestDye,fringe='#'+ribbonDye;
+  const pelt=['bear','wolf','sable','tiger'].includes(dress);
+  function regalia(){
+
+    if(gear==='daggers'){
+      // Long ring-pommel sidearms in leather scabbards; spiral handle wrap.
+      for(const i of (id===29?[-1,1]:[0])){
+        const base=[8,16,-24],end=[-61+13*i,137-5*i,-58+10*i];
+        const at=t=>vMix(base,end,t);
+        m.tube(base,at(.77),7,8.5,shade(main,.54),10);
+        for(const t of [.58,.675,.733])m.tube(at(t),at(t+.013),8.9,8.9,trim,10);
+        m.tube(at(.77),end,4.2,3.7,shade(fringe,.39),9);
+        for(let j=0;j<7;j++)m.tube(at(.8+.026*j),at(.809+.026*j),4.6,4.4,shade(trim,.82),8);
+        const o=at(.77);m.tube(plus(o,[-8,-5,6]),plus(o,[8,5,-6]),4.5,4.5,trim,9);
+        const ring=q=>plus(end,[5.6*sin(q),6+6*cos(q),-5.6*sin(q)]);
+        for(let k=0;k<10;k++)m.tube(ring(k*PI/5),ring((k+1)*PI/5),1.7,1.7,trim,5)
+      }
+    }
+    if(gear==='arrows'){
+      // Slung leather quiver, with individually fletched shafts.
+      const n=7;
+      const base=[8,10,-26],rim=[-38,96,-45];
+      m.tube(base,rim,10,16,shade(mantle,.62),12);
+      for(const t of [.07,.16,.83,.95])m.tube(vMix(base,rim,t),vMix(base,rim,t+.045),11+t*6,11.4+t*6,trim,12);
+      for(let i=0;i<n;i++){
+        const w=(i/(n-1)-.5)*2,tip=[-74+w*24,146+9*cos(i*2),-67+w*11],q=vMix(rim,tip,.65);
+        const start=plus(rim,[w*10,0,w*6]);
+        m.tube(start,tip,1.4,1.1,'#cd9354',7);
+
+          for(const sign of [-1,1]){
+            const del=[sign*3,sign*2,-sign*3.5];
+            m.quad(vMix(start,tip,.57),plus(q,del),plus(vMix(q,tip,.81),del),tip,i%2?fringe:'#efecdb')
+          }
+
+      }
+    }
+
+    if(gear==='seal'){
+      // Yellow Turban ritual papers, suspended from a half-circle of bells.
+      for(let i=0;i<5;i++){
+        let f=i/4,a=-1.5+f*1.75;
+        const pt=(x,t)=>[-23-18*cos(a)+x*6-46*t,97+17*sin(a)+53*t*cos(a)+x*3,-28-38*t+7*sin(t*8+3*i)-24*f];
+        const p=pt(0,0);
+        m.tube([-13,78,-16],p,1.6,1.6,trim,6);
+        m.ball(p,[5,5,5],trim,7,4);
+        for(let j=0;j<15;j++)for(let k=0;k<5;k++){
+          const x=k*.4-1,t=j/15;
+          m.quad(pt(x,t),pt(x+.4,t),pt(x+.4,t+1/15),pt(x,t+1/15),
+            (j===1||j===13||j%4===0&&k>0&&k<4||j>4&&j<11&&k===2)?'#d63713':j<3?trim:'#ffe457')
+        }
+      }
+    }
+    if(gear==='flag'){
+      // The small command pennant and its crossbar turn with the spine.
+      const fh=id===39?174:158,royal=id===39,fire=id===33,white=id===44;
+      const pole=[-45,fh,-53],root=[-9,15,-24];
+      m.tube(root,pole,3.5,2.1,'#ad7743',8);
+      m.tube(pole,plus(pole,[-3,13,-3]),5,0.2,trim,8);
+      const pn=(r,t)=>{
+        const x=r*(fire?1.27:white?.83:royal?1.15:1);
+        const bevel=id===42?27*(1-Math.abs(2*r-1)):fire?25*r:royal?-27*(1-Math.abs(2*r-1)):white?27*Math.abs(2*r-1):12*r;
+        return plus(pole,[15*t-29*x+4*sin(r*6+t*5),-4-72*t+bevel*t,-42*x+5*sin(6*r+3*t)])
+      };
+      m.tube(pn(-.12,0),pn(1.1,0),2,1.7,trim,7);
+      for(let i=0;i<12;i++)for(let j=0;j<15;j++){
+        if(j>12&&i%4===2)continue;
+        const d=Math.abs(i-5.5)+Math.abs(j-6)*.84;
+        const col=i===0||i===11||j===0||j===12||d<1.7||d>3&&d<4.3?
+          (white?'#4466ad':royal?'#ffeb94':trim):fire?'#bc341a':royal?'#a03d22':mantle;
+        m.quad(pn(i/12,j/15),pn((i+1)/12,j/15),pn((i+1)/12,(j+1)/15),pn(i/12,(j+1)/15),col)
+      }
+    }
+    if(['fang','jade','bells','chain','seal'].includes(gear)){
+      const bell=gear==='bells',tooth=gear==='fang',jade=gear==='jade';
+      const f=t=>[32*t,53+34*t*t,34-18*t*t];
+      for(let j=-6;j<=6;j++){
+        const t=j/6,p=f(t),w=tooth?4:jade?3.7:gear==='seal'?5:2.7;
+        m.ball(p,[w,w,w],jade?'#69dfb9':tooth?'#935425':j%2?trim:gold,7,4);
+        if(j>-6)m.tube(f(t-1/6),p,1.5,1.5,gold,5);
+        if(tooth&&j%2===0)m.tube(p,plus(p,[3*t,-14+5*t*t,6]),4,.4,'#ffe5b9',7);
+        if(bell&&j%2===0){
+          m.lathe(p,[[-14,7,7],[-12,8,8],[-10,6,6],[-4,5,5],[-1,1,1]],trim,9);
+          m.ball(plus(p,[0,-15,0]),[2,2,2],gold,6,4)
+        }
+      }
+      if(jade){badge(0,43,36,10,trim);badge(0,43,39,7,'#46b898')}
+    }
+  }
+  function shoulderDress(e){
+    m.applique=m.ix.length;m.underFur=pelt;
+    const outer=(x,y,z)=>[e*x,y,z],h=crestTone;
+    if(pelt){
+      // Let the fur cover the shoulder. Keep the metal mask on the front.
+      for(let k=0;k<m.v.length;k+=3){m.v[k]*=.9;m.v[k+1]*=.85;m.v[k+2]*=.88}
+      const w=dress==='bear'?1.28:dress==='sable'?1.04:dress==='tiger'?1.16:1.12;
+      m.ball(outer(2,8,-4),[28*w,17*w,27*w],shade(h,.77),13,7);
+      for(let row=0;row<3;row++)for(let i=0;i<14;i++){
+        const a=(i+.37*row)*.29-2.1,sz=(23-5*row)*w;
+        const point=outer(4+sz*cos(a),4+row*6,sz*sin(a)-4);
+        const r=(35-3*row+6*cos(13*a+row))*w;
+        const tip=outer(5+r*cos(a),-25+row*21+7*sin(8*a+row),r*sin(a)-5);
+        const c=dress==='tiger'&&i%3===1?'#452413':shade(h,.81+.14*row+.21*cos(12*a));
+        m.tube(point,tip,8*w,.25,c,5)
+      }
+      if(id===45||id===15){
+        for(const z of [0,15]){
+          const p=outer(25,1,z),q=outer(37,-14,z+11),s=outer(42,-36,z+14);
+          m.tube(p,q,8.5,5.2,trim,8);m.tube(q,s,5.2,.3,'#ffe9c9',9)
+        }
+      }
+      return
+    }
+    if(dress==='stole'||dress==='court'||dress==='cloud'||dress==='wall'){
+      if(dress==='stole'&&e===1)return;
+      if(dress==='stole'||dress==='cloud'){
+        for(let k=0;k<m.v.length;k+=3){m.v[k]*=.86;m.v[k+1]*=.9;m.v[k+2]*=.82}
+      }
+      // Overlapping brocade or rigid lames, rolled and piped free edges.
+      const robe=dress!=='wall',length=dress==='stole'?89:dress==='court'?66:robe?51:57;
+      const arc=(a,t)=>{
+        const r=(dress==='stole'?30:25)+10*t+(robe?3*cos(12*a+t*4):2*t),l=a*2.39;
+        return outer((r*cos(l)+4+11*t*t)*(1-.54*(1-t)**5),20-t*(length+13*a)+6*t*cos(4*a),r*sin(l)-15*t*t)
+      };
+      for(let i=0;i<22;i++)for(let k=0;k<13;k++){
+        const a=i/11-1,z=a+1/11,t=k/13,T=t+1/13;
+        const c=k===0||k===12||i===0||i===21||!robe&&k%3===0?trim:
+          k===11||i===1||i===20?shade(h,.49):shade(h,.93+.1*sin(17*a));
+        m.quad(arc(a,t),arc(a,T),arc(z,T),arc(z,t),c)
+      }
+      if(dress==='stole'||dress==='court'){
+        const point=(x,y,d=0)=>plus(arc(.2+x*.22,.29+y*.18),[e*(2+d),0,3+d]);
+        const c=point(0,0,4);
+        for(let i=0;i<12;i++){
+          const p=k=>point(cos(k*PI/6),sin(k*PI/6));
+          m.tri(p(i),p(i+1),c,i%2?shade(trim,.72):trim);
+          m.tube(p(i),p(i+1),1.3,1.3,trim,5)
+        }
+        m.ball(c,[5,5,5],gem,9,5)
+      }
+      return
+    }
+    const fang=dress==='fang'||dress==='horn'||dress==='crescent';
+    const n=dress==='feather'?8:dress==='crescent'?2:fang?3:dress==='flame'?6:4;
+    for(let i=0;i<n;i++){
+      const q=i/(n-1),front=outer(6+q*10,8-16*q,-9),r=dress==='feather'?1.33:dress==='flame'?1.26:1;
+      const end=outer((29+14*sin(q*3))*r,(42-60*q)*r,-(33+30*q)*r);
+      const mid=plus(vMix(front,end,.49),[7*e,dress==='crescent'?-12:1,9]);
+      if(dress==='crescent'){
+        const p=t=>outer(12+38*sin(t*2.16),5+49*(1-q*.95)*t*t-16*q-14*sin(t*3),-10-37*t);
+        for(let k=0;k<7;k++)m.tube(p(k/7),p((k+1)/7),11-1.55*k,9.5-1.55*k,k===3||k===1?trim:h,8)
+      }else if(fang){
+        m.tube(front,mid,10,6.7,shade(h,.72),8);m.tube(mid,end,6.8,.3,dress==='fang'?'#fff2cd':h,8);
+        m.tube(vMix(front,mid,.42),vMix(front,mid,.55),9,9,trim,8)
+      }else{
+        const w=dress==='petal'?17:11,core=plus(mid,[4*e,1,-3]);
+        for(const s of [-1,1]){
+          const p=plus(mid,[0,s*w,-4*s]);
+          m.tri(front,p,core,shade(h,s<0?.83:1.16));m.tri(p,end,core,s<0?h:shade(h,1.2));
+          m.tube(p,end,1.35,.22,dress==='feather'?fringe:trim,4)
+        }
+        m.tube(front,core,1.85,.9,trim,5)
+      }
+    }
+  }
   make('body',()=>{
-    armour3D(m,u,s,'body');
+    armour3D(m,u,s,'body');regalia();
     const tailor=(s.heavy?.064:0)+(u.id===38?.079:0)-(ladyCut(u.id)?.069:0);
     function ladyCut(id){return [11,26,37,46].includes(id)}
     // Taper the actual lower cuirass and sash together, keeping relief attached.
@@ -1294,7 +1572,7 @@ const Forge=(()=>{
   }
   make('skirt',()=>{
     shell(-17,32,22,22,night,25,17);
-    let long=robe||id===0, end=long?115:lady?80:heavy?67:85;
+    const end=robeDrop;
     const fold=(a,t,pad=0)=>{
       let side=Math.sin(a),front=Math.cos(a),flute=Math.cos(13*a+.36*t);
       let span=26+t*26+pad+3.6*flute*t;
@@ -1330,12 +1608,15 @@ const Forge=(()=>{
         }
       }
     }
-    const len=sage?119:long?103:lady?73:id%3===2?76:91;
-    const hem=(r,t,pad=0)=>[r*(12+5*sin(t*2.7))+t*t*5,5-len*t+14*t*t*Math.abs(r),
+    const len=robeDrop+(sage?0:5);
+    const apronWidth=cut==='royal'?18:sage?16:cut==='petal'?10:cut==='short'?9:13;
+    const apronDye=cut==='royal'?mantle:cut==='split'?fringe:id===2?'#1b5dac':main;
+    const hem=(r,t,pad=0)=>[r*(apronWidth+6*sin(t*2.7))+t*t*(cut==='cross'?13:3),
+      5-len*t+(cut==='royal'?1:cut==='petal'?21:14)*t*t*Math.abs(r),
       20+24*Math.pow(t,.72)+pad-3*r*r+1.4*cos(6*r)];
     for(let h of sides)for(let j=0;j<4;j++)for(let n=0;n<3;n++){
       let t=j/4,T=t+.25,l=h*[0,.72,.88][n],r=h*[.72,.88,1][n];
-      m.quad(hem(l,t),hem(r,t),hem(r,T),hem(l,T),[main,lining,band][n]);
+      m.quad(hem(l,t),hem(r,t),hem(r,T),hem(l,T),[apronDye,lining,band][n]);
       if(j===3)m.quad(hem(l,.963,1),hem(r,.963,1),hem(r,1,1),hem(l,1,1),band)
     }
     for(let i of sides){
@@ -1346,10 +1627,8 @@ const Forge=(()=>{
   });
   // A swept, fluted silk mantle. Each pleat opens at a different angle.
   make('cape',()=>{
-    const long=id===0||id===2||id===36||sage;
-    const width=sage?44:heavy?56:46,len=long?203:lady?167:id%3===1?153:181;
-    const burgundy=id===36,blue=id===2;
-    const thread=steel?'#aec5ec':'#ce9353',base=blue?'#174bb9':burgundy?'#b40f1c':main;
+    const width=cut==='short'?27:cut==='robe'?34:heavy?56:46,len=drop;
+    const thread=steel?'#aec5ec':'#ce9353',base=mantle;
     const pt=(a,t,raise=0)=>{
       const theta=a*14+1.64*t+.22*cos(a*4),wave=sin(theta+1.2*t);
       const arc=cos(a*3.83+1.2*t);
@@ -1357,6 +1636,19 @@ const Forge=(()=>{
       const xyz=[a*widthAt+7*sin(6.7*t)-26*t*t,
         -t*(len-31*a*a+12*cos(7*a)+5*wave+14*arc)+t*t*18*sin(3*a+1.4),
         z-(5+8*t)*wave-22*t*t*arc-t*(62+18*t)+raise];
+
+      const k=drop/190;
+      xyz[1]=xyz[1]*k-t*drop*(1-k);
+      xyz[2]*=Math.min(1,k);
+      if(cut==='royal'){xyz[0]*=1-.10*t;xyz[1]-=(id===36?30:17)*t*t*a*a;xyz[2]*=.88}
+      if(cut==='cross'){xyz[1]+=t*(39*a+10);xyz[0]*=1-.12*t;xyz[2]*=.9}
+      if(cut==='robe'||cut==='short'){xyz[0]*=1-t*.48;xyz[2]*=.62}
+      if(cut==='kite'){xyz[1]+=t*t*35*Math.abs(a);xyz[0]*=1-.16*t*t}
+      if(cut==='hide'||cut==='torn'){xyz[1]+=t*t*(14*sin(27*a)+9*cos(41*a));xyz[0]*=.83}
+      if(cut==='petal'||cut==='split'){
+        xyz[1]+=t*t*(cut==='petal'?37*Math.abs(sin(a*8)):72*(1-Math.abs(a)));
+        xyz[0]+=26*t*t*a
+      }
       xyz.loom=[a,t];return xyz
     };
     const n=52,levels=[0,.07,.14,.21,.29,.36,.42,.48,.55,.62,.69,.74,.79,.83,.86,.874,.895,.91,.947,.965,.979,1];
@@ -1367,6 +1659,8 @@ const Forge=(()=>{
         let r=(2*k+1)/n-1;
         const lit=.97+.15*sin(r*14+1.64*t)+.088*cos(r*7-5*t);
         let col=t===.874||t===.965||t===1?thread:t===.91||t===.979?shade(base,.45):base;
+        if(id===2&&Math.abs(r)>.63)col=Math.abs(r)>.86?'#effaff':Math.abs(r)>.78?'#92b9ec':'#275fba';
+        if(cut==='royal'&&(Math.abs(r)>.91||Math.abs(r)>.66&&Math.abs(r)<.72))col=thread;
         m.quad(prev[k],prev[k+1],row[k+1],row[k],shade(col,lit*(.72+.25*sin(t*2.5))))
       }
       prev=row
@@ -1385,7 +1679,7 @@ const Forge=(()=>{
     }
     for(let side of sides)for(let j=0;j<16;j++)m.tube(pt(side,j/16),pt(side,(j+1)/16),.85,.92,thread,4)
   });
-  for(let e of sides)make('shoulder'+e,()=>armour3D(m,u,s,'pauldron',e));
+  for(let e of sides)make('shoulder'+e,()=>{armour3D(m,u,s,'pauldron',e);shoulderDress(e)});
   // Articulated riding boots, tapered vambraces and arched greaves. Bone
   // meshes run from proximal to distal in unit Y; joint pieces use world units.
   const dusk='#191727', leather=has(3,15,16,45)?'#4b302c':'#312536';
@@ -1495,7 +1789,7 @@ const Forge=(()=>{
   });
   make('arm',()=>{
     const clothArm=sage||robe,base=clothArm?main:naked?skin:pants;
-    const drape=clothArm?(sage?12:8):0;
+    const drape=clothArm?(id===1?22:id===13?18:id===37?16:sage?15:9):0;
     if(naked){
       // Taper the deltoid, triceps and biceps into a softer elbow.
       limb([[-.2,4,5],[-.12,11,12,skin],[.05,14,15,skin],[.21,15.5,16,skin],[.32,14.9,15.6,skin],
@@ -1658,15 +1952,15 @@ const Forge=(()=>{
     // Separate satin streamers anchored under the scarf. The wide cloth
   // changes section along its length so the edge curls over itself.
   for(let side of sides)make('scarf'+side,()=>{
-    const cold=id===2||id===4||id===44,cloth=cold?'#1257dc':id===36?'#df0714':main;
+    const cloth=fringe;
     const tone=shade(cloth,.55),light=shade(cloth,1.39);
-    let prev,top=side===-1, length=top?164:128;
+    let prev,top=side===-1, length=top?ribbon:ribbon*.67;
     if(sage)length*=.82;
     for(let i=0;i<=24;i++){
       const t=i/24,q=t*length,a=4.6*t+(top?.7:-.36);
       const pos=r=>{let tilt=sin(7.8*t+(top?.41:1.4))*.90,
         w=(top?9.5:6.8)*(1+.23*sin(5*t))*(1-.71*t**5);
-        return [side*(8+q*.35)+15*sin(a*1.72)+w*r*sin(tilt),21*sin(a)+7*sin(a*2.43)-42*t*t+(top?9:-12)*t+r*w*cos(tilt),-q+7*t*t*r]};
+        return [side*(8+q*.35)+15*sin(a*1.72)+w*r*sin(tilt),Math.min(1,ribbon/128)*(21*sin(a)+7*sin(a*2.43)-42*t*t)+(top?9:-12)*t+r*w*cos(tilt),-q+7*t*t*r]};
       let row=[-1,-.72,.2,.92,1].map(pos);
       if(i)for(let k=0;k<4;k++)m.quad(prev[k],prev[k+1],row[k+1],row[k],
         k===0?tone:k===3&&i<22?(id===2?'#9dc8f8':band):k===2?light:cloth);
@@ -1679,11 +1973,12 @@ const Forge=(()=>{
     for(let j=0;j<=20;j++){
       const t=j/20;
       let row=[-1,-.95,-.79,-.45,.14,.62,.90,.97,1].map(r=>{
-        let pleat=(5+10*t)*sin(6*r+4*t), flare=28+t*57+pleat,span=r*(21+t*18);
-        return [side*(flare+span*.17-13*t),5-t*(sage?151:robe?137:lady?119:102)-17*t*(1-r*r)+side*t*6,
-          -4-73*t*t+span-23*t+3*pleat*.27]
+        let pleat=(5+10*t)*sin(6*r+4*t), flare=28+t*(tails*.49)+pleat,span=r*(21+t*tails*.15);
+        return [side*(flare+span*.17-13*t),5-t*tails-17*t*(1-r*r)+side*t*6+t*t*(cut==='petal'?15*r:cut==='split'?22*Math.abs(r):0),
+          -4-Math.min(86,tails*.69)*t*t+span-23*t+3*pleat*.27]
       });
-      let col=[band,lining,shade(main,.77),main,shade(main,.74),main,lining,band];
+      const facing=cut==='petal'||cut==='split'?fringe:id===2?'#2365c8':id===1?'#5d8eba':main;
+      let col=[band,lining,shade(facing,.77),facing,shade(facing,.74),facing,lining,band];
       if(j)for(let k=0;k<8;k++)m.quad(prev[k],prev[k+1],row[k+1],row[k],j===19?band:j===20?lining:col[k]);
       prev=row
     }
@@ -1792,24 +2087,29 @@ const Forge=(()=>{
    const at=ult?.46:air?.235:sp?rush?.16:crush?.285:flurry?.112:sp==='bolt'?.17:riposte?.043:.215:u.chain===3?.18:.116;
    const span=flurry?(index===2?len-.314:.157):len;
    const thrust=hit?ease((local/at-.365)/.635):0;
-   const lunge=flurry?ease(t/.112)*(1-ease((t-.426)/.214)):0;
+   const lunge=flurry?ease(t/.112)*(1-ease((t-.426)/Math.max(.08,len-.426))):0;
    const wind=flurry?.28*sin(PI*cl(t/.106)):hit?ease(local/(at*.445))*(1-thrust):0;
    const decay=hit?ease((local-at)/Math.max(.03,span-at)):0;
    const slash=flurry?lunge*(.75+.25*cos((t-.112)*2*PI/.157)):thrust*(1-decay*decay),trail=flurry?lunge*.36:thrust*Math.sin(decay*PI);
    const finisher=mode==='attack'&&u.chain===3||ult;
-   const turn=spin?2*PI*ease((t-at+.031)/(len-at-.007)):0;
+   // Commit the torso to a turn before the hit frame and open the guard
+   // again as the trailing leg returns. Keep long weapon tips clear of the floor.
+   const turn=spin?2*PI*ease((t-at+.012)/(len-at-.032)):0;
    const pain=hurt?(down&&u.hp<=0?1:1-ease((t/len-.29)/.71)):0;
    const recoil=pain*(.81+.19*sin(PI*cl(t/.135)));
    const evade=sprint?sin(cl(t/.27)*PI)**.7:0;
-   const pivot=show?0:sage?.22:bow?.16:shield?.44:pole?.34:twin?.43:.28;
-   const dip=guard?1:0,drive=cast?.15:up?.35:rush?1.24:air?.55:finisher?1.2:1;
+   const [openAngle,pitch0,swivel,hx,hy,hz,freeY,freeZ,otherPitch=82]=guards[u.id];
+   const rad=PI/180, pivot=openAngle*rad*(show?.5:1);
+   const hook=sp==='pull',siphon=sp==='drain',ram=rush&&shield;
+   const dip=guard?1:0,drive=cast?bow?.04:.20:up?u.id===36?.55:.34:
+     rush?ram?1.11:u.id===4?1.36:1.22:air?.55:spin?.37:crush?1.13:finisher?1.2:1;
    // A sword guard, a spear lunge and a scholar's stance use the same
    // anatomical landmarks. The soles and the lengths of the bones are fixed.
    const {size,hip:hipY,upper,leg,arm,limb,shoulder:acromion}=rig;
-   const stride=show?rig.step*.54:rig.step;
+   const stride=show?rig.step*.68:rig.step;
    const slide=cl(spacing)*(show||air||sprint?0:1);
-   const push=drive*slash,loading=wind*(up?1:crush||finisher?-.22:.55);
-   const stanceDrop=show?1.5:2+.0033*stride*stride+(s.heavy?3.5:sage||lady||bow?-.4:1.65);
+   const push=drive*slash,loading=wind*(up?1.38:crush||finisher?-.43:cast?.12:rush?.88:.55);
+   const stanceDrop=show?1.2:1.3+.0028*stride*stride+(s.heavy?4:sage||lady||bow?-.7:1.1);
    const load=(dip*17+evade*31+12*pain+loading*18+(up?-4:push*20))*size;
    const stand=hipY-stanceDrop+beat*(show?.82:1.46);
    const rise=.5-.5*cos(2*phase);
@@ -1817,12 +2117,12 @@ const Forge=(()=>{
    const restY=lerp(stand,hipY-(16.5-7.8*rise+Math.abs(strafe)*10)*size,walk);
    const [rollBody,tip,yaw,px,py,pz,skirtSwing,gust]=control(motion,'body',[
      (show?.025:0)+.011*beat-.119*wind+.071*slash-.104*recoil-.049*step-.071*strafe,
-     (show?-.028:rig.lean)+.012*sway+.144*dip+.46*evade+.094*travel
-       -recoil*(down?.29:.467)+(up?.226:-.16)*wind+(up?-.138:drive*.302)*slash,
+     (show?-.018+rig.lean*.48:rig.lean)+.012*sway+.144*dip+.46*evade+.094*travel
+       -recoil*(down?.29:.467)+(up?.226:-.16)*wind+(up?-.158:drive*(crush?.374:.302))*slash-(hook?.174:0)*trail,
      -pivot+.024*beat-.104*travel*cos(phase)-.07*strafe-.30*wind+
-       (cast?bow?-.35:.20:high?-.158:.345)*slash-.146*trail+.245*recoil,
+       (cast?bow?-.43:.26:high?-.158:spin?.63:ram?-.19:rush?.24:.345)*slash-(hook?.51:.146)*trail+.245*recoil,
      (step*4.6-5*wind+1.57*beat)*size,restY-load,
-     show?0:size*(2.2*sway-4.6+3.4*travel+(24-11*slide)*push-wind*14+9*evade-9*recoil),
+     show?0:size*(2.2*sway-4.6+3.4*travel+(24-11*slide)*push-wind*14-17*trail*(hook?1:0)+9*evade-9*recoil),
      walk*cos(phase-.41)*motion.forward,
      cl((show?.07:.22+.34*walk)+.83*evade+.21*wind+.62*slash+.34*trail+.13*dip+.058*sway)
    ]);
@@ -1836,7 +2136,7 @@ const Forge=(()=>{
      const at=(motion.progress+(front?0:.5))%1,q=cl(2*at-1);
      const arc=sin(q*PI),offset=at<=.5?.25-at:-.25-.5*q+smooth(q);
      const travelX=offset*182*size*motion.forward,travelZ=offset*113*size*motion.across;
-     const idleToe=show?(front?.22:-1.115):front?.25-.57*slide+.096*wind:-1.64-.12*dip-.09*slash;
+     const idleToe=show?(front?.22:-1.115):front?.25-.57*slide+.096*wind:-1.46-pivot*.28-.09*dip-.065*slash;
      const gaitToe=(front?.197:-.244)-.52*slide-.15*motion.across;
      const dz=front?stride+push*29+dip*7:stride+wind*7;
      const forward=front?lerp(dz,16+push*7,slide)+evade*23:-(dz+6*slide+evade*19);
@@ -1868,7 +2168,7 @@ const Forge=(()=>{
    const floor=pelvis[1],spine=xf(pelvis,tip,yaw,rollBody);
    const hip=chain(ax,spine),compress=cl((hipY-floor-9)/50);
    drawMesh(p.body,chain(hip,xf([0,0,0],0,0,0,b,1.108*upper,b*.92+.06)));
-   const hem=(sage||s.robe?.983:lady?.89:.898)*size;
+   const hem=(sage||s.robe?1.001:lady?.881:.906)*size;
    drawMesh(p.skirt,chain(ax,xf(pelvis,-.04-.16*slash-.07*step,-.079+.29*yaw+.086*skirtSwing,.013*sway-.034*step,
      rig.pelvis*(sage?.945:.972),hem*(1-.22*compress),rig.pelvis*.905)));
 
@@ -1895,8 +2195,8 @@ const Forge=(()=>{
        const y=sub(end,a),x=norm(cross(y,[sin(toe),0,cos(toe)])),v=norm(cross(x,y));
        return chain(ax,[...mul(x,girth),...y,...mul(v,girth),...a])
      }
-     drawMesh(p.thigh,segment(H,knee,limb*1.034));drawMesh(p.shin,segment(knee,foot,limb*.963));
-     drawMesh(p.knee,chain(ax,xf(knee,0,toe*.85,0,limb,.96*size,limb)));
+     drawMesh(p.thigh,segment(H,knee,limb*1.102));drawMesh(p.shin,segment(knee,foot,limb*.985));
+     drawMesh(p.knee,chain(ax,xf(knee,0,toe*.85,0,limb*.975,.938*size,limb*.975)));
      shoe[9]=foot[0];shoe[10]=foot[1];shoe[11]=foot[2];
      const placed=chain(ax,shoe);
      drawMesh(p.boot,placed);
@@ -1907,37 +2207,13 @@ const Forge=(()=>{
    // Weapon keyframes are relative to the pelvis, independent of torso lean.
    // The guide hand slides along the shaft instead of reaching through it.
    const arch=bow,rod=pole||hammer,shaft=rod&&!(show&&u.id===36);
-   let h=[-48*b,21+2*beat,27],off=[41*b,44+beat,61];
-   let a=1.12,twist=.86,roll=0,offA=1.45,offTwist=.38;
-   if(rod){
-     h=[-55*b,18+beat*2,-1];
-     a=(kind==='ji'?1.055:kind==='guandao'?1.2:hammer?1.22:1.405)+.021*sway;
-     // Keep long blades below an opponent's eyes in a tight idle stance.
-     a+=spacing*(kind==='ji'?.376:kind==='guandao'?.248:hammer?.17:.04);
-     twist=.78;
-     if(hammer)h=[-35*b,31+beat*2,28];
-     if(show){h=[-54*b,10+beat*2,32];twist=1.11}
-     if(kind==='hammer'){
-       h=show?[-43*b,9+beat,49]:[-27*b,25+beat*2,42];
-       a+=.09;twist=show?.82:.59
-     }
-     if(show&&u.id===36){h=[-62*b,21+beat*2,21];a=.34;twist=-1.38}
-     if(show&&u.id===2){h=[-54*b,33+beat,22];a=1.71;twist=1.23}
-   }else if(staff){
-     h=[-63,31+beat,12];a=.18;twist=-.82
-   }else if(fan){
-     h=[-38*b,19+beat,46];a=1.18;twist=1.08;off=[35,34,32]
-   }else if(bow){
-     h=[32*b,43+beat,76];a=.135;twist=.8
-   }else if(chainArm){
-     h=[-61,16+beat,9];a=.77;twist=-1.96
-   }else if(twin){
-     h=[-55*b,29+beat,5];a=1.95;twist=-2.3;offA=1.05;off=[51*b,44+beat,67]
-   }else if(show){
-     h=[-50*b,18+beat,24];a=2.23;twist=-2.11;off=[43*b,33+beat,21]
-   }else{
-     h=[-47*b,31+beat*2,37];a=1.33;twist=1.06;off=[48,36,49]
-   }
+   let h=[hx*b,hy+1.65*beat,hz],off=[45*b,freeY+beat,freeZ];
+   let a=pitch0*rad+.015*sway,twist=swivel*rad,roll=0,offA=otherPitch*rad,offTwist=.43;
+   // At touching distance, lower points into a bind, clear of both heads.
+   if(!show&&(rod||kind==='sword')&&twist>0&&a<1.51)a=lerp(a,1.51,slide);
+   if(show&&u.id===36){h=[-62*b,21+beat*2,21];a=.34;twist=-1.38}
+   if(show&&u.id===2){h=[-54*b,33+beat,22];a=1.71;twist=1.23}
+   const restGrip=[...h,...off,a,twist,offA,offTwist];
    // Maintain each class's idle grip throughout locomotion. Step load
    // travels from the pelvis to the opposite shoulder and through BOTH fists.
    const pace=walk*cos(phase-.19)*motion.forward;
@@ -1957,45 +2233,112 @@ const Forge=(()=>{
      h=vMix(h,[-63*b,22,26],recoil);off=vMix(off,[61*b,38,19],recoil);
      a=lerp(a,1.68,recoil);twist=lerp(twist,.87,recoil)
    }
-   if(hit){
-     const reverse=high||flurry&&index===1;
-     const sky=finisher||crush;
-     const target=reverse?[0,86,95]:sky?[-23,71,117]:[-24,52,102];
-     h=vMix(h,rod?[-68,up?18:sky?75:31,sky?32:-12]:[-67,sky?119:82,17],wind);
-     h=vMix(h,rod?[-36,up?74:high?64:sky?69:54,sky?94:76]:target,slash);
-     off=vMix(off,reverse?[41,20,50]:[41,20,18],slash);
-     a=lerp(a,up?1.88:rod?(sky?.48:1.24):twin?1.25:chainArm?.63:.42,wind);
-     a=lerp(a,up?.91:air?1.96:reverse?1.33:crush?2.02:sky?1.84:1.625,slash);
-     a+=(up?-.36:rush?0:.31)*trail;
-     twist=lerp(twist,rod?(sky?.65:.57):twin?-1.38:chainArm?-.89:.43,wind);twist=lerp(twist,rush?.32:.49,slash)+trail*.39;
-     if(cast){
-       if(!bow){
-         a=lerp(fan?.92:.22,fan?1.16:1.24,slash);twist=.64;
-         h=[-41,60,lerp(48,99,slash)];off=[40,55,lerp(39,12,wind)]
-       }
-     }
+   if(air||ult){
+     h=vMix(h,rod?[-68,ult?75:31,ult?32:-12]:[-67,ult?119:82,17],wind);
+     h=vMix(h,rod?[-36,ult?69:54,ult?94:76]:ult?[-23,71,117]:[-24,52,102],slash);
+     off=vMix(off,[41,20,18],slash);
+     a=lerp(a,rod?(ult?.48:1.24):twin?1.25:chainArm?.63:.42,wind);
+     a=lerp(a,air?1.96:1.84,slash)+.31*trail;
+     twist=lerp(twist,rod?(ult?.65:.57):twin?-1.38:chainArm?-.89:.43,wind);
+     twist=lerp(twist,.49,slash)+trail*.39;
      if(fan)twist-=1.3*wind;
-     if(twin&&reverse){
-       off=vMix(off,[36,75,98],slash);offA=lerp(offA,1.62,slash);
-       h=vMix(h,[-39,29,26],slash);twist=lerp(twist,-1.97,slash)
-     }
-     if(bow){
-       h=[24,67+16*wind,77+24*slash];a=-.08+.09*slash;twist=.59-.27*slash
+     if(bow){h=[24,67+16*wind,77+24*slash];a=-.08+.09*slash;twist=.59-.27*slash}
+   }
+   if(mode==='attack'){
+     const [x,y,z,lx,ly,lz,pa,ta,oa,ot]=restGrip;
+     const back=finisher?.84:.55,quick=ease(t/at);
+     const travel=quick*(1-decay);
+     const pre=wind*back*(1-quick);
+     const bend=(rest,load,contact,follow=0)=>lerp(lerp(rest,load,pre),contact,travel)+follow*trail;
+     const sweep=rod?high?1.39:finisher?1.86:1.58:high?1.32:finisher?1.92:1.6;
+     if(!bow){
+       const reverse=twin&&high;
+       a=bend(pa,rod?.81:.53,reverse?1.27:sweep,reverse?0:.23);
+       twist=bend(ta,rod?.63:.06,reverse?-1.56:.41,.26);
+       if(!reverse){
+         h=[bend(x,-62,rod?-31:-19),bend(y,finisher?88:63,high?78:finisher?61:53),
+           bend(z,rod?-10:11,rod?finisher?97:79:111)];
+         off=[bend(lx,41,48),bend(ly,56,23),bend(lz,48,24)]
+       }else{
+         h=[bend(x,-64,-51),bend(y,25,29),bend(z,15,21)];
+         off=[bend(lx,39,36),bend(ly,61,78),bend(lz,37,105)];
+         offA=bend(oa,1.11,1.56);offTwist=bend(ot,.65,.19)
+       }
+     }else{
+       h=[bend(x,34,32),bend(y,65,67),bend(z,59,106)];
+       a=bend(pa,.24,.035);twist=bend(ta,.41,.32)
      }
    }
    // Connect the three alternating cuts through the contact times used by Duel.
    if(flurry){
      const open=ease(t/.112),crossCut=ease((t-.112)/.157),lastCut=ease((t-.269)/.157);
-     const out=ease((t-.426)/.214);
+     const out=ease((t-.426)/Math.max(.08,len-.426));
      const beat1=open*(1-crossCut),beat2=crossCut*(1-lastCut),beat3=lastCut*(1-out);
      const rest=1-beat1-beat2-beat3;
      const sweep=(origin,a,b,c)=>rest*origin+beat1*a+beat2*b+beat3*c;
-     h=[sweep(-55*b,-24,-39,-23),sweep(29+beat,52,29,71),sweep(5,102,26,117)];
-     off=[sweep(51*b,41,36,41),sweep(44+beat,20,75,20),sweep(67,18,98,18)];
-     a=sweep(1.95,1.625,1.34,1.84);twist=sweep(-2.3,.49,-1.2,.49);
-     offA=sweep(1.05,1.05,1.62,1.05);offTwist=sweep(.38,.6,.18,.6);
+     const [x,y,z,lx,ly,lz,pa,ta,pb,tb]=restGrip;
+     const uppercut=kind==='claws',chop=kind==='dualJi';
+     h=[sweep(x,-26,-48,-23),sweep(y,uppercut?32:69,36,uppercut?91:chop?45:71),sweep(z,102,26,117)];
+     off=[sweep(lx,41,36,41),sweep(ly,21,uppercut?39:75,23),sweep(lz,18,98,23)];
+     a=sweep(pa,1.625,1.31,uppercut?.78:chop?2.01:1.73);
+     twist=sweep(ta,.49,-.93,.49);
+     offA=sweep(pb,1.05,1.62,1.05);offTwist=sweep(tb,.6,.18,.6)
    }
-   if(shield){off=[39,47,guard?94:62];offA=.09;offTwist=.05}
+   if(special&&!flurry){
+     // Belt-relative preparation, strike and follow-through. Use a convex
+     // blend, including the original personal guard on both ends. Keep
+     // the guide hand on the physical shaft through the entire motion.
+     const [x,y,z,lx,ly,lz,pa,ta]=restGrip;
+     const finish=trail*.76;
+     const key=(rest,back,contact,through)=>lerp(lerp(rest,back,wind),lerp(contact,through,finish),slash);
+     const arc=(pre,strike,recover)=>{
+       h=[x,y,z].map((r,j)=>key(r,pre[j],strike[j],recover[j]));
+       a=key(pa,pre[3],strike[3],recover[3]);
+       twist=key(ta,pre[4],strike[4],recover[4])
+     };
+     const free=(pre,strike,recover)=>{off=[lx,ly,lz].map((r,j)=>key(r,pre[j],strike[j],recover[j]))};
+     if(up){
+       // The long glaive rises through a broad arc. A spear drives from
+       // the back hip and the halberd finishes high above the near shoulder.
+       const great=u.id===36,moon=u.id===0;
+       arc([-60,7,-7,2.03,.35],[-35,great?72:moon?58:63,82,great?.965:moon?1.12:1.19,.54],
+           [-26,great?92:83,58,great?.59:moon?.72:.69,moon?1.26:.76]);
+       free([41,67,50],[45,32,11],[43,28,24])
+     }else if(rush&&!ram){
+       const height=u.id===4?39:u.id===14?66:u.id===27?34:u.id===44?63:54;
+       arc([-60,27,-24,1.27,.64],[-38,height,85,1.54+(height-52)*.0027,.29],
+           [-31,height-6,73,u.id===14?1.28:1.58,.50])
+     }else if(crush){
+       const drop=hammer?2.20:u.id===3?1.93:2.04;
+       arc([-59,98,19,rod?.68:.31,.45],[-32,64,100,drop,.39],
+           [-21,24,79,drop+.15,.92]);
+       free([27,58,64],[55,24,-11],[49,30,22])
+     }else if(spin){
+       arc([-64,31,3,1.31,-.34],[-28,50,78,1.64,.39],[-34,56,52,1.48,.87]);
+       free([41,38,42],[47,61,81],[52,36,40]);
+       if(twin){offA=key(offA,1.09,1.51,1.36);offTwist=key(offTwist,.66,1.53,1.18)}
+     }else if(hook){
+       arc([-66,63,-4,rod?1.09:.45,-.12],[-27,59,109,1.48,.38],[-58,34,7,1.25,.95]);
+       free([41,37,24],[48,43,16],[43,67,72])
+     }else if(siphon||riposte||ram){
+       arc([-62,74,13,.97,.63],ram?[-58,28,3,1.89,.59]:[-21,72,121,1.61,.32],
+           [-56,34,20,1.92,.81]);
+       free([45,42,54],[43,50,9],[55,32,35])
+     }else if(cast){
+       if(bow){
+         // The bow mesh includes the string. Its nock and the drawing
+         // hand share one moving socket, even as the bow tips into the shot.
+         arc([41,81,70,-.17,.29],[25,73,105,-.035,.22],[29,57,88,.13,.52])
+       }else if(fan||staff){
+         arc([-63,66,12,staff?.32:.46,-1.19],[-38,54,94,staff?.96:1.21,.54],[-41,32,79,staff?.72:1.68,.83]);
+         free([31,68,48],[41,56,72],[43,28,42])
+       }else{
+         arc([-57,88,8,.48,-.51],[-32,61,111,1.49,.39],[-33,42,78,1.98,1.06]);
+         free([36,55,62],[49,39,12],[38,31,37])
+       }
+     }
+   }
+   if(shield){off=ram?[38,51+12*slash,62-16*wind+47*slash]:[39,47,guard?94:62];offA=ram?.09+.13*slash:.09;offTwist=ram?-.11:.05}
    // Reach from the shoulder sockets rather than from the tips of the armour.
    // When both hands hold the same weapon solve for one shared translation:
    // each hand gives a sphere of allowed grip origins. Project the desired
@@ -2040,7 +2383,14 @@ const Forge=(()=>{
    const aux=xf(off,offA,offTwist,.03);
    for(let side of [-1,1]){
      const first=side===primary,A=first?mainA:offA0,B=first?h:off;
-     const elbow=hinge(A,B,[side*(.64+.28*wind),-.93-.35*slash,-.63],arm*.518,arm*.482);
+     // Transport the resting elbow direction from a forward reach into the
+     // current reach plane. A fixed pole projected onto that plane used
+     // to flip by half a turn when the wrist passed through it.
+     const axis=norm(sub(B,A)),ref=[0,-.28,.96];
+     const sideBend=[side*(.75+.17*wind),-.96,-.28];
+     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+     const bend=sub(sideBend,mul(plus(axis,ref),dot(axis,sideBend)/Math.max(.001,1+dot(axis,ref))));
+     const elbow=hinge(A,B,bend,arm*.518,arm*.482);
      const across=norm(cross(sub(elbow,A),sub(B,elbow)));
      drawMesh(p.arm,chain(ax,armSegment(A,elbow,limb,across)));
      drawMesh(p.brace,chain(ax,armSegment(elbow,B,limb*.974,across)));
@@ -2051,7 +2401,7 @@ const Forge=(()=>{
      drawMesh(p['shoulder'+side],chain(hip,xf([side*acromion,87*upper+lift*3,4*swing],tip*.18-.3*swing,-side*.21*swing,
        -side*(.078+.24*lift+.076*wind+.07*slash),outer,outer*.95,outer)));
      const hand=first||shaft||bow?xf(B,a,twist,roll):p.second?aux:xf(B,.16,side*.4,.08);
-     const glove=(.65*size+.35*limb)*.935;
+     const glove=(.65*size+.35*limb)*.909;
      drawMesh(p.hand,chain(ax,chain(hand,xf([0,0,0],0,0,0,-side*glove,glove,glove))))
    }
 

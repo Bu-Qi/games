@@ -95,7 +95,7 @@ function inspect(u,frame,spacing){
 const n=args.includes('--full')?32:16;
 
 for(const hero of p){
- for(let [state,len,chain=1] of [['idle',.9],['show',.9],['walk',182*Forge.stature(hero.id)/335/355],['block',.9],['attack',.315],['attack',.315,2],['attack',.51,3],['special',({flurry:.64,crush:.65,rush:.43,launch:.48,pull:.42,counter:.58})[hero.kind]||.55],['pursue',.48],['hurt',.265],['fall',.76],['windup',.56],['dash',.27]]){
+ for(let [state,len,chain=1] of [['idle',.9],['show',.9],['walk',182*Forge.stature(hero.id)/335/355],['block',.9],['attack',.315],['attack',.315,2],['attack',.51,3],['special',hero.form.recovery||({flurry:.64,crush:.65,rush:.43,launch:.48,pull:.42,counter:.58})[hero.kind]||.55],['pursue',.48],['hurt',.265],['fall',.76],['windup',.56],['dash',.27]]){
    group=state;
    const show=state==='show',mode=show?'idle':state;
    for(let spacing of show?[0]:args.includes('--full')?[0,.5,1]:[0,1]){

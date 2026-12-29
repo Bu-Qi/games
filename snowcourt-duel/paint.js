@@ -90,7 +90,7 @@ function onEvent(name,u,arg){
   case 'slash':{
     const kind=u.mode==='special'?u.kind:arg;
     const heavy=kind!=='cut'&&kind!=='flurry';
-    spawn('strike',u,heavy?.39:.255,{kind,reach:u.reach,sign:(kind==='flurry'?u.pulses:u.chain)===2?-1:1});
+    spawn('strike',u,heavy?.39:.255,{kind,isSkill:u.mode==='special',reach:u.reach,sign:(kind==='flurry'?u.pulses:u.chain)===2?-1:1});
     if(kind==='crush'||kind==='air'){
       spawn('debris',u,.57,{r:kind==='crush'?173:103,x:u.x+u.face*(u.reach-36),y:base(u)})
     }
@@ -107,7 +107,7 @@ function onEvent(name,u,arg){
     const a=g.units[1-u.i],isUlt=arg.kind==='ult',small=arg.dmg<12;
     const force=small?.3:isUlt?2:arg.kind==='cut'?.7:arg.kind==='orb'?.97:1.08;
     rumble=small?2:arg.kind==='cut'?6:12;
-    spawn('impact',u,isUlt?.71:small?.23:.414,{force,id:a.id});
+    spawn('impact',u,isUlt?.71:small?.23:.414,{force,id:a.id,isSkill:!small&&(a.mode==='special'||arg.kind==='orb')});
     if(isUlt)spawn('debris',u,.76,{r:323,y:base(u),id:a.id});
     // Stagger successive damage numbers so all three slashes stay readable.
     for(const f of fx)if(f.power&&f.side===u.i){
