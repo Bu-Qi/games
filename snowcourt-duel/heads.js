@@ -158,18 +158,41 @@ function regalia(m,u,s){
    }
  }
  if(bald)return;
+ // Broken strands soften the cut at the jaw, ears and nape in three-quarter view.
+ if(!helmet)for(const h of pair){
+   if(!hat&&!wrap||id===2)for(let j=0;j<7;j++){
+     const f=j*1.35;
+     thread(h,[26+f,21+f,34-f],[41+f,12,32-f],[50-f,-3+f,-16],[37-j,9+j,-52],
+       j%2?.89:1.65,j===3?gleam:j%2?lit:hair,3,10)
+   }
+   if(has(2,20,23,25,26,27,36,37,46)){
+     const length=woman?15:id===36?-6:2;
+     // Wisps crossing behind and in front of the ear frame the cheek in profile.
+     for(let j=0;j<4;j++){
+       const dx=j*2,r=(j+1)%2;
+       thread(h,[28+dx,23,37-dx],[50-dx,15,24+dx],[38+dx,-13,17+dx],
+         [29-dx,-27-length+dx*1.3,26+dx],r?1.26:1.82,r?lit:hair,3,10)
+     }
+   }
+   if(has(2,7,11,20,23,25,26,27,31,34,35,36,37,46)){
+     sweep([[h*32,22,25,3.4],[h*35,10,24,3.1],[h*35,-2,23,2.6],[h*32,-13,25,1.59],[h*27,-23,28,.08]],hair,.56,0,2,5,lit);
+     thread(h,[36,20,22],[40,-6,28],[29,-12,22],[26,-24,26],1.15,lit,3,10);
+     thread(h,[33,21,27],[37,8,29],[29,-3,27],[27,-14,27],1.29,hair,0,10)
+   }
+ }
+
  // Crown and nape. A scalloped hairline leaves the temples open in profile.
  let prev;
  for(const [y,w,d] of [[0,43,43],[31,46,44],[46,39,37],[55,25,24],[59,5,5],[59.5,.05,.05]]){
    if(helmet&&y>31)break; // The closed metal cap covers the crown entirely.
-   const ring=Array.from({length:24},(_,i)=>{
-     const a=tau*i/24,S=sin(a),C=cos(a),b=abs(S);
+   const ring=Array.from({length:36},(_,i)=>{
+     const a=tau*i/36,S=sin(a),C=cos(a),b=abs(S);
      const edge=C<0?3+27*C:Math.min(23+7*b,4+35*C)+(id===36?2:0);
      const level=y===0?edge:y===31?(27+7*C):y;
      return [w*S,level,d*C-2]
    });
-   if(prev)for(let i=0;i<24;i++){
-     let k=(i+1)%24;m.quad(prev[i],prev[k],ring[k],ring[i],i%4===2?shadow:hair)
+   if(prev)for(let i=0;i<36;i++){
+     let k=(i+1)%36;m.quad(prev[i],prev[k],ring[k],ring[i],i%4===2?shadow:hair)
    }
    prev=ring
  }
@@ -245,6 +268,13 @@ function regalia(m,u,s){
  // Tied hair and fabric streamers. Several strands follow the same gravity arc.
  function pony(y,z,length,color,hi,full=false){
    const width=full?18:14;
+   if(full){
+     for(let h of pair)for(let j=0;j<6;j++){
+       const n=6*j,tip=[28+h*5+j*4,y-length+n*.62,z-147-j*7],root=[8,y+2,z-2];
+       thread(h,root,[22+n,y+40-n*.4,z-32],[25+n,y+4-length*.55+n,z-99],tip,
+         j%2?1.06:1.93,j===3||j===1?hi:color,1,14)
+     }
+   }
    for(let j=-1;j<=1;j++){
      const x=j*width*.67,H=j===0?0:j>0?7:-8;
      sweep([[x*.5,y,z,8],[x,y+17+H,z-24,width],[x*1.9,y+15+H,z-50,width*.94],
@@ -360,6 +390,16 @@ function regalia(m,u,s){
      for(let h of pair)spray(6*h,22,46,h,gold,.81)
    }
    if(id===41||id===19||id===0||id===30||id===7||id===35||id===15)ribbons(27,-36,c)
+ }
+ if(has(2,3,11,25,26,36,37)){
+   // A fan of overlapping locks follows the curvature of the skull.
+   for(let h of pair)for(let j=0;j<8;j++){
+     let t=j/7,q=(id===36?2:0),y=23+q+9*t;
+     const start=[h*(2+29*t),y,41-11*t*t];
+     const end=[h*(20+23*t),35-18*t,-27-6*t];
+     thread(1,start,[h*(8+30*t),49-16*t,43-12*t],[h*(29+19*t),59-33*t,-4],end,2.6,j%2?lit:hair,3,11);
+     thread(1,[start[0]+h,y-1,start[2]+.6],[h*(13+29*t),45-18*t,45-12*t],[h*(31+19*t),59-33*t,-3],end,.85,j===3||j===6?gleam:hair,3,11)
+   }
  }
  if(id===2){
    // Twin crescents nest around the sapphire, their points sweep over the ear.
@@ -538,8 +578,9 @@ function mapVisage(c,id,skin){
  const sx=sheet.width/880,sy=sheet.height/660;
  const wide=[0,3,8,15,16,19,28,30,33,38,40,43,45].includes(id);
  const lady=[11,26,37,46].includes(id);
- const half=d/(wide?32.4:lady?32.6:31.4)*48;
- const rows=[[-56,cy-d*1.46],[-12,cy-d*.39],[2,cy],[19,nose],[30,mouth],[48,chin-2],[56,chin+9]];
+ const span=wide?32.7:lady?32.8:32.1,half=d/span*48;
+ c.imageSmoothingQuality='high';
+ const rows=[[-56,cy-d*1.46],[-12,cy-d*.34],[2,cy],[19,nose],[30,mouth],[48,chin-4],[56,chin+9]];
  c.save();c.setTransform(1,0,0,1,0,0);
  for(let i=1;i<rows.length;i++){
    const [t,y]=rows[i-1],[b,Y]=rows[i];
@@ -551,6 +592,28 @@ function mapVisage(c,id,skin){
  edge.addColorStop(.164,skin+'00');edge.addColorStop(.836,skin+'00');
  edge.addColorStop(.9375,skin+'e0');edge.addColorStop(1,skin);
  c.fillStyle=edge;c.fillRect(0,0,384,448);
+ // Use a soft reflected light on the upper cheek and preserve a bright
+ // catchlight in each iris even after the GPU has reduced the skin map.
+ function light(x,y,w,h,color){
+   c.save();c.translate(192+4*x,224+4*y);c.scale(w*4,h*4);
+   const g=c.createRadialGradient(0,0,0,0,0,1);
+   g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');
+   c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+ }
+ for(const side of [-1,1]){
+   const x=side*span*.5;
+   light(x*1.52,9.1,10.8,6.1,side>0?'#ffdfbd3e':'#e6edff29');
+   light(x*1.47,20,9.8,11.6,'#5e2e3328');
+   light(x*1.85,-1,6.8,18,'#47202c31');
+   if(!(id===17&&side===1)){
+     light(x-4.5,2.3,3.05,1.45,'#fff7dc67');
+     light(x+4.8,2,2.2,1.3,'#edf2ff42');
+     light(x+1.02,1.7,2.66,2.2,'#190e14d1');
+     light(x+.59,1,1.38,1.13,'#fff8eedc')
+   }
+ }
+ light(1,12,2.5,8,'#ffe6ca36');light(1,16,2.8,2,'#fff8dd69');
+ light(0,19,7,1.7,'#59272030');light(0,33,6,1.6,'#ffd3b346');
  c.restore();return true
 }
 
@@ -567,22 +630,78 @@ function head3D(m,u,s){
    for(const sign of [-1,1])c.fillRect(sign*16-7,1,14,2);
    c.fillRect(-9,30,18,1.4)
  }
- m.skinMap=new Uint32Array(c.getImageData(0,0,384,448).data.buffer);
+ const image=c.getImageData(0,0,384,448).data;
+ // Emphasize local contrast at the size actually seen in combat. Work in
+ // luminance only, before filtering, to avoid tinted rings on warm skin.
+ if(image.length===384*448*4){
+   // A frontal portrait includes the background, rim light and hairstyle.
+   // Fade these out before the surface rounds away from the viewer so a
+   // turning head shows only the cheek, jawbone and the actual modeled hair.
+   const skinRGB=[1,3,5].map(start=>parseInt(skin.slice(start,start+2),16));
+   const cleanJaw=has(1,2,4,6,7,9,10,11,12,13,14,15,20,21,23,25,26,27,29,30,31,32,34,35,36,37,39,42,44,46);
+   for(let y=195;y<427;y++){
+     const v=(y-224)/4,fade=Math.min(1,(y-195)/54);
+     const limit=(wide?25.8:female?22.4:23.2)-Math.max(0,v-8)*.24-Math.max(0,v-32)*.45;
+     const gain=(.868-Math.max(0,v-20)*.006)*(cleanJaw?1:.79);
+     for(let x=0;x<384;x++){
+       const u=Math.abs(x-192)*.25,dist=u-limit;
+       if(dist<0)continue;
+       const t=Math.min(1,dist/7.3),alpha=t*t*(3-2*t)*fade;
+       const j=(y*384+x)*4;
+       for(let c=0;c<3;c++){
+         const tone=skinRGB[c]*gain*(1-Math.max(0,u-28)*.008)+(c===2?9:0);
+         image[j+c]+=(tone-image[j+c])*alpha
+       }
+     }
+   }
+   const source=new Uint8Array(384*448);
+   for(let i=0;i<source.length;i++){
+     const o=i*4;
+     source[i]=(image[o]*5+image[o+1]*9+image[o+2]*2)>>4
+   }
+   for(let y=161;y<398;y++)for(let x=62;x<322;x++){
+     const i=x+y*384,j=i*4;
+     const avg=(source[i+6]+source[i-6]+source[i+2304]+source[i-2304]+
+       source[i+1540]+source[i-1540]+source[i+1532]+source[i-1532])*.125;
+     const gain=y<249?.58:.38,delta=Math.max(-24,Math.min(25,(source[i]-avg)*gain));
+     image[j]+=delta;image[j+1]+=delta;image[j+2]+=delta
+   }
+ }
+ m.skinMap=new Uint32Array(image.buffer);
  // Rings start at the brow axis. Change depth at the jaw, orbit, cheeks, bridge and mouth.
- const rows=[[-48,6,7,18],[-46,13,12,15],[-41,wide?24:19,17,13],[-36,wide?30:24,21,11],
-   [-32,wide?34:28.5,25,9],[-30,wide?35:30,26,8],[-27,wide?36:31.5,28,7],[-23,wide?38:33,31,5],[-21,wide?38:34,31.8,4.4],[-19,wide?39:35,32.5,4],[-16,wide?39:36,33,4],
-   [-12,wide?40:37.5,35,3],[-7,wide?40:39,36,2],[-3,40,36,2],[0,40,36.5,1.5],[2,40,37,1],[5,40.5,37.5,.8],[8,41,38,.6],
-   [16,41.5,38,0],[24,40,36,0],[33,37,34,-1],[42,32,30,-2],[49,23,23,-2],[53,14,14,-2],[55,.05,.05,-2]];
+ const cheek=wide?1.055:female?.986:1;
+ // Each cross-section describes cheek width, front plane, occipital depth.
+ // The ear now sits behind the masseter, continuing down into the neck.
+ const rows=[[-48,5,28,21],[-47,10,31,16],[-45,14,33,7],[-42,wide?22:18,34,-2],
+   [-39,wide?27:22,34.5,-12],[-36,wide?31:25,34.8,-17],[-34,wide?33:27,35,-20],
+   [-32,wide?34:29,35.3,-22],[-30,wide?35:30.5,35.4,-23],[-28,wide?36:32,35.5,-24],
+   [-24,wide?37:34,35.9,-25],[-21,wide?38:35,36.2,-27],[-19,wide?38:35.5,36.4,-28],
+   [-17,wide?38.4:36,36.6,-29],[-15,wide?38.6:36.5,36.7,-30],[-12,37.7*cheek,36.9,-31],
+   [-8,38.4*cheek,37.3,-32],[-5,38.7*cheek,37.4,-33],[-3,38.8*cheek,37.5,-34],
+   [-1,38.8*cheek,37.6,-35],[1.5,39.1*cheek,37.7,-35],[4,39.4*cheek,37.8,-36],
+   [7,39.9*cheek,38.2,-37],[11,40.5,38.6,-38],[16,41,38,-38],[24,40,36,-36],
+   [33,37,33,-35],[42,32,28,-32],[49,23,21,-25],[53,14,12,-16],[55,.05,-1.95,-2.05]];
  const curve=(v,w)=>Math.exp(-v*v/(w*w));
- const nose=female?7.15:wide?9.85:9.25;
+ const nose=female?7.1:wide?10.3:9.8;
+ // Concentrate edges at the central bridge while keeping the hidden
+ // surface inexpensive. The front half spans one quarter to three quarters.
  const sides=56;
- const strips=rows.map(([h,rx,rz,k])=>Array.from({length:sides},(_,i)=>{
-   let a=(i-sides/2)*Math.PI*2/sides,x=Math.sin(a)*rx,z=k+Math.cos(a)*rz;
-   if(Math.cos(a)>.02){
-     let v=Math.abs(x);
-     z+=curve(h+8,12)*curve(v-21,12)*2.1-curve(h+2,5.3)*curve(v-15,9)*2.45+curve(h-5,4.5)*curve(v-16,13)*1.7;
-     z+=curve(h+11,13)*curve(v,6.2)*nose+curve(h+16,3.75)*curve(v,5)*3.5+curve(h+18,2.7)*curve(v-5.4,2.9)*2.15-curve(h+22,3)*curve(v,5)*1.0;
-     z+=curve(h+28,2)*curve(v,10)*1.7+curve(h+32,2)*curve(v,10)*1.84+curve(h+41,5)*curve(v,10)*1.75;
+ const strips=rows.map(([h,rx,front,back])=>Array.from({length:sides},(_,i)=>{
+   const t=(i-sides/2)*2/sides;
+   const a=Math.PI*t*(Math.abs(t)<.5?.59+.82*Math.abs(t):1);
+   const cf=Math.cos(a),x=Math.sin(a)*rx;
+   let z=(front+back+(front-back)*cf)*.5;
+   if(cf>0){
+     const v=Math.abs(x),outer=curve(h+9,20);
+     // Flatten the facial plane over the orbit and tuck it back at the temples.
+     z+=cf*(1-cf)*outer*11.8;
+     z+=curve(h+9,7.3)*curve(v-21,9)*2.9-curve(h+2,5.3)*curve(v-15,10)*3.35;
+     z+=curve(h+2,2.45)*curve(v-16,6.5)*1.8+curve(h-5,4.8)*curve(v-14,13)*(female?1.7:2.85);
+     z-=curve(h+22,8)*curve(v-24,8)*(young?.89:1.6);
+     z+=curve(h+11,14)*curve(v,5.85)*nose+curve(h+15.8,3.8)*curve(v,4.3)*3.9
+          +curve(h+17.6,2.5)*curve(v-5.7,2.7)*3.42-curve(h+21,2.6)*curve(v,5)*1.47;
+     z+=curve(h+28,1.9)*curve(v,10)*2.13+curve(h+32,1.73)*curve(v,10)*2.36
+        -curve(h+35,2.1)*curve(v,10)*1.05+curve(h+41.5,5)*curve(v,12)*(female?1.42:2.12)
    }
    return [x,h,z]
  }));

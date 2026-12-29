@@ -84,7 +84,7 @@ function inspect(u,frame,spacing){
    }
    const sole=bounds(pose.boot[i],1)[0];
    planted=Math.min(planted,sole);
-   if(group==='walk'&&(i?1:-1)*Math.cos(u.walk*1.67)<=0){measure('walkContact',sole)}
+   if(group==='walk'&&(u.walk*355/9/(182*Forge.stature(u.id)/335)+.75+(i?0:.5))%1<=.5){measure('walkContact',sole)}
    if(['idle','attack','special','block','show','dash','windup'].includes(group)&&i===1){
      measure('frontSoleY',sole);
      if(spacing===1&&['idle','attack','block'].includes(group))measure('mirrorToeGap',134-2*1.045*bounds(pose.boot[i],0)[1]);
@@ -95,7 +95,7 @@ function inspect(u,frame,spacing){
 const n=args.includes('--full')?32:16;
 
 for(const hero of p){
- for(let [state,len,chain=1] of [['idle',.9],['show',.9],['walk',2*Math.PI/(1.67*9)],['block',.9],['attack',.315],['attack',.315,2],['attack',.51,3],['special',({flurry:.64,crush:.65,rush:.43,launch:.48,pull:.42,counter:.58})[hero.kind]||.55],['pursue',.48],['hurt',.265],['fall',.76],['windup',.56],['dash',.27]]){
+ for(let [state,len,chain=1] of [['idle',.9],['show',.9],['walk',182*Forge.stature(hero.id)/335/355],['block',.9],['attack',.315],['attack',.315,2],['attack',.51,3],['special',({flurry:.64,crush:.65,rush:.43,launch:.48,pull:.42,counter:.58})[hero.kind]||.55],['pursue',.48],['hurt',.265],['fall',.76],['windup',.56],['dash',.27]]){
    group=state;
    const show=state==='show',mode=show?'idle':state;
    for(let spacing of show?[0]:args.includes('--full')?[0,.5,1]:[0,1]){
