@@ -58,7 +58,7 @@ function onEvent(name,u,arg){
   }
   case 'dash':case 'rise':spawn('dust',u,.35,{y:base(u)});if(name==='dash')play(name);break;
   case 'cast':spawn('cast',u,.34,{x:u.x+u.face*105});play('cast');break;
-  case 'warn':spawn('banner',u,.53,{text:u.i!==(g.local||0)?'绝技来袭  ·  格挡或闪避':u.ult});play('warn');break;
+  case 'warn':spawn('banner',u,.53,{side:u.i,text:u.i!==(g.local||0)?'绝技来袭  ·  格挡或闪避':u.ult});play('warn');break;
   case 'guard':
     spawn('float',u,.66,{text:arg?'精准格挡':'格挡',y:base(u)-207,x:u.x+u.face*87});
     spawn('impact',u,.37,{guard:true,force:arg?1:.7,x:u.x+u.face*91});
@@ -76,9 +76,11 @@ function onEvent(name,u,arg){
     spawn('float',u,.62,{text:'−'+arg.dmg,y:base(u)-u.h-231,x:u.x-u.face*105,col:'#ffeb9e',power:force,side:u.i});
     play(rumble>8?'heavy':'hit');break
   }
-  case 'ready':case 'short':case 'miss':case 'skill':
-    if(name==='skill'||name==='ready')play(name);
-    spawn('float',u,.69,{text:({short:'气未满',ready:'绝技就绪',miss:'落空',skill:u.skill})[name],y:base(u)-315,x:u.x-u.face*33,col:'#ffedba',skill:name==='skill'});break;
+  case 'skill':
+    spawn('banner',u,.82,{side:u.i,text:u.skill,skill:true});play(name);break;
+  case 'ready':case 'short':case 'miss':
+    if(name==='ready')play(name);
+    spawn('float',u,.69,{text:({short:'气未满',ready:'绝技就绪',miss:'落空'})[name],y:base(u)-315,x:u.x-u.face*33,col:'#ffedba'});break;
   case 'cinema':fx.length=0;play(u.id?'thunder':'dragon');break;
   case 'impact':rumble=21;flash=.3;play('heavy');break;
   case 'end':finish();break
@@ -168,21 +170,30 @@ function effects(dt){
    const t=f.age/f.life;
    c.save();c.globalAlpha=Math.min(1,2.35*(1-t));
    if(type==='banner'){
-     c.setTransform(1,0,0,1,0,0);label(f.text,720,202,35,'#ffe3a3')
+     // Stay with the casting player's HUD, clear of the pause button and ping.
+     const size=f.text.length>6?30:36,w=Math.max(138,52+f.text.length*size/2);
+     const slide=(f.side?1:-1)*23*Math.max(0,1-t*5)**2;
+     c.setTransform(1,0,0,1,(f.side?1050:390)+slide,150);
+     const tint=f.skill?(f.side?'#ff9872':'#6aeadf'):'#ffca69';
+     const ribbon=c.createLinearGradient(-w,0,w,0);
+     ribbon.addColorStop(0,'#03062100');ribbon.addColorStop(.3,'#060e21dc');
+     ribbon.addColorStop(.7,'#060e21dc');ribbon.addColorStop(1,'#03062100');
+     c.fillStyle=ribbon;c.fillRect(-w,-24,2*w,54);
+     for(const d of [-1,1]){
+       const x=d*(w-32);
+       streak(x,1,d*(w+9),1,1.6,tint);
+       c.save();c.translate(x,1);c.rotate(Math.PI/4);c.fillStyle=tint;c.fillRect(-4,-4,8,8);c.restore()
+     }
+     label(f.text,0,0,size,f.skill?'#fff0ca':'#ffd188')
    }else if(type==='float'){
-     let y=Math.max(f.y-58*t,cam.y-264/cam.zoom);
+     const middle=Math.abs(f.x-cam.x)*cam.zoom<148;
+     let y=Math.max(f.y-58*t,cam.y-(middle?114:210)/cam.zoom);
      const safe=(720-(f.power?77:105))/cam.zoom;
      c.translate(clamp(f.x,cam.x-safe,cam.x+safe),y);
      if(f.power){
        const size=(f.power>1.5?54:f.power>1?43:f.power<.5?26:34)*(1+.19*Math.sin(Math.PI*Math.min(1,3*t)));
        c.transform(1,-.035,-.17,1,0,0);
        label(f.text,0,0,size,f.power>1?'#ffd594':'#fff2c3','#3e1014')
-     }else if(f.skill){
-       const w=25+f.text.length*19;
-       let ribbon=c.createLinearGradient(-w,0,w,0);
-       ribbon.addColorStop(0,'#03062100');ribbon.addColorStop(.5,'#030621d9');ribbon.addColorStop(1,'#03062100');
-       c.fillStyle=ribbon;c.fillRect(-w,-20,w*2,47);
-       streak(-w,25,w,25,1.7,f.col+'9c');label(f.text,0,0,34,f.col)
      }else label(f.text,0,0,27,f.col)
    }else{
      c.translate(f.x,f.y);BattleFX.effect(f,t)
