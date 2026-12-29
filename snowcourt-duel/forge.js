@@ -74,19 +74,24 @@ function forgeStage(){
    float gloss=pow(max(0.,reflected),16.)*.105+pow(max(0.,reflected),75.)*.46;
    float rim=pow(1.-cV,2.4);
    float sky=clamp(N.y*.54+.46,0.,1.);
-   vec3 shade=mix(vec3(.62,.65,.81),vec3(1.19,1.135,1.035),light);
+   vec3 shade=mix(vec3(.45,.49,.66),vec3(1.22,1.153,1.07),light);
    shade+=.055*sky-.06;
+   vec3 reflectedSky=reflect(-V,N);
+   float peak=smoothstep(.15,.28,reflectedSky.y)-smoothstep(.42,.66,reflectedSky.y);
+   shade*=1.+alloy*(.18*peak-.13+.13*tanh(reflectedSky.y*8.));
    vec3 rgb=base*shade;
+   rgb+=.22*alloy*peak*vec3(.61,.76,1.)*(.24+.76*shadow);
+   rgb+=vec3(.65,.76,1.)*alloy*.2*pow(max(0.,dot(reflectedSky,normalize(vec3(.63,.24,-.48)))),14.);
    rgb+=vec3(1.,.93,.76)*gloss*(.22+alloy)*(.36+.64*shadow);
    float glint=pow(max(0.,dot(N,normalize(vec3(.53,.79,.32)))),12.);
    rgb+=vec3(.55,.83,1.)*glint*(.19+.45*alloy);
    if(face){
-     float fill=.86+.21*light+.065*cV;
+     float fill=.82+.26*light+.075*cV;
      rgb=base*vec3(fill+.037,fill,fill+.02)+.015*gloss;
    }
    vec3 rimlight=mix(vec3(.37,.58,1.),vec3(1.,.74,.36),smoothstep(-.6,.35,N.x));
    rgb+=rim*rimlight*(.22+.34*sky);
-   rgb*=.91+.09*clamp(position.y/72.,0.,1.);
+   rgb*=.81+.19*clamp(position.y/175.,0.,1.);
    rgb=mix(rgb,vec3(.063,.039,.098),.39*(1.-smoothstep(.0,.075,cV)));
    frag=vec4(rgb,1.);
  }`);
@@ -195,7 +200,7 @@ function armour3D(m,u,s,part,side=1){
  const ink='#151420',ivory='#fff1d4',ice='#f0f6ff';
  const silk=id===5?'#8e1831':id===3?'#872b21':id===9?'#552b67':id===41?'#e8af20':main;
  const silver=is(1,2,5,7,8,13,17,18,23,32,44);
- const plate=id===2?'#9bb9df':id===36?'#37293d':id===0?'#235248':id===4?'#d6d9df':id===3?'#4d4251':metal;
+ const plate=id===2?'#7996c2':id===36?'#37293d':id===0?'#235248':id===4?'#d6d9df':id===3?'#4d4251':metal;
  const band=silver?'#d9ecff':mix(trim,'#ffcb72',.42);
  const shadow=mix(ink,plate,.39),crease=mix(ink,plate,.16),light=mix(plate,'#f7f7ff',.33);
  const gold=mix(band,silver?'#243975':'#661d09',.49),spark=mix(band,'#fff9df',.62);
@@ -617,9 +622,21 @@ const Forge=(()=>{
    if(l<lowX)lowX=l;if(top<lowY)lowY=top;if(r>highX)highX=r;if(end>highY)highY=end;
    let e=1/area,dz=(vz*wy-wz*vy)*e,dh=(vx*wz-wx*vz)*e;
    let nz=1/Math.sqrt(1+S*S*(dz*dz+dh*dh));
-   let ndl=(.35*S*dz+.77*S*dh+.50)*nz,rim=Math.max(0,.39-nz)*.51;
-   let lit=.73+Math.max(-.15,ndl)*.43+(ndl>.88?.075:0),spec=Math.max(0,(.19*S*dz+.42*S*dh+.88)*nz-.938)*625;
-   let red=Math.min(255,(col>>>16)*lit+spec+rim*100),green=Math.min(255,(col>>8&255)*lit+spec+rim*145),blue=Math.min(255,(col&255)*(.14+.91*lit)+spec+rim*245+3);
+   // Warm key, cold sky reflection and a narrow metallic edge.
+   let nx=dz*S*nz,ny=dh*S*nz,ndl=.42*nx+.74*ny+.52*nz;
+   let cr=col>>>16,cg=col>>8&255,cb=col&255;
+   const gold=cr>153&&cr>cb*1.32&&cg>94&&cr/cg<1.58;
+   const steel=cb>104&&cb>cr&&cg>cr*.84&&cb<cg*1.55;
+   const metal=gold||steel;
+   const refl=ny*nz,peak=.27*nx+.49*ny+.828*nz;
+   const under=Math.max(.46,Math.min(1.12,.86+(Y-y)/S*.00076+z*.0012));
+   let lit=(metal?.49:.63)+Math.max(-.32,ndl)*(metal?.57:.50);
+   if(metal)lit+=(refl>.24?.185:refl<-.1?-.155:0);
+   lit*=under;
+   const rim=Math.min(.54,Math.max(0,.54-nz)*(.47+.55*Math.abs(nx)));
+   const spec=Math.max(0,peak-.942)*(metal?2460:605)+Math.max(0,-.82*nx+.56*ny-.66)*(metal?195:69);
+   let red=Math.min(255,cr*lit+spec+rim*97),green=Math.min(255,cg*lit+spec*.91+rim*160),
+       blue=Math.min(255,cb*(.156+.87*lit)+spec*.84+rim*237+3);
    let rgba=0xff000000|(blue<<16)|(green<<8)|red;
    let sx=wy*e,sy=-wx*e,tx=-vy*e,ty=vx*e;
    for(let j=top;j<=end;j++){
@@ -661,7 +678,7 @@ const Forge=(()=>{
   make('body',()=>armour3D(m,u,s,'body'));
   const has=(...ids)=>ids.includes(id),lady=has(11,26,37,46),sage=has(1,9,13,31,37,41);
   const steel=has(1,2,5,7,8,13,17,18,23,32,44),band=steel?'#d9edff':trim;
-  const plate=id===2?'#8cabd5':id===36?'#402936':id===4?'#d6d9df':metal;
+  const plate=id===2?'#7692b5':id===36?'#402936':id===4?'#d6d9df':metal;
   const lining=shade(main,.57),night=shade(plate,.48),shine=shade(plate,1.25);
   const sides=[-1,1];
   function motif(point,h,w,fill,top=band){
@@ -670,12 +687,26 @@ const Forge=(()=>{
     m.tri(d,e,mid,fill);m.tri(e,a,mid,top)
   }
   // Articulated lamellae, split skirt, woven hem and embroidered silk tabard.
+  // Layered rows of small convex scales on a curved panel. Their alternating
+  // seams and bevels catch a travelling highlight as the leg changes angle.
+  function lamellae(point,warm){
+    for(let j=0;j<5;j++)for(let i=0;i<4;i++){
+      let x=.13+.244*i+.029*(j%2),y=.045+j*.153;
+      const pt=(u,v,z)=>point(x+u*.112,y+v*.15,2.65+z);
+      const top=pt(0,0,1.15),base=pt(0,1,1.86),edge=pt(0,1.12,1.68);
+      for(let d of sides){
+        let a=pt(d,0,.34),b=pt(d,.76,1),c=pt(d,.82,.98);
+        m.quad(top,a,b,base,d<0?shade(plate,.67):shade(plate,.96));
+        m.quad(b,base,edge,c,warm?gold:shine)
+      }
+    }
+  }
   make('skirt',()=>{
     shell(-17,32,22,22,night,25,17);
     let long=robe||id===0, end=long?115:lady?80:heavy?67:85;
     const fold=(a,t,pad=0)=>{
       let side=Math.sin(a),front=Math.cos(a),flute=Math.cos(13*a+.36*t);
-      let span=26+t*29+pad+3.6*flute*t;
+      let span=26+t*26+pad+3.6*flute*t;
       return [side*span,4-t*(end+6*Math.cos(7*a)-front*8),front*(18+30*t+pad+4*flute*t)-20*t*t]
     };
     for(let i=0;i<24;i++){
@@ -693,6 +724,7 @@ const Forge=(()=>{
           let th=a+(z-a)*r-.075*t, taper=Math.pow(t,.8);
           return [e*(27+23*taper+pad)*sin(th),3-t*(l+5*cos((r-.5)*4)),(19+24*taper+pad)*cos(th)+5*taper]
         };
+        if(!sage&&!robe&&j!==2)lamellae(platePos,false);
         const strips=sage?[0,.93,1]:[0,.21,.44,.68,.92,1];
         for(let n=1;n<strips.length;n++){
           let a=strips[n-1],d=strips[n],last=n===strips.length-1;
@@ -702,12 +734,12 @@ const Forge=(()=>{
             m.quad(platePos(p,a),platePos(q,a),platePos(q,d,1.55),platePos(p,d,1.55),color);
             if(!sage&&!last)m.quad(platePos(p,d-.023,1.8),platePos(q,d-.023,1.8),platePos(q,d,1.8),platePos(p,d,1.8),n===4?band:shine)
           }
-          if(!sage&&!last)for(let k of [.19,.81])m.ball(platePos(k,d-.07,1.6),[1.24,1.24,1.24],band,5,3);
+          if(!sage&&!last)for(let k of [.09,.91])m.ball(platePos(k,d-.07,1.6),[1.24,1.24,1.24],band,5,3);
           for(let k of [0,1])m.tube(platePos(k,a,1),platePos(k,d,1.7),1.15,1,band,4)
         }
       }
     }
-    const len=sage?108:long?83:lady?63:id%3===2?59:69;
+    const len=sage?119:long?103:lady?73:id%3===2?76:91;
     const hem=(r,t,pad=0)=>[r*(12+5*sin(t*2.7))+t*t*5,5-len*t+14*t*t*Math.abs(r),
       20+24*Math.pow(t,.72)+pad-3*r*r+1.4*cos(6*r)];
     for(let h of sides)for(let j=0;j<4;j++)for(let n=0;n<3;n++){
@@ -721,18 +753,45 @@ const Forge=(()=>{
     }
     motif((x,y,z=0)=>{let p=hem(x/16,.38+y/len,1.4+z);return p},11,5,band);
   });
+  // A swept, fluted silk mantle. Each pleat opens at a different angle.
   make('cape',()=>{
-    let width=sage?44:heavy?56:46,length=sage?202:lady?161:id%3===1?146:186;
-    const pt=(k,t)=>{let a=k/9,p=Math.sin(a*13+1.6*t);
-      return [a*(width+26*t)+13*t*t,-t*(length-30*a*a+7*cos(a*8)),(13-6*t)*a*a-(5+6*t)*p-t*(55+26*t)]};
-    const tiers=[0,.2,.55,.86,.913,.93,.973,1];
-    for(let k=-9;k<9;k++){
-     for(let j=0;j<tiers.length-1;j++){
-       let h=tiers[j],H=tiers[j+1],color=[main,main,main,lining,band,lining,band][j];
-       m.quad(pt(k,h),pt(k+1,h),pt(k+1,H),pt(k,H),j<3&&k%3===1?shade(color,.88):color)
-     }
+    const long=id===0||id===2||id===36||sage;
+    const width=sage?44:heavy?56:46,len=long?203:lady?167:id%3===1?153:181;
+    const burgundy=id===36,blue=id===2;
+    const thread=steel?'#aec5ec':'#ce9353',base=blue?'#174bb9':burgundy?'#b40f1c':main;
+    const pt=(a,t,raise=0)=>{
+      const theta=a*14+1.64*t+.22*cos(a*4),wave=sin(theta+1.2*t);
+      const arc=cos(a*3.83+1.2*t);
+      let widthAt=width+51*t-16*sin(t*3.8),z=12*a*a-12*t;
+      return [a*widthAt+7*sin(6.7*t)-26*t*t,
+        -t*(len-31*a*a+12*cos(7*a)+5*wave+14*arc)+t*t*18*sin(3*a+1.4),
+        z-(5+8*t)*wave-22*t*t*arc-t*(62+18*t)+raise]
+    };
+    const n=40,levels=[0,.12,.3,.48,.62,.74,.83,.86,.874,.895,.91,.947,.965,.979,1];
+    let prev=[];
+    for(let j=0;j<levels.length;j++){
+      const t=levels[j],row=Array.from({length:n+1},(_,k)=>pt(2*k/n-1,t));
+      if(j>0)for(let k=0;k<n;k++){
+        let r=(2*k+1)/n-1;
+        const lit=.76+.26*sin(r*14+1.64*t)+.11*cos(r*7-5*t);
+        let col=j===8||j===12||j===14?thread:j===10||j===13?shade(base,.45):base;
+        m.quad(prev[k],prev[k+1],row[k+1],row[k],shade(col,lit*(.72+.25*sin(t*2.5))))
+      }
+      prev=row
     }
-    for(let k of [-9,9])for(let j=0;j<4;j++)m.tube(pt(k,j/4),pt(k,(j+1)/4),1.45,1.55,band,4);
+    // A continuous stepped meander embroidered above the rolled hem.
+    for(let j=0;j<30;j++){
+      let x=j/15-1;
+      for(let k of [-1,1]){
+        const p=(f,t)=>pt(x+f/15,.749+.094*t,k*1.47);
+        const points=[[0,.6],[.34,.06],[1,.68],[.72,.9],[.46,.66],[.62,.43]];
+        for(let i=1;i<points.length;i++){
+          let [s,t]=points[i-1],[a,b]=points[i];
+          m.quad(p(s,t),p(s,t+.085),p(a,b+.085),p(a,b),shade(thread,.84))
+        }
+      }
+    }
+    for(let side of sides)for(let j=0;j<16;j++)m.tube(pt(side,j/16),pt(side,(j+1)/16),.85,.92,thread,4)
   });
   for(let e of sides)make('shoulder'+e,()=>armour3D(m,u,s,'pauldron',e));
   make('thigh',()=>{
@@ -791,6 +850,40 @@ const Forge=(()=>{
     if(!robe){m.ball([0,0,-7],[9,9,5],plate,9,4);m.ball([0,0,-11],[5,5,2],band,7,3)}
   });
   make('elbow',()=>m.ball([0,0,0],[11.5,11.5,11.5],robe?lining:night,9,4));
+    // Separate satin streamers anchored under the scarf. The wide cloth
+  // changes section along its length so the edge curls over itself.
+  for(let side of sides)make('scarf'+side,()=>{
+    const cold=id===2||id===4||id===44,cloth=cold?'#1257dc':id===36?'#df0714':main;
+    const tone=shade(cloth,.55),light=shade(cloth,1.39);
+    let prev,top=side===-1, length=top?164:128;
+    if(sage)length*=.82;
+    for(let i=0;i<=24;i++){
+      const t=i/24,q=t*length,a=4.6*t+(top?.7:-.36);
+      const pos=r=>{let tilt=sin(7.8*t+(top?.41:1.4))*.90,
+        w=(top?9.5:6.8)*(1+.23*sin(5*t))*(1-.71*t**5);
+        return [side*(8+q*.35)+15*sin(a*1.72)+w*r*sin(tilt),21*sin(a)+7*sin(a*2.43)-42*t*t+(top?9:-12)*t+r*w*cos(tilt),-q+7*t*t*r]};
+      let row=[-1,-.72,.2,.92,1].map(pos);
+      if(i)for(let k=0;k<4;k++)m.quad(prev[k],prev[k+1],row[k+1],row[k],
+        k===0?tone:k===3&&i<22?(id===2?'#9dc8f8':band):k===2?light:cloth);
+      prev=row
+    }
+  });
+  // Flexible coat panels and embroidered edges hang from the waist.
+  for(let side of sides)make('train'+side,()=>{
+    let prev;
+    for(let j=0;j<=20;j++){
+      const t=j/20;
+      let row=[-1,-.95,-.79,-.45,.14,.62,.90,.97,1].map(r=>{
+        let pleat=(5+10*t)*sin(6*r+4*t), flare=28+t*57+pleat,span=r*(21+t*18);
+        return [side*(flare+span*.17-13*t),5-t*(sage?151:robe?137:lady?119:102)-17*t*(1-r*r)+side*t*6,
+          -4-73*t*t+span-23*t+3*pleat*.27]
+      });
+      let col=[band,lining,shade(main,.77),main,shade(main,.74),main,lining,band];
+      if(j)for(let k=0;k<8;k++)m.quad(prev[k],prev[k+1],row[k+1],row[k],j===19?band:j===20?lining:col[k]);
+      prev=row
+    }
+  });
+
   if(built.size>7){const first=built.keys().next().value;gpu?.dispose(built.get(first));built.delete(first)}
   built.set(id,part);return part
  }
@@ -833,8 +926,8 @@ const Forge=(()=>{
      frames.delete(key);frames.set(key,lastFrame);
      blit(c,x,y,scale);return
    }
-   if(!gpu)S=u.show||scale>1.5?quality:1.25;
-   let p=built.get(u.id)||build(u),s=styles[u.id],b=s.bulk,mode=u.mode,t=u.t||0;
+   if(!gpu)S=u.show||scale>1.5?quality:1.42;
+   let p=built.get(u.id)||build(u),s=styles[u.id],b=s.bulk*(s.heavy?.965:s.slender?.95:.978),mode=u.mode,t=u.t||0;
    if(!gpu){
      for(let row=lowY;row<=highY;row++){
        let start=row*W+lowX,end=row*W+highX+1;
@@ -854,43 +947,52 @@ const Forge=(()=>{
    const kind=u.type,fan=kind==='fan',bow=kind==='bow',hammer=kind==='hammer'||kind==='axe';
    const pole=stab&&kind!=='staff',twin=kind==='dualJi'||kind==='dualSword'||kind==='claws';
    const sway=sin(time*1.7+u.id),guarding=mode==='idle'&&!show;
-   let floor=(s.heavy?142:lady?149:148)+beat*1.1+(running?Math.abs(step)*10-8:0)
-     -(guard?35:sprint?41:hurt?18:guarding?10:0)-wind*11-slash*19;
-   const tip=(running?.28:sprint?.64:hurt?-.49:guard?.22:guarding?.09:-.033)+.4*slash-.23*wind;
+   let floor=(s.heavy?158:lady?173:166)+beat*1.1+(running?Math.abs(step)*10-8:0)
+     -(guard?54:sprint?62:hurt?32:guarding?(sage?12:28):0)-wind*21-slash*32;
+   const tip=(running?.36:sprint?.77:hurt?-.52:guard?.29:guarding?(sage?.08:.145):-.061)+.45*slash-.285*wind;
    const spin=angle+twirl,ax=xf([0,0,0],0,spin);
-   const baseYaw=show?(sage?.01:-.23):(sage?-.14:-.27);
-   const yaw=baseYaw-.14*step+.52*slash-.43*wind;
+   const baseYaw=show?(sage?-.03:bow?-.19:-.22):(sage?-.18:-.25);
+   const yaw=baseYaw-.19*step+.59*slash-.59*wind+.036*beat;
    const hip=chain(ax,xf([0,floor,0],tip,yaw,(show?.037:0)+beat*.01-.11*wind));
-   const torso=chain(hip,xf([0,0,0],0,0,0,b,1,b));
+   const torso=chain(hip,xf([0,0,0],0,0,0,b,1.108,b));
    drawMesh(p.body,torso);
-   drawMesh(p.skirt,chain(ax,xf([0,floor,0],-.05-.19*slash-.12*step,-.065+slash*.15,.015*sway,b,1,b)));
-   const capeTilt=(running?.67:sprint?.93:guard?.25:0)+.17*slash+.061*sin(time*3.6)+.055;
-   drawMesh(p.cape,chain(hip,xf([0,81,-17*b],capeTilt,-.085+.042*sway,-.065+.074*sin(time*2.4),b,1,1)));
-   const hs= (lady?.625:s.heavy?.692:.647),yawFace=show?-.137: -.055;
-   drawMesh(p.head,chain(hip,xf([0,129,1],-.63*tip+(hurt?-.28:0)+beat*.018-.021,yawFace-.78*yaw+.034*sway,-.045+.033*beat,hs,hs,hs)));
+   drawMesh(p.skirt,chain(ax,xf([0,floor,0],-.05-.19*slash-.12*step,-.065+slash*.15,.015*sway,b,1.13,b)));
+   const gust=Math.min(1,(sprint?1:running?.65:.12)+slash*.83+.056*sin(time*3.6));
+   const capeTilt=.46*gust+.033*sin(time*2+u.id)-tip*.67;
+   for(let e of [-1,1]){
+     let flow=sin(time*4.7+u.id+.8*e);
+     drawMesh(p['train'+e],chain(ax,xf([0,floor,0],.055+gust*.49+.054*flow,.12*e+.21*slash,.06*e*sway,b,1,b)));
+     drawMesh(p['scarf'+e],chain(hip,xf([0,92,-13],-.67*tip+.27*gust+.127*flow+.09,-.11+.16*e+.12*sway,e*.24+.16*flow,b,b,b)))
+   }
+   drawMesh(p.cape,chain(hip,xf([0,89,-18*b],capeTilt,-.16+.105*sway,-.111+.086*sin(time*2.4),b*1.025,1.035,1.06)));
+   const hs= (lady?.471:s.heavy?.535:.497),yawFace=show?-.105: -.088;
+   drawMesh(p.head,chain(hip,xf([0,131.5,2.5],-.84*tip+(hurt?-.28:0)+beat*.018-.021,yawFace-.78*yaw+.034*sway,-.045+.033*beat,hs*.95,hs*1.043,hs)));
    for(let side of [-1,1]){
      const hipJoint=[side*17*b,floor-4,side*5];
-     const stride=show?(sage?16:lady?25:33):guard?53:sprint?86:46;
-     const foot=[side*((show?lady?25:sage?24:32:34)*b+slash*8),13,side*(running?step*68:stride+slash*29-wind*9)];
+     const stride=show?(sage?16:lady?32:44):guard?77:sprint?109:sage?48:67;
+     const foot=[side*((show?lady?19:sage?20:27:31)*b+slash*8),13,side*(running?step*78:stride+slash*26-wind*8)];
      foot[1]+=running?Math.max(0,side*cos(u.walk*1.67))*38:air?side>0?54:10:0;
      const knee=vMix(hipJoint,foot,.52);
-     knee[2]+= (side===1?23:12)+Math.max(0,145-floor)*.49+Math.max(0,foot[1]-14)*.61;
+     knee[2]+= (side===1?26:6)+Math.max(0,153-floor)*.49+Math.max(0,foot[1]-14)*.61;
      knee[0]+=side*(guard?15:side===1?9:13);
      drawMesh(p.thigh,chain(ax,bone(hipJoint,knee,b)));
      drawMesh(p.shin,chain(ax,bone(knee,foot,b)));
      drawMesh(p.knee,chain(ax,xf(knee,0,side*.37,0,b,1,b)));
-     drawMesh(p.boot,chain(ax,xf(foot,foot[1]>17?.41:0,side===1?.36:-1.14,0,b,1,b)))
+     drawMesh(p.boot,chain(ax,xf(foot,foot[1]>17?.41:0,side===1?.37:-1.02,0,b*.83,1,b*.92)))
    }
    // Express the weapon as an axis through the palm. Both hands follow the
    // same shaft in the wind-up, strike and recovery, including at oblique views.
    let h=[-47*b,15+beat*2,33],otherHand=[46*b,23+beat,36];
    let a=1.58,twist=.88,roll=0;
    if(pole||hammer){
-     h=[-54*b,(show?17:25)+beat*1.2,27];
-     a=(kind==='ji'?1.025:kind==='guandao'?1.21:hammer?1.08:1.145)+.023*sway;
+     h=[-56*b,(show?5:14)+beat*2.7,27];
+     a=(kind==='ji'?.94:kind==='guandao'?1.11:hammer?1.08:1.075)+.023*sway;
      twist=show?1.21:.82;
      if(hammer){h=[-35*b,(show?14:19)+beat*1.2,32];a=1.38}
-     if(!show){h[2]+=9;a+=.086}
+     if(!show){h[2]+=12;a+=.14}
+     if(show&&u.id===36){h=[-62*b,21+beat*2,23];a=.35;twist=-1.38}
+     if(show&&u.id===2){h=[-54*b,33+beat,21];a=1.71;twist=1.22}
+     if(show&&u.id===0){h=[-57*b,6+beat,33];a=1.02;twist=1.26}
    }else if(kind==='staff'){
      h=[-66,26+beat,28];a=.15;twist=-1.1;otherHand=[41,35,32];
    }else if(fan){
@@ -926,26 +1028,26 @@ const Forge=(()=>{
      }
    }
    if(kind==='shield')otherHand=[39,42,guard?81:54];
-   const grip=xf(h,a,twist,0);
+   const grip=xf(h,a,twist,0,1,pole?(show?(u.id===36?1.09:1.19):1.16):1,1);
    if(bow&&(cast||mode==="idle"))otherHand=vec(grip,0,0,-59);
    const twoHands=(pole||hammer)&&!hurt&&!sprint&&!running&&!guard&&!cast;
-   if(twoHands){
+   if(twoHands&&!(show&&u.id===36)){
      const reach=lerp(hammer?(kind==='hammer'?48:63):78,29,slash);
      otherHand=vec(grip,0,reach,0);
      if(otherHand[2]>91)otherHand=vec(grip,0,Math.max(21,(91-h[2])/grip[5]),0)
    }
    for(let side of [-1,1]){
      const primary=bow?side>0:side<0;
-     const A=[side*40*b,78,0],B=primary?h:otherHand,C=vMix(A,B,.5);
-     const slack=Math.sqrt(Math.max(40,43**2-Math.hypot(...sub(A,B))**2/4));
+     const A=[side*41*b,87,0],B=primary?h:otherHand,C=vMix(A,B,.5);
+     const slack=Math.sqrt(Math.max(40,47**2-Math.hypot(...sub(A,B))**2/4));
      const out=sub(B,A),dir=norm(out),aim=[side*.59,-.88,-.55];
      const perp=norm(sub(aim,mul(dir,aim[0]*dir[0]+aim[1]*dir[1]+aim[2]*dir[2])));
      const elbow=plus(C,mul(perp,slack));
      drawMesh(p.arm,chain(hip,bone(A,elbow,b)));
      drawMesh(p.brace,chain(hip,bone(elbow,B,b)));
      drawMesh(p.elbow,chain(hip,xf(elbow,0,0,0,b,b,b)));
-     drawMesh(p['shoulder'+side],chain(hip,xf(A,tip*.21,0,-side*.079,b,1,b)));
-     drawMesh(p.hand,chain(hip,(primary||twoHands)?xf(B,a,twist,0,b,b,b):xf(B,0,side*.42,.27,b,b,b)))
+     drawMesh(p['shoulder'+side],chain(hip,xf(A,tip*.21,0,-side*.079,b*1.09,1.06,b*1.10)));
+     drawMesh(p.hand,chain(hip,(primary||twoHands)?xf(B,a,twist,0,b*.87,b*.88,b*.87):xf(B,0,side*.42,.27,b*.87,b*.89,b*.87)))
    }
    drawMesh(p.weapon,chain(hip,grip));
    if(p.second)drawMesh(p.second,chain(hip,xf(otherHand,kind==='shield'?.09:1.16-slash*1.58,kind==='shield'?-.12:1.25,.03)));
@@ -957,6 +1059,6 @@ const Forge=(()=>{
    let left=lowX-1,top=lowY-1,w=highX-lowX+3,height=highY-lowY+3;
    c.drawImage(buf,left,top,w,height,x+(left-X)*scale/S,y+(top-Y)*scale/S,w*scale/S,height*scale/S)
  }
- function height(id){return id===36?369:[4,5,8,14,18,22,29,32,40,42,44,47].includes(id)?346:326}
+ function height(id){return id===36?372:[4,5,8,14,18,22,29,32,40,42,44,47].includes(id)?353:341}
  return {draw,styles,height}
 })();

@@ -4,6 +4,7 @@ let inkMode=false,pickSide=0,campIndex=0,look=[.64,.64],turning=null,lastTouch=[
 const pair=()=>[hero,opponent], campList=['蜀','魏','吴','群'];
 const guideText=id=>{let p=profiles[id];return p.name+' · '+p.skill+'，'+p.tip+'。气满后近身释放「'+p.ult+'」。'};
 function setDesign(){
+ root.classList.toggle('cover',!!art.storm&&hero===2&&opponent===36&&!inkMode);
  const capable=pair().every(i=>!!inkPacks[i]);
  if(!capable)inkMode=false;
  $('design').hidden=!capable;

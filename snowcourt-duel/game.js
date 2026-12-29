@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),root=$('game');
 let hero=2, opponent=36, level=1, g, mode='loading', prev=0, debt=0, resultDelay=0, intro=0, running=true;
 let touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-let held=new Set(),pad={id:-1,x:0,y:0}, sound=true;
+let held=new Set(),pad={id:-1,x:0,y:0}, sound=true,music=true;
 const commands={KeyJ:'atk',KeyK:'skill',KeyL:'dash',KeyU:'guard',KeyI:'ult',Space:'dash'};
 function applyTouch(on){touch=on;root.classList.toggle('touch',touch)}
 applyTouch(touch);
@@ -11,7 +11,7 @@ function release(){
  held.clear();padStop();document.querySelectorAll('.action').forEach(el=>el.classList.remove('active'))
 }
 function phase(s){
- mode=s;root.dataset.phase=s;release();
+ mode=s;root.dataset.phase=s;FX.update(s,g);release();
  $('shade').hidden=!['help','paused','over'].includes(s)
 }
 function reset(){
@@ -50,9 +50,14 @@ function showScore(){
 function go(){if(room){if(['paused','over'].includes(mode))room.toggle();return}if(mode==='paused')phase('play');else if(['home','help','over'].includes(mode))play()}
 const handlers={createRoom:()=>enterRoom(),padbtn:()=>applyTouch(!touch),start:play,pause,help:inspect,swap:openSelect,design:toggleArt,
  level:()=>{level=(level+1)%3;home()},mainBtn:go,altBtn:()=>{if(room){room.menu('lobby');return}if(mode==='over') [hero,opponent]=[opponent,hero];play()},
- exitBtn:()=>room?leaveRoom():home(),audio:()=>{
+ exitBtn:()=>room?leaveRoom():home(),music:()=>{
+   music=!music;FX.music(music);
+   $('music').setAttribute('aria-pressed',String(music));
+   $('music').setAttribute('aria-label',$('music').title=music?'关闭配乐':'开启配乐');
+   $('muteBgm').style.display=music?'none':'block'
+ },audio:()=>{
    sound=!sound;FX.set(sound);
-   $('audio').setAttribute('aria-label',sound?'关闭音效':'开启音效');
+   $('audio').setAttribute('aria-label',$('audio').title=sound?'关闭全部声音':'开启全部声音');
    $('waves').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'M17 9l6 6m0-6l-6 6')
  },full:async()=>{
    try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}
@@ -107,6 +112,7 @@ window.addEventListener('blur',inactive);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)inactive();prev=0});
 window.addEventListener('contextmenu',e=>e.preventDefault());
 function updateHUD(){
+ FX.update(mode,g);
  let u=g.units[g.local];
  $('padbtn').style.visibility=g.cine?'hidden':'visible';
  $('ult').classList.toggle('ready',u.qi>=100);$('ultimateHint').classList.toggle('ready',u.qi>=100);
@@ -143,9 +149,19 @@ function loop(ms){
  requestAnimationFrame(loop)
 }
 async function load(){
- const loading=['heroes','dragon','court','title',...packNames].map(async k=>{
+ const loading=['heroes','dragon','court',...packNames].map(async k=>{
    let img=art[k]=new Image();img.src=k+'.webp';await img.decode()
  });
+ // Retry a failed image once without making the title art a prerequisite for play.
+ loading.push((async()=>{
+   const img=$('title');art.title=img;
+   if(img.naturalWidth)return;
+   try{await img.decode()}catch{img.src='title.webp?v=67';await img.decode().catch(()=>{})}
+ })());
+ loading.push((async()=>{
+   const cover=new Image();cover.src='storm.webp';
+   try{await cover.decode();art.storm=cover}catch{}
+ })());
  await Promise.all([...loading,document.fonts.load('bold 30px Court').catch(()=>{})]);
  initializePicker();home();paint(g,'home',0);openInvitation();requestAnimationFrame(loop)
 }

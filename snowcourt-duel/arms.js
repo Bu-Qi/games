@@ -43,10 +43,11 @@ function equip3D(m,u,s,off=false){
    }
  }
  function tuft(y,scale=1,col=accent,hi=strand){
-   for(let i=-2;i<=2;i++){
-     let x=i*2.5,j=i+2;
-     const pt=(Y,z,r)=>[x*(1-Y*.014),y+Y*scale,z*scale,r*scale];
-     fold([pt(1,0,2),pt(-9,-8-j,4.7),pt(-21,-10-j*3,5.2),pt(-31-j*2,-13-j*3,3.5),pt(-46+j*2,-26-j*3,0)],i===-1?hi:col,i===1?hi:col,.63)
+   for(let i=-5;i<=5;i++){
+     let x=i*1.15,j=i+5;
+     const pt=(Y,z,r)=>[x*(1-Y*.024),y+Y*scale,z*scale,r*scale];
+     let c=i%3===2?hi:i<0?'#991029':col;
+     fold([pt(1,0,1.4),pt(-9,-6-j*.4,2.3),pt(-20,-7-j*.95,2.5),pt(-34-j,-3-j*.36,1.4),pt(-45-j*2,-8-j*1.1,0)],c,i%4===1?hi:col,.46)
    }
  }
  function handle(low,top,col=metal){

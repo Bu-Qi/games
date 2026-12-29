@@ -145,7 +145,7 @@ function regalia(m,u,s){
      const extent=woman||has(1,4,13,23,25,31,41)?101:has(3,7,17,30,33,35,36,38,45,46)?74:53;
      const ruff=has(3,7,17,27,30,35,36,38,45,46);
      for(let j=0;j<3;j++){
-       let x=12+j*11,f=extent-j*14;
+       let x=12+j*11,f=extent*1.23-j*14;
        sweep([[h*x,23,-22+j*3,11],[h*(x+4),-2,-35+j*6,14],
          [h*(x+8),-f*.62,-42+j*4,13-j],
          [h*(x+(ruff?19:8)),-f*.84,-58-j*3,7],
@@ -172,8 +172,8 @@ function regalia(m,u,s){
    for(let j=-1;j<=1;j++){
      const x=j*width*.67,H=j===0?0:j>0?7:-8;
      sweep([[x*.5,y,z,8],[x,y+17+H,z-24,width],[x*1.9,y+15+H,z-50,width*.94],
-       [x*2,y-length*.3+H,z-68,width*.8],[x*2.5,y-length*.77+H,z-81,width*.55],
-       [x*2-6,y-length+18*j,z-114+j*12,.02]],color,.75,0,2,6,hi);
+       [x*2,y-length*.3+H,z-86,width*.8],[x*2.5,y-length*.77+H,z-109,width*.55],
+       [x*2-6,y-length+18*j,z-170+j*22,.02]],color,.75,0,2,6,hi);
      if(j!==0){
        const trace=[[x*.9,y+5,z,1],[x+j*10,y+19+H,z-25,2],[x*2+j*13,y+13+H,z-50,1.5],[x*2+j*13,y-length*.35+H,z-74,1.1],[x*2.35+j*10,y-length*.75+H,z-84,.05]];
        sweep(trace,hi,.45,1,has(2,11,26)?1:2,4)
@@ -188,7 +188,7 @@ function regalia(m,u,s){
    const y=has(2,3,10,11,20,26,27,33,35)?55:43;
    bead([0,y-6,-25],18,hair,19,21);
    lathe([[y-10,19,17],[y-4,20,19],[y+2,17,16]],id===3?blood:lace,-27,12);
-   pony(y,-35,woman||has(2,23,25,33,36)?107:id===3?46:72,hair,lit,woman||has(2,3,20,33,36));
+   pony(y,-35,woman||has(2,23,25,33,36)?144:id===3?46:72,hair,lit,woman||has(2,3,20,33,36));
    if(has(2,3,11,20,26))ribbons(y,-22,id===3?blood:main)
  }
  if(helmet){
@@ -328,11 +328,11 @@ function regalia(m,u,s){
  if(id===36)for(let h of pair){
    // Broadly branched vanes sweep outwards, then narrow on the descent.
    const point=(t,q=0,z=0)=>{
-     const x=16+141*t-7*sin(tau*t),y=70+53*sin(t*3.82)-25*t*t;
+     const x=16+189*t-7*sin(tau*t),y=70+79*sin(t*3.82)-47*t*t;
      const width=2+11*Math.pow(Math.max(0,sin(Math.PI*t)),.84);
-     const dx=141-7*tau*cos(tau*t),dy=202.45*cos(t*3.82)-50*t;
+     const dx=189-7*tau*cos(tau*t),dy=301.78*cos(t*3.82)-94*t;
      const nx=-dy/Math.hypot(dx,dy),ny=dx/Math.hypot(dx,dy);
-     return [h*(x+q*nx*width),y+q*ny*width,-6-120*t*t+width*z]
+     return [h*(x+q*nx*width),y+q*ny*width,-6-162*t*t+width*z]
    };
    let last;
    const colors=['#95132a','#d1162d','#ee3537','#b51b34'];
@@ -433,7 +433,7 @@ function head3D(m,u,s){
      paint([[2,-9],[6,-12,10,-12],[7,-12,3,-7]],'#72221680')
    }
    // Curved, slightly hooded lids and irises, cast into the face surface.
-   c.save();c.translate(0,id===0?1:0);c.scale(female?1.03:1, female?1.17:id===0?.68:heavy?.86:.96);
+   c.save();c.translate(0,id===0?1:0);c.scale(female?.99:.93, female?1.01:id===0?.65:heavy?.81:.815);
    paint([[4,4],[13,-6,21,-5,31,-5],[27,6,18,10,6,8]],'#77222272');
    paint([[6,4],[14,-3,21,-2,28,-3],[26,7,16,9,6,5]],ink);
    c.save();c.beginPath();c.moveTo(6.5,4.4);c.quadraticCurveTo(14,-.3,26,-1.1);
@@ -485,7 +485,7 @@ function head3D(m,u,s){
    [-12,wide?40:37.5,35,3],[-7,wide?40:39,36,2],[-3,40,36,2],[2,40,37,1],[8,41,38,.6],
    [16,41.5,38,0],[24,40,36,0],[33,37,34,-1],[42,32,30,-2],[49,23,23,-2],[53,14,14,-2],[55,.05,.05,-2]];
  const curve=(v,w)=>Math.exp(-v*v/(w*w));
- const nose=female?7:wide?10.8:9.2;
+ const nose=female?8:wide?12.4:11.3;
  const strips=rows.map(([h,rx,rz,k])=>Array.from({length:40},(_,i)=>{
    let a=(i-20)*Math.PI/20,x=Math.sin(a)*rx,z=k+Math.cos(a)*rz;
    if(Math.cos(a)>.02){

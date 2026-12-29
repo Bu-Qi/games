@@ -135,3 +135,15 @@ p,.rows{font:500 1.58cqw/1.68 "Microsoft YaHei",sans-serif;color:#e6edf7}p{margi
 #lag.stalled{top:40%;font-size:2.3cqw;color:#ffe8b0;padding:.7cqw 3cqw;background:#041327ee}
 .online #panel{width:62cqw}
 .online #decide .blade{width:16.8cqw;font-size:1.65cqw}
+
+#music{display:none;left:2.7%;top:4%;bottom:auto;width:3.8cqw;height:3.8cqw;font-size:1.85cqw;z-index:5}
+[data-phase=home] #music,[data-phase=paused] #music{display:flex}
+#music[aria-pressed="false"]{color:#f5bea7}
+[data-phase=home] #game{background:#061122}
+[data-phase=home].cover #design{top:4%;right:2.7%}
+[data-phase=home]:not(.cover) #music{top:17.2%}
+.cover #title{width:31%;left:34.5%;top:8.8%;filter:drop-shadow(0 .46cqw .6cqw #080815aa)}
+.cover #level{top:68.9%}
+#menu #createRoom{color:#26140c;text-shadow:0 .06em #ffd898}
+#menu #createRoom:after{background:linear-gradient(#fff1ce,#ffbb76 46%,#d87339 55%,#ffcc82);box-shadow:inset 0 0 0 .16cqw #6c280e,inset 0 0 0 .27cqw #ffe0a9}
+@media (prefers-reduced-motion:reduce){#title{animation:none}}
