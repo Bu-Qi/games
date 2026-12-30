@@ -1,0 +1,17 @@
+{
+  "name": "yi-jiangshan-xiangqi",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node local/server.mjs",
+    "test": "node --test tests/room.test.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.0",
+    "lucide-react": "1.31.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  }
+}

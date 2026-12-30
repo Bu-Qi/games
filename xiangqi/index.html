@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>中国象棋 · 弈江山</title>
+  <link rel="icon" href="./public/favicon.svg">
+  <style>
+    @font-face{font-family:Brush;src:url('./public/brush.woff2')}
+    body{background:#f8e6c5 url('./public/landscape.webp') center/100% 100% no-repeat;color:#193731;text-align:center;min-height:100svh;display:grid;place-content:center;margin:0}
+    @media(orientation:portrait){body{background-image:url('./public/portrait.webp')}}
+    h1{font:400 clamp(44px,13vw,86px) Brush,serif;margin:0 0 28px}
+    a{font:400 26px Brush,serif;display:block;text-align:center;margin:0 auto;color:#ffe9b3;border:3px double #ffe2ad;border-radius:9px;background:#aa2f21;padding:13px 30px;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main><h1>中国象棋</h1><a id="entry" href="https://yi-jiangshan-xq.nobleperiwinkle12.chatgpt.site/">进入游戏</a></main>
+  <script>
+    const entry = document.querySelector('#entry')
+    const room = new URLSearchParams(location.search).get('room')
+    if (room && /^[0-9]{6}$/.test(room)) entry.href += '?room=' + room
+    location.replace(entry.href)
+  </script>
+</body>
+</html>
