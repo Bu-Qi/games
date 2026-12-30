@@ -40,7 +40,7 @@ window.addEventListener('storage',event=>{
    if(!Number.isFinite(fresh.equity())||!M.every(s=>fresh.price(s)>0))return;
    if(playing)run(false);
    dirty=false;
-   game=fresh;records=read(HISTORY,records);
+   game=fresh;Theater.reset();records=read(HISTORY,records);
    if(modal.open)dismiss();
    if(!available()&&pct)clearSize();
    render();
@@ -187,14 +187,15 @@ function render(){
 }
 function handleEvents(){
   let ev=game.events.splice(0),trades=ev.filter(e=>e.action),badgesEarned=ev.filter(e=>e.badge!==undefined);
-  if(game.d.done)return;
+  const movie=Theater.handle(trades);
+  if(game.d.done)return movie;
   const t=trades.at(-1);
-  if(t){
+  if(t&&!movie){
     const extra=trades.length>1?'等 '+trades.length+' 笔成交':t.profit!=null?'　盈亏 '+signed(t.profit):'　'+qty(t.qty)+' 枚';
     toast(t.sym+' '+t.action+extra,t.action.includes('强平')?'error':'');beep(t.side);
   }
-  if(badgesEarned.length){toast('成就解锁 · '+badges[badgesEarned.at(-1).badge][0],'got');beep('got')}
-  if(ev.some(e=>e.news)){beep('news');document.querySelector('.news').animate?.([{background:'#42315d'},{background:'#191931'}],{duration:1200})}
+  if(badgesEarned.length&&!movie){toast('成就解锁 · '+badges[badgesEarned.at(-1).badge][0],'got');beep('got')}
+  if(!movie&&ev.some(e=>e.news)){beep('news');document.querySelector('.news').animate?.([{background:'#42315d'},{background:'#191931'}],{duration:1200})}
 }
 function submit(){
   if(game.d.done)return show('result');
@@ -210,18 +211,18 @@ function submit(){
 function run(v){playing=!!v&&!game.d.done;if(playing)started=true;clock();schedule()}
 function schedule(){
   clearTimeout(timer);
-  if(playing&&!modal.open&&!document.hidden)timer=setTimeout(()=>{advance(1);schedule()},1800/speed);
+  if(playing&&!modal.open&&!Theater.open&&!document.hidden)timer=setTimeout(()=>{advance(1);schedule()},1800/speed);
 }
 function advance(n){
   if(game.d.done)return show('result');
   dirty=true;for(let i=0;i<n&&!game.d.done;i++)game.advance();
-  handleEvents();render();
+  const sceneOpen=handleEvents();render();
   if(game.d.done){
     run(false);
     const d=game.d;
     records.unshift({cash:d.cash,dd:d.dd,trades:d.trades,seed:d.seed,peak:d.peak});records=records.slice(0,30);
-    write(HISTORY,records);save();beep(d.cash>=Game.GOAL?'got':'sell');show('result');
-  }else if(n>1||game.t%4===0)save();
+    write(HISTORY,records);save();if(!sceneOpen){beep(d.cash>=Game.GOAL?'got':'sell');show('result')}
+  }else if(Theater.open||n>1||game.t%4===0)save();
 }
 function stats(){
  const d=game.d,n=game.equity(),pl=n-Game.START;
@@ -244,6 +245,7 @@ function show(which){
   const d=game.d,n=game.equity(),earned=Object.keys(d.unlocked).length;
   let title,body;
   switch(which){
+   case 'cinema':title='阿满剧场';body=Theater.gallery();break;
    case 'markets':title='选择交易币种';body='<div class="markets">'+marketList()+'</div>';break;
    case 'news':
     title='市场快讯';
@@ -264,17 +266,18 @@ function show(which){
    case 'result':
     title='本局结算';
     body='<div class="scoreTitle"><img src="'+(n>=15000?'cup':'coin')+'.svg" alt=""><strong>'+(n>=15000?'挑战成功！':n<.01?'资金耗尽':n>10000?'盈利收官，尚未达标':'本次挑战未达标')+'</strong><span>最终资产 '+num(n)+' USDT · 解锁 '+earned+' 项成就</span></div>'+
-    stats()+curve()+primary('new','再来一局')+'<button class="secondary" data-act="scores">查看战绩</button>';break;
+    stats()+curve()+line('cinema','阿满剧场 · 本局回放')+primary('new','再来一局')+'<button class="secondary" data-act="scores">查看战绩</button>';break;
    case 'settings':
     title='游戏设置';
     body='<div class="flex"><b>交易音效</b>'+mini('act','toggle',sound?'已开启':'已关闭',sound)+'</div>'+
-    line('help','玩法说明')+line('scores','战绩与成就')+
+    line('cinema','阿满剧场 · '+(Theater.full?'自动播放':'精简提示'))+line('help','玩法说明')+line('scores','战绩与成就')+
     '<h3>30 天挑战</h3><p>当前进度　'+stamp(game.t)+'<br>离开页面时暂停，返回后可继续。存档保留在当前浏览器。</p>'+
     (d.done?primary('new','开启新一局'):'<button class="secondary" data-act="step">前进 1 小时并暂停</button><button class="danger" data-act="reset">重新开局</button>');break;
    case 'reset':title='重新开局？';body='<p>本局进度将被清除。新一局有全新的行情和 10,000 USDT 本金，已结算的战绩会保留。</p><div class="flex"><button class="secondary" data-act="dismiss">取消</button><button class="danger" data-act="new">确认重开</button></div>';break;
    case 'help':title='玩法说明';
     body=msg('30 天赚到 15,000 USDT','你有 10,000 USDT 模拟本金。第 30 天结束时，系统撤销委托、卖出所有现货并平掉合约，扣费后达到目标即可通关。')+
     msg('第一笔交易','点币种切换行情，选择买入或卖出，再输入金额或点比例。第一笔下单后自动开盘，也能点顶部的「开始」先观察。卖出和止盈止损在「我的持仓」中操作。')+
+    msg('阿满剧场','第一笔成交就能解锁剧情。盈亏、止盈止损、连胜连亏和强平都会影响阿满的反应。剧情中的选择不影响交易结果。点顶部的「阿满剧场」可回放或改成精简提示。')+
     msg('掌控时间','1× 时每 1.8 秒走过 1 小时，可暂停或切换到 2×、5×。倍速右边的快进键会走到下一天，期间挂单、止损和强平均正常执行。查看弹窗时行情暂停。')+
     msg('读懂行情','每根 K 线对应一个周期。绿色代表收涨，红色代表收跌。MA7 和 MA25 是近 7 和 25 根 K 线的收盘均价。按住图表可看开高低收，B 和 S 标记买卖位置。')+
     msg('虚拟市场','价格和快讯由游戏生成，与真实市场无关。所有 USDT 都是游戏积分，无法充值或提现。')+line('rules','交易与结算规则')+primary('dismiss','知道了');break;
@@ -310,12 +313,13 @@ function jump(id){
 }
 function fresh(){
  dismiss();run(false);game=new Game(Math.floor(Math.random()*4294967295));
- started=false;sym='BTC';speed=1;sorting=0;mode='spot';side='buy';type='market';lev=3;interval=1;ma=true;
+ Theater.reset();started=false;sym='BTC';speed=1;sorting=0;mode='spot';side='buy';type='market';lev=3;interval=1;ma=true;
  mark('int',1,'sel');$('ma').classList.add('active');$('ma').setAttribute('aria-pressed','true');html('sort','24h 涨跌'+icon('sort'));
  switchTab('hold');select('BTC');jump('top');beep('tap');toast('新的 30 天挑战已开启');
 }
 function soundToggle(){sound=!sound;enableAudio();beep('tap');clock();save()}
 const actions={
+ switchDrama:()=>{Theater.setPref();show('cinema')},
  play:()=>game.d.done?show('result'):run(!playing),skip:()=>advance(24-game.t%24),
  step:()=>{run(false);dismiss();advance(1);save()},
  sort:()=>{sorting=sorting===0?1:sorting===1?-1:0;html('sort',(sorting===1?'涨幅优先':sorting===-1?'跌幅优先':'24h 涨跌')+icon('sort'));html('markets',marketList())},
@@ -336,6 +340,8 @@ document.addEventListener('click',e=>{
  const a=b.dataset;
  try{
   if(a.act){if(a.act==='markets')marketOrigin=b.id;if(Object.hasOwn(actions,a.act))actions[a.act]();else show(a.act)}
+  else if(a.trailer)Theater.trailer(a.trailer);
+  else if(a.replay!=null)Theater.replay(+a.replay);
   else if(a.speed){speed=+a.speed;clock();schedule();save()}
   else if(a.jump){if(a.jump==='records')switchTab('hold');jump(a.jump)}
   else if(a.sym){const scroll=modal.open&&(view==='news'||marketOrigin!=='mobilePair');dismiss();select(a.sym,scroll)}
@@ -379,6 +385,8 @@ window.addEventListener('scroll',()=>{
  if($('records').getBoundingClientRect().top<pos)at='records';
  mark('jump',at,'on');
 },{passive:true});
+Theater.init({game:()=>game,sound:()=>sound,toggleSound:soundToggle,beep,save,stamp,modal,stop:()=>clearTimeout(timer),resume:schedule,result:()=>show('result')});
 setType();render();if(!old)save();
-if(game.d.done)show('result');
+if(new URLSearchParams(location.search).get('theater')==='1')show('cinema');
+else if(game.d.done)show('result');
 })();

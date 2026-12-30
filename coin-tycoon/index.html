@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#0a0d16">
 <title>币圈大亨 · 30 天模拟交易挑战</title>
 <link rel="icon" href="coin.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theater.css?v=2">
+<link rel="preload" href="faces.webp" as="image"><link rel="preload" href="scenes.webp" as="image">
 </head>
 <body>
 <header id="top"><div class="wrap header">
@@ -38,6 +39,7 @@
         <span class="target">目标资产 <b>15,000</b> USDT</span>
         <span class="meter"><span class="rail"><span id="progress"></span></span><b id="percent">66.7%</b></span>
       </button>
+      <button data-act="cinema" id="showBtn" aria-label="阿满剧场，试映与回放">阿满剧场</button>
       <div class="stars"><i></i><i></i><i></i><i></i></div>
     </div>
     <button class="news" data-act="news"><strong><i data-icon="bolt"></i>市场快讯</strong><span class="when" id="when"></span><span id="impact"></span><span id="headline"></span><span class="more">全部快讯</span><i data-icon="chevron"></i></button>
@@ -108,7 +110,9 @@
   <button data-jump="records"><i data-icon="wallet"></i>持仓<span id="dot"></span></button>
   <button data-act="scores"><i data-icon="trophy"></i>战绩</button>
 </nav>
+<button id="quickScene" hidden data-act="cinema" aria-label="查看阿满剧场"></button>
+<dialog id="showtime" aria-label="阿满剧场"></dialog>
 <div id="messages" role="status" aria-live="polite"></div>
 <dialog id="modal"><div class="dialogHead"><h2 id="modalTitle"></h2><button data-act="dismiss" aria-label="关闭" class="ico"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
-<script src="market.js"></script><script src="engine.js"></script><script src="chart.js"></script><script src="art.js"></script><script src="app.js"></script>
+<script src="market.js"></script><script src="engine.js"></script><script src="chart.js"></script><script src="art.js"></script><script src="script.js?v=2"></script><script src="theater.js?v=2"></script><script src="app.js?v=2"></script>
 </body></html>
