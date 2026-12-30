@@ -32,7 +32,7 @@ const tr=(k,icon,text,cls='')=>act(k,I(icon)+text,'textbtn '+cls);
 const money=v=>'¥'+v.toLocaleString('en-US'), serial=i=>String(i).padStart(2,'0');
 const read=(val,s=run)=>typeof val==='function'?val(s):val;
 const key='heart-trap.zh.1';
-let db={sound:true,volume:36,large:false,still:false,archive:{},runs:{},last:null},saved=true;
+let db={films:{},autoplay:true,filmMuted:false,sound:true,volume:36,large:false,still:false,archive:{},runs:{},last:null},saved=true;
 try{let local=JSON.parse(localStorage.getItem(key)||'null');if(local&&local.archive&&local.runs)Object.assign(db,local)}catch(e){saved=false}
 let run=null,menu='home',currentPic='lin',noteTimer,confirmFn,returnTo,audioReady=false,selected=-1;
 const secretCount=()=>['a','b','c'].filter(k=>db.archive[k+'E3']).length;
@@ -44,7 +44,7 @@ const completed=()=>Object.keys(db.archive).length;
 function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{saved=false}}
 function notify(t){clearTimeout(noteTimer);let el=$('#tip');el.textContent=t;el.className='show';noteTimer=setTimeout(()=>el.className='',2700)}
 function settingsApply(){document.documentElement.classList.toggle('large',db.large);document.documentElement.classList.toggle('still',db.still);song.volume=db.volume/100}
-function music(){if(!db.sound||document.hidden){song.pause();return}if(audioReady&&song.paused)song.play().catch(()=>{})}
+function music(){if(Cinema.active()||!db.sound||document.hidden){song.pause();return}if(audioReady&&song.paused)song.play().catch(()=>{})}
 function soundButton(){return round('sound',db.sound?'sound':'mute',db.sound?'关闭音乐':'开启音乐')}
 function toggleSound(){db.sound=!db.sound;if(db.sound&&!db.volume)db.volume=36;settingsApply();music();save();document.querySelectorAll('[data-act="sound"]').forEach(b=>b.outerHTML=soundButton())}
 document.addEventListener('visibilitychange',music);
@@ -64,7 +64,7 @@ function home(){
  app.innerHTML='<header class="spread"><div class="brand row"><img src="pulse.svg" alt="">情感反诈互动剧</div><div class="controls row">'+soundButton()+round('settings','gear','游戏设置')+'</div></header>'+
  '<section class="mainmenu"><h1><img src="mark.svg" class="logotype" alt="心动暗局"></h1><div class="en" lang="en">'+wave+'HEART TRAP'+wave+'</div>'+
  '<p class="tag">当爱意明码标价，你还敢相信谁？</p><div class="actions">'+act('begin',I('play')+(resume?'继续游戏':'开始游戏'),'mainBtn hot')+act('chapters',I('chapters')+'章节选择','mainBtn')+'</div></section>'+
- '<footer class="homeFoot spread"><div class="row footlinks">'+tr('gallery','ends','结局图鉴 <small>'+completed()+' / 13</small>')+'<div class="line"></div>'+tr('guide','guide','玩法说明')+'</div>'+act('cast','<span class="faces">'+chapters.map(c=>'<img alt="" src="'+c.portrait+'.webp">').join('')+'</span><svg style="display:none" viewBox="0 0 24 24">'+icons.people+'</svg>人物档案','textbtn castBtn')+'</footer>';
+ '<footer class="homeFoot spread"><div class="row footlinks">'+tr('gallery','ends','结局图鉴 <small>'+completed()+' / 13</small>')+'<div class="line"></div>'+tr('films','play','剧情短剧')+'<div class="line"></div>'+tr('guide','guide','玩法说明','homeHelp')+'</div>'+act('cast','<span class="faces">'+chapters.map(c=>'<img alt="" src="'+c.portrait+'.webp">').join('')+'</span><svg style="display:none" viewBox="0 0 24 24">'+icons.people+'</svg>人物档案','textbtn castBtn')+'</footer>';
  window.scrollTo(0,0);
 }
 function persist(){const k=run.id[0];db.last=k;db.runs[k]=run;save()}
@@ -75,7 +75,7 @@ function begin(k,reset=false){
  }else run=db.runs[k];
  persist();render();if(!saved)notify('浏览器未开放存储，本次进度仅在当前页面保留。');
 }
-function render(){
+function render(playNew=true){
  dismiss();selected=-1;menu='play';document.body.className='playing';$('#tip').className='';
  const k=run.id[0],node=scenes[run.id],end=endings[run.id];
  setPhoto(node?node.pic:end[2]);
@@ -83,7 +83,7 @@ function render(){
  (k==='x'?'':act('journal:2','<span class="row">'+I('wallet')+money(run.cash)+'</span><span class="row">'+I('heart')+run.bond+'</span>','status row','aria-label="模拟余额 '+money(run.cash)+'，亲密度 '+run.bond+'，查看账本"'))+soundButton()+'</div></header>';
  const foot='<footer class="playFoot">'+act('undo',I('back')+'上一步','textbtn back',run.history.length?'':'disabled')+tr('journal:1','history','回看')+tr('journal:0','file','线索簿 <b class="count">'+run.clues.length+'</b>','case')+'</footer>';
  app.innerHTML=hud+'<section aria-live="polite" class="stage'+(end?' final':'')+'">'+(node?showScene(node):endingHTML(run.id,true))+'</section>'+foot;
- window.scrollTo(0,0);preload(node);
+ window.scrollTo(0,0);preload(node);Cinema.onScene(run.id,playNew);
 }
 function preload(n){
  if(!n)return;
@@ -93,7 +93,7 @@ function preload(n){
  new Set(ids).forEach(id=>{const pic=scenes[id]?.pic||endings[id]?.[2];if(pic){let im=new Image();im.src=pic+'.webp'}});
 }
 function showScene(n){
- let s='<div class="when">'+I('pin')+n.loc+(n.at?'<time>'+n.at+'</time>':'')+'</div>';
+ let s='<div class="when">'+I('pin')+n.loc+(n.at?'<time>'+n.at+'</time>':'')+Cinema.replay(run.id)+'</div>';
  if(n.doc)return s+docScreen(n.doc);
  s+='<p class="narr">'+read(n.desc)+'</p><div class="name">'+(n.who||chapter().name)+'</div>';
  if(n.chat)s+='<div class="chat">'+[...n.chat,read(n.line)].map(l=>'<p>'+l+'</p>').join('')+'</div>';
@@ -128,7 +128,7 @@ function advance(o){
   if(info.length)notify(info.join('　'));
  }
 }
-function undo(){if(!run?.history.length)return;let h=run.history.slice(),last=h.pop();run={...last.at,history:h};persist();render();notify('已回到上一个选择')}
+function undo(){if(!run?.history.length)return;let h=run.history.slice(),last=h.pop();run={...last.at,history:h};persist();render(false);notify('已回到上一个选择')}
 function pick(i){
  const o=read(scenes[run.id].opts)[i];
  if(!o)return;
@@ -140,7 +140,7 @@ function evidence(k){const p=scenes[run.id].proof;
 }
 function endingHTML(id,live){
  const [title,type,pic,desc,analysis,tip]=endings[id],k=id[0],rec=db.archive[id],idx=Object.keys(endings).indexOf(id)+1;
- let out='<div class="endtag"><b>'+type+'</b>结局 '+serial(idx)+' / 13</div><h2 class="endtitle">'+title+'</h2><p class="narr">'+desc+'</p>'+
+ let out='<div class="endtag"><b>'+type+'</b>结局 '+serial(idx)+' / 13'+(live?Cinema.replay(id):'')+'</div><h2 class="endtitle">'+title+'</h2><p class="narr">'+desc+'</p>'+
  '<div class="review"><b>结局复盘</b><p>'+analysis+'</p><p class="em">'+tip+'</p></div>';
  if(k!=='x')out+='<div class="row stats"><span>模拟支出<b>'+money(live?run.spent:rec.spent)+'</b></span><span>线索<b>'+(live?run.clues.length:rec.clues)+'</b></span><span>已解锁<b>'+completed()+'/13</b></span></div>';
  if(!live)return out;
@@ -191,14 +191,17 @@ function journal(tab=0){
 }
 function settings(){
  const toggle=(id,label,icon,checked)=>'<div class="setting"><span>'+I(icon)+label+'</span>'+act('toggle:'+id,'','switch','role="switch" aria-label="'+label+'" aria-checked="'+checked+'"')+'</div>';
- panel('游戏设置',toggle('sound','背景音乐','sound',db.sound)+'<label class="setting"><span>'+I('music')+'音乐音量</span><input type="range" min="0" max="100" value="'+db.volume+'" aria-label="音乐音量"></label>'+toggle('large','大号正文','guide',db.large)+toggle('still','减少动态效果','eye',db.still)+(document.fullscreenEnabled?'<div class="setting"><span>'+I('fullscreen')+'全屏模式</span>'+act('full',document.fullscreenElement?'退出全屏':'进入全屏')+'</div>':'')+'<small class="bottom">《心动暗局》 · 原创互动剧情<br>本故事纯属虚构，游戏内金额均为模拟。</small>',false,run?pause:null)
+ panel('游戏设置',toggle('autoplay','自动播放剧情短剧','chapters',db.autoplay)+toggle('sound','背景音乐','sound',db.sound)+'<label class="setting"><span>'+I('music')+'音乐音量</span><input type="range" min="0" max="100" value="'+db.volume+'" aria-label="音乐音量"></label>'+toggle('large','大号正文','guide',db.large)+toggle('still','减少动态效果','eye',db.still)+(document.fullscreenEnabled?'<div class="setting"><span>'+I('fullscreen')+'全屏模式</span>'+act('full',document.fullscreenElement?'退出全屏':'进入全屏')+'</div>':'') + tr('guide','guide','玩法说明','helpLink')+'<small class="bottom">《心动暗局》 · 原创互动剧情<br>本故事纯属虚构，游戏内金额均为模拟。</small>',false,run?pause:null)
 }
 function pause(){panel('游戏菜单','<p>'+chapNO(run.id[0])+' · '+chapter().title+'　'+(saved?'进度已自动保存':'仅保留本次进度')+'</p><div class="opts">'+
- [['close','play','继续游戏'],['chapters','chapters','章节选择'],['again','history','重玩本章'],['settings','gear','游戏设置'],['guide','guide','玩法说明'],['home','home','返回主界面']].map(([k,i,t])=>act(k,I(i)+t,'opt')).join('')+'</div>')}
+ [['close','play','继续游戏'],['films','play','剧情短剧'],['chapters','chapters','章节选择'],['again','history','重玩本章'],['settings','gear','游戏设置'],['guide','guide','玩法说明'],['home','home','返回主界面']].map(([k,i,t])=>act(k,I(i)+t,'opt')).join('')+'</div>')}
 function handle(k,p){
  switch(k){
  case 'close':closePanel();break;
  case 'home':home();break;
+ case 'films':Cinema.library();break;
+ case 'screen':Cinema.open(p,true);break;
+ case 'replay':Cinema.open(p,false);break;
  case 'begin':{const r=db.runs[db.last];if(r&&scenes[r.id])begin(db.last);else if(secretCount()===3&&!db.archive.xE0)begin('x');else begin(chapters.find(c=>!progress(c.id))?.id||'a');break}
  case 'chapters':chaptersPanel();break;
  case 'cast':chaptersPanel(true);break;
@@ -233,8 +236,9 @@ document.addEventListener('click',e=>{
 modal.addEventListener('input',e=>{if(e.target.type==='range'){db.volume=+e.target.value;db.sound=db.volume>0;song.volume=db.volume/100;music();save();const sw=$('[data-act="toggle:sound"]');if(sw)sw.setAttribute('aria-checked',db.sound);document.querySelectorAll('[data-act="sound"]').forEach(b=>b.outerHTML=soundButton())}});
 modal.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()}});
-document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||modal.open)return;if(e.key==='Escape'&&run){pause();return}
+document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||modal.open||Cinema.active())return;if(e.key==='Escape'&&run){pause();return}
  if(run&&/^[1234]$/.test(e.key)){let btn=app.querySelectorAll('.opts .opt, .docrow, .proofs .opt')[Number(e.key)-1];btn?.click()}
 });
 for(let i=0;i<31;i++){let dot=document.createElement('i');dot.style.cssText='left:'+Math.random()*61+'%;animation-delay:-'+Math.random()*24+'s;animation-duration:'+(9+Math.random()*13)+'s;scale:'+(0.4+Math.random()*1.1);$('#embers').append(dot)}
 settingsApply();home();
+if(location.hash==='#films')Cinema.library();
