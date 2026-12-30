@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 359">
+<defs>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".58" stop-color="#fff"/><stop offset="1" stop-color="#b1ecff"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff77a"/><stop offset=".38" stop-color="#ffe22b"/><stop offset="1" stop-color="#ff9d0d"/></linearGradient>
+ <linearGradient id="speed" x2="0" y2="1"><stop stop-color="#ff5940"/><stop offset=".55" stop-color="#ff3b22"/><stop offset="1" stop-color="#df1121"/></linearGradient>
+ <g id="wai">
+ <path fill-rule="evenodd" d="M30 1H65L61 18H105L104 39Q99 130 10 171L-5 143Q17 134 39 113L15 90L2 98L-8 68Q23 42 30 1ZM48 47L33 71L58 91Q70 72 71 47Z"/>
+ <path d="M110 0H144V49L175 72V119L144 91V168H110Z"/>
+ </g>
+ <g id="mai" transform="translate(182)">
+ <path d="M7 9H66V-2H101V9H158V31H101V39H166L153 77H120L126 61H1V39H66V31H7Z"/>
+ <path d="M15 67L34 62L57 79L37 89ZM1 84L24 80L44 97L25 103Z"/>
+ <path d="M83 68H117Q114 87 108 102H168V127H119L168 149L152 173L90 141Q58 167 7 171L-3 146Q30 142 55 127H0V102H74Q80 89 83 68Z"/>
+ </g>
+ <g id="kuai" transform="translate(368)">
+ <path d="M2 34H22L16 95H-6ZM26 0H56V33L68 29L78 63L60 70L56 53V168H26Z"/>
+ <path d="M65 20H94V0H126V20H167V78H176V105H134Q143 128 180 144L162 172Q126 155 111 127Q96 156 69 172L53 148Q81 125 87 105H60V78H94V48H75ZM126 48V78H139V48Z" fill-rule="evenodd"/>
+ </g>
+ <g id="pao" transform="translate(557)">
+ <path fill-rule="evenodd" d="M2 6H73V47Q86 30 90 0H122L119 13H174V95Q174 115 157 115H134L132 127H105V139H145L150 125L177 130Q175 165 153 165H98Q77 165 77 146V82H109V74H81V68L73 61V73H55V88H71V112H55V128L72 125L73 151L-1 168L-4 141L3 139V82H25V134L31 133V73H2ZM28 30V50H47V30ZM106 50H135V90H143V39H112Z"/>
+ </g>
+ <g id="name"><use xlink:href="#wai"/><use xlink:href="#mai"/><use xlink:href="#kuai"/><use xlink:href="#pao"/></g>
+ <g id="edge">
+ <use xlink:href="#name"/><path d="M3 46L-83 47L5 56ZM4 112L-61 113L4 124ZM-17 78L-97 79L-17 88ZM675 134L667 174H473L462 171L73 178L57 156L70 25L655 23Z"/>
+ </g>
+ <g id="cross"><path d="M0 -25Q4 -4 19 0Q3 3 0 25Q-4 3 -19 0Q-3 -4 0 -25" fill="#fff"/></g>
+ <pattern id="checks" width="28" height="28" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0H14V14H0ZM14 14H28V28H14Z"/></pattern>
+ </defs>
+ <g transform="translate(136 92) rotate(-5) skewX(-12)" stroke-linejoin="round">
+   <g fill="#fff8dc" stroke="#fff8dc" stroke-width="34"><use xlink:href="#edge"/><use xlink:href="#edge" y="16"/></g>
+   <g fill="#082342" stroke="#082342" stroke-width="22"><use xlink:href="#edge"/><use xlink:href="#edge" y="16"/></g>
+   <use xlink:href="#name" fill="#061934" stroke="#061934" stroke-width="10" y="7"/>
+   <g transform="translate(0 6)"><use xlink:href="#wai" fill="#359bdc"/><use xlink:href="#mai" fill="#359bdc"/><use xlink:href="#kuai" fill="#fc5512"/><use xlink:href="#pao" fill="#fc5512"/></g>
+   <use xlink:href="#wai" fill="url(#ice)"/><use xlink:href="#mai" fill="url(#ice)"/><use xlink:href="#kuai" fill="url(#sun)"/><use xlink:href="#pao" fill="url(#sun)"/>
+   <path d="M384 2H416L410 7H387L387 18H384ZM462 2H492L487 6H465V15H462ZM561 8H626L620 13H565L561 40ZM648 1H677L674 5H651L645 16Z" fill="#fffee5"/>
+   <g transform="translate(75 177) skewX(-9)">
+     <path d="M12 11H577L564 68H0Z" fill="#102345" stroke="#fff" stroke-width="9"/>
+     <path d="M0 0H590L568 65H-18Z" fill="#0a2446"/>
+     <path d="M-11 9H122V55H-11ZM465 9H575V55H465Z" fill="url(#checks)"/>
+     <path d="M78 0H514L495 61H59Z" fill="url(#speed)" stroke="#0a2446" stroke-width="6"/>
+     <path d="M84 6H502L494 10H93Z" fill="#ffb167"/>
+     <text x="286" y="44" font-family="Liberation Sans,Arial,sans-serif" font-weight="1000" text-anchor="middle" font-size="38" letter-spacing="3" fill="#fff" stroke="#fff" stroke-width="1.35">DELIVERY DASH</text>
+   </g>
+   <use xlink:href="#cross" x="58" y="3"/><use xlink:href="#cross" x="658" y="36"/><use xlink:href="#cross" x="290" y="152"/>
+ </g>
+ <path d="M48 136L129 135L119 144H72ZM66 189H117L112 194H90ZM44 244H109L95 253Z" fill="#ffb819"/>
+</svg>
