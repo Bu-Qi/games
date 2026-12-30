@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081623">
+<title>夜班实验室 · 微观实验室</title>
+<link rel="icon" href="flask.svg">
+<link rel="preload" href="night/cover.webp" as="image">
+<link rel="stylesheet" href="night/style.css">
+<link rel="stylesheet" href="night/detective.css">
+</head>
+<body>
+<div id="lobby">
+ <section class="hero">
+   <header class="top"><a href="./?v=4" id="free">自由实验台</a><div class="right"><button data-do="award" id="award"></button><button data-do="settings" title="设置" aria-label="设置"></button></div></header>
+   <div class="tagline"><div class="sup"><i></i> 微观实验室　/　特别行动</div>
+   <h1>夜班实验室</h1><p>和小钴一起，解开雨夜送来的谜题。</p><button data-do="play" class="main" id="start">开始值班</button></div>
+ </section>
+ <main class="board">
+   <div class="events">
+    <button data-do="sprint" class="rush"><span class="medal"></span><span><b>反应闪击</b><small id="record">45 秒无限连击</small></span></button>
+    <button data-do="daily" class="daily"><span class="medal"></span><span><b>每日悬案</b><small id="today"></small></span></button>
+   </div>
+   <div class="section"><h2>委托簿</h2><button data-do="award" id="rank"></button></div>
+   <div class="chapters"></div><div class="jobs"></div>
+   <div class="bottom"><a href="classic.html">经典七关</a><button data-do="how">玩法说明</button><button data-do="share">邀请挑战</button></div>
+ </main>
+</div>
+<div id="game" hidden>
+ <header class="bar"><button class="square" data-do="home" aria-label="返回委托簿"></button>
+ <div><small id="type"></small><b id="title"></b></div>
+ <div class="right"><button class="square" data-do="undo" aria-label="撤销"></button><button class="square" data-do="hint" aria-label="提示"></button><button class="square" data-do="pause" aria-label="暂停"></button></div></header>
+ <section id="mission"><div class="objective"><span id="goal"></span><b id="counter"></b></div><div class="meter"><i></i></div></section>
+ <main id="field">
+  <section id="stage" data-night>
+   <div id="room"></div><canvas id="world" aria-label="互动化学实验台"></canvas>
+   <div id="labels"></div><div id="plot" hidden></div><div id="pop"></div>
+   <div id="zoom"><button data-do="fit" aria-label="复位视角"></button></div>
+  </section>
+  <section id="controls"><div id="stats"></div><div id="gauge" hidden></div>
+   <button data-do="journal" id="dialogue"><div class="bot"></div><span id="message" aria-live="polite"></span><i></i></button>
+   <div id="tray"></div>
+  </section>
+ </main>
+</div>
+<dialog id="modal"></dialog><div id="toast" hidden></div>
+<script src="bottles.js"></script><script src="sound.js"></script>
+<script src="free/inorganic.js"></script><script src="free/organic.js?v=3.0"></script><script src="free/desk.js"></script><script src="free/workup.js"></script><script src="free/pathways.js"></script><script src="free/samples.js"></script><script src="free/spectra.js"></script>
+<script src="free/three.min.js"></script><script src="free/apparatus.js"></script><script src="free/scene.js?v=4"></script>
+<script src="free/ambient.js"></script><script src="night/music.js"></script>
+<script src="night/cases.js"></script><script src="night/sprint.js"></script><script src="night/synthesis.js"></script><script src="night/detective.js"></script><script src="night/ui.js"></script>
+</body></html>

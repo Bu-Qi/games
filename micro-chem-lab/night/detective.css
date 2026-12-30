@@ -1,0 +1,12 @@
+.dc-pane{display:flex;flex-direction:column;gap:3px;width:100%;height:100%;padding:5px 8px 6px;box-sizing:border-box;background:linear-gradient(120deg,#102d36,#061921);color:#e5f8ff;font-size:12px;line-height:1.38;border:1px solid #90d9e629;border-radius:14px;touch-action:manipulation;overflow:auto;font-variant-numeric:tabular-nums}
+.dc-top,.dc-slider{display:flex;flex:none;justify-content:space-between;align-items:center;gap:4px}
+.dc-top strong{font-size:12px;white-space:nowrap;color:#9bf6df}
+.dc-top .dc-cursor{font-size:13px;color:#ffd593;font-weight:650;white-space:nowrap}
+.dc-pane button{background:#a5fff80a;color:#b4f4ef;border:1px solid #a2f7e540;border-radius:9px;min-height:28px;font-size:11px;font-weight:500;letter-spacing:0;padding:0 8px;white-space:nowrap;line-height:1}
+.dc-pane button:active,.dc-pane button[aria-pressed=true]{background:#4decbd29;border-color:#61f3d7;color:#82fee3}
+.dc-pane .dc-graph{flex:1 1 121px;min-height:65px;min-width:0;cursor:crosshair;background:#051821;border-radius:9px}
+.dc-pane .dc-graph svg{display:block;width:100%;height:100%;overflow:hidden;max-width:none}
+.dc-pane .dc-slider button{font-size:23px;width:38px;min-height:30px}
+.dc-slider div{font-size:12px;text-align:center;color:#e7f4ff}
+.dc-note{color:#bfd5e1;font-size:12px;line-height:1.4;min-height:2.8em;flex:none;text-align:left}
+@media(min-width:700px){.dc-pane{padding:7px 14px;gap:5px}.dc-top strong,.dc-top .dc-cursor,.dc-slider div{font-size:14px}.dc-note{font-size:13px}.dc-pane button{font-size:13px;min-height:31px}}

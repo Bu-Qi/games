@@ -4,7 +4,20 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081822">
 <title>微观实验室 · 自由 3D 化学实验台</title>
-<link rel="icon" href="flask.svg"><link rel="preload" as="image" href="free/labroom.webp">
+<style>
+body nav .nightlink{display:inline-flex;color:#ffd397;font-weight:bold}
+@media(max-width:850px) and (orientation:portrait){
+ body nav [data-do=log]{display:none}
+ body nav .nightlink{display:inline-flex}
+ body nav{gap:9px;margin-right:3px}
+ body #settings button{width:27px}
+ body nav .nightlink svg{display:none}
+}
+@media(max-width:355px) and (orientation:portrait){
+ body nav [data-do=ideas] svg{display:none}
+ body .identity{font-size:14px}
+}
+</style><link rel="icon" href="flask.svg"><link rel="preload" as="image" href="free/labroom.webp">
 <link rel="stylesheet" href="free/studio.css"><link rel="stylesheet" href="free/station.css"><link rel="stylesheet" href="free/spectra.css">
 </head>
 <body>
@@ -15,7 +28,7 @@
       <button data-do="home" class="here"><i data-id="flask"></i>自由实验</button>
       <button data-do="ideas"><i data-id="bulb"></i>路线库</button>
       <button data-do="log"><i data-id="journal"></i><span>实验</span>记录</button>
-      <a href="classic.html"><i data-id="grid"></i>经典关卡</a>
+      <a href="night.html" class="nightlink"><i data-id="star"></i>夜班挑战</a>
     </nav>
     <div id="settings">
       <button data-do="undo" title="撤销" aria-label="撤销"><i data-id="undo"></i></button>
