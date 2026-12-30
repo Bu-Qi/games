@@ -187,7 +187,7 @@ function finish(s,i){
  if(won&&(!room||!get("win"+room.code))){wins++;set("wins",wins);if(room)set("win"+room.code,"1")}
  sound(won?'victory':'defeat')
  dialog(won?'战斗胜利':s.winner===-2?'平局':'战斗失利',`<div class="endsign ${won?'win':''}">${I(won?'Trophy':'Flag')}</div>
- <p class="endtitle">${won?'已摧毁所有敌方指挥中心':s.winner===-2?'双方基地同时失守':'我方指挥中心已失守'}</p>
+ <p class="endtitle">${won?'我方守住了指挥中心，赢得本局':s.winner===-2?'双方基地同时失守':'我方指挥中心已失守'}</p>
  <div class="stats"><span>用时<b>${Math.floor(s.tick/600)}:${String(Math.floor(s.tick/10)%60).padStart(2,'0')}</b></span><span>摧毁<b>${p.kills}</b></span><span>收入<b>${p.earned}</b></span></div>
  <div class="pick">${mode==='solo'?btn(lastLevel,'再来一局','RotateCcw',true):''}${btn('leave','返回大厅','Home',mode==='net')}</div>`,'result','')
 }
