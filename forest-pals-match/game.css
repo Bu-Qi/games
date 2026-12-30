@@ -116,11 +116,13 @@ h1 img{width:100%;height:auto;aspect-ratio:3}
 @keyframes pulse{50%{transform:scale(1.1)}}
 @keyframes nudge{36%,66%{transform:translate(var(--dx),var(--dy)) scale(.92)}}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(1.085)}.tool:not(:disabled):hover .ring svg{transform:translateY(-.52em)}}
-@media (max-aspect-ratio:1/1){
- #scenery{background-size:143% 100%}
+@media (max-aspect-ratio:999/1000){
+ #scenery{background-image:url(assets/portrait.webp);background-size:cover}
 }
-@media (max-aspect-ratio:3/4){#scenery{background-size:125% 100%}}
-@media (max-aspect-ratio:3/5){#scenery{background-size:116% 100%}}
+@media (min-aspect-ratio:8/15) and (max-aspect-ratio:999/1000){
+ #panel .trim{display:none}
+ .level{top:-5.7em}
+}
 @media (min-aspect-ratio:1/1){
  :root{--u:min(.51vw,calc(var(--usable) / 136),7.9px)}
  #stage{gap:3.15em}
