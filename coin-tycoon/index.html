@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d16">
+<title>币圈大亨 · 30 天模拟交易挑战</title>
+<link rel="icon" href="coin.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top"><div class="wrap header">
+  <div class="brand"><img src="coin.svg" alt=""><strong>币圈大亨</strong><span>模拟盘</span></div>
+  <div class="clock">
+    <span class="day"><i data-icon="calendar"></i>第 <b id="day">1</b> / 30 天</span><b id="hour">00:00</b>
+    <span class="rule"></span>
+    <button id="play" data-act="play" class="play" aria-label="开始模拟"><i data-icon="play"></i>开始</button>
+    <div class="speeds" aria-label="模拟速度"><button data-speed="1" class="sel">1×</button><button data-speed="2">2×</button><button data-speed="5">5×</button></div>
+    <button class="ico" data-act="skip" title="快进至下一天" aria-label="快进至下一天"><i data-icon="next"></i></button>
+  </div>
+  <div class="tools">
+    <button data-act="scores" title="我的战绩"><i data-icon="trophy"></i><span>战绩</span></button>
+    <button data-act="sound" class="ico" title="音效" aria-label="音效" id="sound"></button>
+    <button data-act="help" class="ico" aria-label="玩法说明" title="玩法说明"><i data-icon="help"></i></button>
+    <button data-act="settings" class="ico" aria-label="设置" title="设置"><i data-icon="settings"></i></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section class="banner">
+    <div class="scene">
+      <div class="assets">
+        <div class="assetLabel">总资产 <span>(USDT)</span><button data-act="stats" aria-label="查看资产曲线" title="资产曲线"><i data-icon="trend"></i></button></div>
+        <div class="value" id="total">10,000.00</div>
+        <div class="pl">总盈亏 <strong id="profit"></strong></div>
+      </div>
+      <button class="goal" data-act="scores" aria-label="30 天挑战，查看成就">
+        <span class="goalName"><img src="cup.svg" alt="">30 天挑战<i data-icon="chevron"></i></span>
+        <span class="target">目标资产 <b>15,000</b> USDT</span>
+        <span class="meter"><span class="rail"><span id="progress"></span></span><b id="percent">66.7%</b></span>
+      </button>
+      <div class="stars"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <button class="news" data-act="news"><strong><i data-icon="bolt"></i>市场快讯</strong><span class="when" id="when"></span><span id="impact"></span><span id="headline"></span><span class="more">全部快讯</span><i data-icon="chevron"></i></button>
+  </section>
+  <div class="grid">
+    <section class="panel watch">
+      <div class="panelTitle"><h2><i data-icon="bars"></i>市场行情</h2><button data-act="sort" class="sort" id="sort">24h 涨跌<i data-icon="sort"></i></button></div>
+      <div id="markets" class="markets"></div>
+    </section>
+    <section class="panel graph" id="graph">
+      <div class="pairRow">
+        <button data-act="markets" id="pair" aria-label="选择交易币种"></button>
+        <div class="quote"><b id="last"></b><span id="delta"></span></div>
+        <button class="ico" id="big" title="展开图表" data-act="big" aria-label="展开图表"><i data-icon="expand"></i></button>
+      </div>
+      <div class="stats"><span>24h 高 <b id="high"></b></span><span>24h 低 <b id="low"></b></span><span>24h 成交额 <b id="vol"></b></span></div>
+      <div class="chartBar">
+        <button data-int="0">分时</button><button class="sel" data-int="1">1小时</button><button data-int="4">4小时</button><button data-int="24">日线</button>
+        <span class="rule"></span><button data-act="ma" id="ma" class="ma active" aria-pressed="true" title="切换均线"><i data-icon="wave"></i>MA</button>
+        <div class="zoom"><button class="ico" data-act="out" aria-label="缩小" title="缩小"><i data-icon="minus"></i></button><button class="ico" data-act="in" aria-label="放大" title="放大"><i data-icon="plus"></i></button></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="plot"><canvas id="chart" aria-label="行情图表，滑动查看历史价格"></canvas></div>
+    </section>
+    <section class="panel trade" id="trade">
+      <div class="panelTitle"><div class="tradeMode"><button data-mode="spot" class="on">现货交易</button><button data-mode="futures">合约交易</button></div><button data-act="rules" aria-label="交易规则" title="交易规则" class="ico"><i data-icon="info"></i></button></div>
+      <div class="orderBody">
+        <button data-act="markets" id="mobilePair"></button>
+        <div id="sides"><button data-side="buy" class="chosen">买入</button><button data-side="sell">卖出</button></div>
+        <div class="orderLine">
+          <div class="types" id="types"><button data-type="market" class="on">市价</button><button data-type="limit">限价</button></div>
+          <div class="types" id="leverage" hidden><button data-lev="2">2×</button><button class="on" data-lev="3">3×</button><button data-lev="5">5×</button><button data-lev="10">10×</button></div>
+          <span class="avail">可用 <b id="available"></b></span>
+        </div>
+        <div class="input" id="priceWrap">
+          <label for="price" id="priceLabel">价格</label>
+          <input inputmode="decimal" id="price" readonly autocomplete="off" placeholder="以市价成交"><button data-act="fillPrice" id="current" hidden>现价</button><span>USDT</span>
+        </div>
+        <div class="input">
+          <label for="amount" id="amountLabel">金额</label>
+          <input id="amount" autocomplete="off" inputmode="decimal" placeholder="0.00"><span id="unit">USDT</span>
+        </div>
+        <div class="sizing" id="sizing"><button data-pct="25">25%</button><button data-pct="50">50%</button><button data-pct="75">75%</button><button data-pct="100">100%</button></div>
+        <div class="summary">
+          <div><span id="estimateLabel">预计买入</span><b id="estimate"></b></div>
+          <div><span id="feeLabel">手续费 (0.1%)</span><b id="fee"></b></div>
+          <div id="liquidation" hidden><span>预估强平价</span><b id="liq"></b></div>
+        </div>
+        <button id="submit" data-act="submit">买入 BTC</button>
+      </div>
+    </section>
+    <section class="panel records" id="records">
+      <div class="tabs">
+        <button data-tab="hold" class="on">我的持仓 <span id="holdCount">0</span></button>
+        <button data-tab="orders">当前委托 <span id="orderCount">0</span></button>
+        <button data-tab="history">成交记录</button>
+        <button data-act="stats" class="link"><i data-icon="trend"></i>资产曲线</button>
+      </div>
+      <div id="rows"></div>
+    </section>
+  </div>
+  <footer><span id="saveLabel"><i data-icon="check"></i>进度自动保存在本机</span><span>行情和资金均为虚拟数据，仅供游戏娱乐</span></footer>
+</main>
+<nav class="dock">
+  <button class="on" data-jump="top"><i data-icon="candles"></i>看盘</button>
+  <button data-act="markets"><i data-icon="bars"></i>行情</button>
+  <button data-jump="trade"><i data-icon="exchange"></i>交易</button>
+  <button data-jump="records"><i data-icon="wallet"></i>持仓<span id="dot"></span></button>
+  <button data-act="scores"><i data-icon="trophy"></i>战绩</button>
+</nav>
+<div id="messages" role="status" aria-live="polite"></div>
+<dialog id="modal"><div class="dialogHead"><h2 id="modalTitle"></h2><button data-act="dismiss" aria-label="关闭" class="ico"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+<script src="market.js"></script><script src="engine.js"></script><script src="chart.js"></script><script src="art.js"></script><script src="app.js"></script>
+</body></html>
