@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#101c25">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>霜火战旗 · 双桥河谷</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231d4179' stroke='%23fc5' stroke-width='2' d='M2 3H30V18L16 30L2 18Z'/%3E%3Cpath fill='%23ffd276' d='M16 3L18 11L27 14L18 16L16 26L14 16L5 14L14 11Z'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="valley.webp"><link rel="preload" as="image" href="army.webp"><link rel="preload" as="image" href="village.webp">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path d="M16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5M4 15v5h5M20 9V4h-5M20 15v5h-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M2 4h3v3h3V4h2v3h4V4h2v3h3V4h3v6l-2 2v9h-6v-5a2 2 0 0 0-4 0v5H4v-9L2 10Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 22V3m0 1q4-3 8 0t8 0v10q-4 3-8 0t-8 0" fill="#ae2822"/></symbol>
+</defs></svg>
+<main id="game">
+<canvas id="field" aria-label="双桥河谷战场，点击选择或移动，拖动平移，双指缩放"></canvas><div id="shade"></div>
+<div id="hud">
+<button id="hero" class="touch" aria-label="选择并定位英雄">
+ <span id="heroPlate"><b>霜刃领主</b><em id="heroValue"></em><i class="bar"><i id="hp"></i></i><i class="bar thin"><i id="xp"></i></i></span>
+ <span class="portrait icon i0"></span><span id="level">1</span>
+</button>
+<div class="metal resource" id="resource">
+ <span><i class="icon i12"></i><b id="gold">350</b></span><span><i class="icon i13"></i><b id="wood">170</b></span><span><i class="icon i14"></i><b id="pop">10/16</b></span>
+</div>
+<div id="tools">
+<button class="round" id="full" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+<button class="round" id="audio" aria-label="声音"><svg><use href="#sound"/></svg></button>
+<button class="round" id="pauseBtn" aria-label="暂停和帮助"><svg><use href="#pause"/></svg></button>
+</div>
+<button id="objective" aria-label="查看敌方主堡"><svg><use href="#flag"/></svg><span>摧毁赤焰主堡</span><span id="wave"></span></button>
+<div id="mapSlot">
+<div id="mapFrame"><canvas id="mini" width="416" height="234" aria-label="拖动小地图切换视野"></canvas><i></i><i></i><i></i><i></i></div>
+<button class="round" id="homeBtn" aria-label="定位主堡"><svg><use href="#home"/></svg></button>
+</div>
+<nav id="command">
+<button id="recruit" class="cmd"><i class="icon i4"></i><b>征兵</b><em id="queued" hidden></em></button>
+<button id="build" class="cmd"><i class="icon i8"></i><b>建造</b></button>
+<button id="army" class="cmd"><i class="icon i9"></i><b>全选</b><em id="count">5</em></button>
+<button id="retreat" class="cmd"><i class="icon i11"></i><b>回防</b></button>
+</nav>
+<div id="spells">
+<button id="heal" class="spell"><i class="icon i2"></i><span></span><b>治愈</b></button>
+<button id="frost" class="spell"><i class="icon i1"></i><span></span><b>冰爆</b></button>
+<button id="charge" class="spell"><i class="icon i3"></i><b>出击</b></button>
+</div>
+<div id="tray" class="metal" hidden></div>
+<div id="info" hidden></div>
+<button id="cancel" class="metal" hidden></button>
+<div id="toast" role="status" hidden></div>
+</div>
+<div id="modal" hidden></div>
+<div id="loading"><div><i class="icon i11"></i><strong>霜火战旗</strong><p>正在进入双桥河谷…</p></div></div>
+</main>
+<script src="sim.js"></script><script src="audio.js"></script><script src="magic.js"></script>
+<script src="world.js"></script><script src="game.js"></script>
+</body></html>
