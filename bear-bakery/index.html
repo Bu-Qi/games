@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>小熊蛋糕店</title>
+<meta name="theme-color" content="#fff1cf">
+<meta name="description" content="和小熊一起烤一块蛋糕，抹上喜欢的奶油，摆上水果和小花，收藏你的作品。">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='2' y='53' font-size='54'%3E%F0%9F%8D%B0%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div id="game" data-scene="home">
+<div class="wall">
+<picture><source media="(max-aspect-ratio: 7/10)" srcset="portrait.webp"><img draggable="false" alt="" src="cover.webp"></picture>
+</div>
+<div id="gleam" aria-hidden="true"></div>
+<main id="page"></main>
+<header><div id="left"></div><div id="steps"></div><button class="round" id="sound" aria-label="声音"></button></header>
+<dialog id="popup"></dialog>
+<div id="notice" role="status"></div>
+<div id="particles" aria-hidden="true"></div>
+<audio id="music" loop preload="none" src="cafe.mp3"></audio>
+</div>
+<script src="cake.js"></script>
+<script src="prep.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
