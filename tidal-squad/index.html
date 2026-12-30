@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#086abb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>潮汐小队 · 海岛回合战棋</title>
+<meta name="description" content="带领柯基小队穿过双桥湾，抢占补给旗、调遣援兵、攻破敌方总部。支持人机战役与同屏双人对战。">
+<link rel="icon" type="image/webp" href="art/rifle0.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="home">
+  <picture class="cover">
+    <source media="(min-aspect-ratio: 11/10)" srcset="art/landscape.webp">
+    <img src="art/portrait.webp" alt="" fetchpriority="high">
+  </picture>
+  <div class="shine" aria-hidden="true"></div>
+  <nav id="top">
+    <button data-do="sound" class="round" aria-label="声音"></button>
+    <button data-do="help" class="round" aria-label="玩法说明" data-icon="question"></button>
+  </nav>
+  <main>
+    <h1><img id="logo" src="art/title.webp" alt="潮汐小队" fetchpriority="high"></h1>
+    <div class="actions">
+      <button data-do="play" class="btn gold hero" id="play"></button>
+      <div class="pair">
+        <button data-do="maps" class="btn" id="maps" data-icon="map">选择关卡</button>
+        <button data-do="duo" class="btn" data-icon="duo">同屏双人</button>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="game" hidden>
+  <canvas id="board" aria-label="海岛战场，点击我方部队后点高亮格移动或瞄准的敌人开火"></canvas>
+  <header id="hud">
+    <button data-do="pause" class="round" data-icon="pause" aria-label="战局菜单"></button>
+    <div id="turn" class="glass"></div>
+    <div id="fund" class="glass"></div>
+    <button data-do="shop" id="shop" class="btn green" data-icon="plus">招募</button>
+  </header>
+  <div id="banner" hidden></div>
+  <div id="bottom">
+    <div id="guide" aria-live="polite"></div>
+    <div id="commands">
+      <button data-do="undo" id="undo" class="btn" data-icon="undo">撤销</button>
+      <button data-do="next" id="next" class="btn" data-icon="next">下一队</button>
+      <button data-do="end" id="end" class="btn gold" data-icon="end">结束回合</button>
+    </div>
+  </div>
+</div>
+<div id="shade" hidden>
+  <section id="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+    <div id="modalHead"><h2 id="heading"></h2><button data-do="back" class="round red" data-icon="close" aria-label="关闭"></button></div>
+    <div id="content"></div>
+  </section>
+</div>
+<div id="toast" role="status" hidden></div>
+<audio id="music" src="art/march.mp3" preload="none" loop></audio>
+<script src="tactics.js"></script>
+<script src="scene.js"></script>
+<script src="effects.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
