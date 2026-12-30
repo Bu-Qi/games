@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#199fef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="在晴空海岛上弹射柯基，一起击退紫翼小怪！拖动瞄准，松手发射，轻点引爆。">
+<link rel="icon" type="image/webp" href="dog.webp">
+<title>弹射柯基 · 晴空群岛</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="sea.webp" media="(min-aspect-ratio: 11/10)">
+<link rel="preload" as="image" href="tall.webp" media="(max-aspect-ratio: 11/10)">
+<script defer src="matter.min.js"></script>
+<script defer src="physics.js"></script>
+<script defer src="paint.js"></script>
+<script defer src="play.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fffbc5"/><stop offset=".31" stop-color="#ffed55"/><stop offset="1" stop-color="#ff9400"/></linearGradient>
+  <symbol id="pause-icon" viewBox="0 0 32 32"><rect x="6" y="4" width="7.5" height="24" rx="2"/><rect x="18.5" y="4" width="7.5" height="24" rx="2"/></symbol>
+  <symbol id="reset-icon" viewBox="0 0 32 32"><path d="M10 6.6a11.7 11.7 0 1 1-5.4 13.8" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M3 3a1.6 1.6 0 0 1 2.8-1l9.3 9.6a1.6 1.6 0 0 1-1.1 2.7H4.5a1.5 1.5 0 0 1-1.6-1.5Z"/></symbol>
+  <symbol id="menu-icon" viewBox="0 0 32 32"><rect x="3" y="3" width="11" height="11" rx="2.5"/><rect x="18" y="3" width="11" height="11" rx="2.5"/><rect x="3" y="18" width="11" height="11" rx="2.5"/><rect x="18" y="18" width="11" height="11" rx="2.5"/></symbol>
+  <symbol id="audio-icon" viewBox="0 0 32 32"><path d="M2 12Q2 10 4 10H8L15 4Q17 3 17 6V26Q17 29 15 28L8 22H4Q2 22 2 20Z"/><path d="M21 11Q25 16 21 21M25 6Q33 16 25 26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+  <symbol id="mute-icon" viewBox="0 0 32 32"><path d="M2 12Q2 10 4 10H8L15 4Q17 3 17 6V26Q17 29 15 28L8 22H4Q2 22 2 20Z"/><path d="M21 12L29 20M29 12L21 20" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+  <symbol id="star-icon" viewBox="0 0 48 48"><path d="M20 6Q24-1 28 6L32.1 14.5L41.7 16Q49 17 44 23L37 30L38.5 40Q39 47 32 43L24 39L15 43Q8 47 9.5 39L11 30L4 23Q-1 17 6.2 16L16 14.5Z" fill="url(#gold)" stroke="#9e4c0b" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 20L18.5 18 23 9" fill="none" stroke="#fffde8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="close-icon" viewBox="0 0 32 32"><path d="M7 7L25 25M25 7L7 25" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="hand-icon" viewBox="0 0 42 44"><g stroke="#17385b" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17Q0 9 7 4Q15-1 22 6M8 14Q7 9 12 8" fill="none" stroke="#ffb91c" stroke-width="3"/><path d="M21 41L12 34Q5 30 4 25Q6 20 13 24L17 26L10 13Q8 7 14 8Q16 8 22 19Q21 14 27 15Q29 12 33 14Q36 12 39 17Q44 26 40 34L39 38L27 43Z" fill="white" stroke-width="2.6"/><path d="M22 19L23 21M27 15L29 19M33 14L35 18" fill="none" stroke-width="2.6"/></g></symbol>
+</defs></svg>
+<main id="game" aria-label="弹射柯基">
+<canvas id="field" aria-label="向左下拖动瞄准，松手发射。飞行中轻点触发爆破。"></canvas>
+<div class="heads">
+  <div class="top-left controls">
+    <button class="orb" id="pause" aria-label="暂停游戏" title="暂停"><svg><use href="#pause-icon"/></svg></button>
+    <button class="orb" id="retry" aria-label="重新开始本关" title="重玩本关"><svg><use href="#reset-icon"/></svg></button>
+  </div>
+  <div class="title">
+    <img alt="弹射柯基" src="title.webp" draggable="false">
+    <div id="stage">第 1 关</div>
+  </div>
+  <div class="scores">
+    <div class="badge points" aria-label="得分"><svg><use href="#star-icon"/></svg><b id="points">0</b></div>
+    <div class="badge imps" aria-label="剩余小怪"><img src="imp.webp" alt="小怪"><b id="targets">× 3</b></div>
+  </div>
+  <div class="bottom-left controls"><button class="orb blue" id="menu" aria-label="选择关卡" title="选择关卡"><svg><use href="#menu-icon"/></svg></button></div>
+  <div id="hint"><svg><use href="#hand-icon"/></svg><span>向左下拖动，松手发射</span></div>
+  <div class="bottom-right controls"><button class="orb blue" id="audio" aria-label="关闭音效" title="音效"><svg><use href="#audio-icon"/></svg></button></div>
+</div>
+<div id="veil" hidden><section id="card" role="dialog" aria-modal="true" aria-labelledby="panel-title"></section></div>
+</main>
+</body></html>
