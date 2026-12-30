@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#091a30">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>赤隼突击 · Falcon Rush</title>
+<link rel="preload" href="cover.webp" as="image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2313233c' d='M0 0H32V32H0z'/%3E%3Cpath fill='%23fc472a' d='M1 4H31L26 11H12L15 14H24L20 21H18L15 28z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M5 2H19V4H23V10H21V12H18V14H16V16H14V19H18V22H6V19H10V16H8V14H6V12H3V10H1V4H5ZM5 6H3V9H5ZM19 6V9H21V6Z" fill-rule="evenodd"/><path d="M8 4H10V10H8Z" fill="#fff5a1"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M2 8H6V6H8V4H10V2H13V22H10V20H8V18H6V16H2Z M15 8H17V10H18V14H17V16H15ZM17 4H20V6H22V9H23V15H22V18H20V20H17V18H19V15H20V9H19V6H17Z"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M2 8H6V6H8V4H10V2H13V22H10V20H8V18H6V16H2Z"/><path stroke="#fe724d" stroke-width="2.8" d="M15 8L22 16M22 8L15 16"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M2 2H10V5H5V10H2ZM14 2H22V10H19V5H14ZM2 14H5V19H10V22H2ZM19 14H22V22H14V19H19Z"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M2 7H7V2H10V10H2ZM14 2H17V7H22V10H14ZM2 14H10V22H7V17H2ZM14 14H22V17H17V22H14Z"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 4H9V6H15V4H20V6H22V10H23V18H21V20H18V18H16V16H8V18H6V20H3V18H1V10H2V6H4ZM5 8V10H3V12H5V14H7V12H9V10H7V8ZM16 11H14V13H16ZM20 8H18V10H20Z"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M3 2H6V3H13V5H21V16H13V14H6V22H3Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 2H8V4H11V6H14V8H17V10H20V14H17V16H14V18H11V20H8V22H5Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M4 3H10V21H4ZM14 3H20V21H14Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M4 2L12 10L20 2L22 4L14 12L22 20L20 22L12 14L4 22L2 20L10 12L2 4Z"/></symbol>
+<symbol id="jump" viewBox="0 0 24 24"><path d="M2 11L12 1L22 11L19 14L14 9V18H10V9L5 14ZM6 20H18V23H6Z"/></symbol>
+<symbol id="bomb" viewBox="0 0 24 24"><g transform="rotate(30 12 12)"><path d="M8 2H18V4H20V10H18V6H15V8H18V10H20V19H18V21H16V23H8V21H6V19H4V10H6V8H9V6H8Z"/><path d="M7 11H17M7 16H17M12 9V20" stroke="#1a3240" stroke-width="1.4"/></g></symbol>
+<symbol id="ammo" viewBox="0 0 24 24"><g transform="rotate(33 12 12)"><path d="M3 10L5.5 6L8 10V18H3ZM3 19H8V21H3ZM10 6L12.5 2L15 6V18H10ZM10 19H15V21H10ZM17 10L19.5 6L22 10V18H17ZM17 19H22V21H17Z"/></g></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 9V5H7V3H9V1H15V3H17V5H19V9H22V22H2V9ZM9 9H15V5H9ZM11 13V18H13V13Z"/></symbol>
+</defs></svg>
+<main id="app" data-mode="menu">
+<section id="home">
+  <div id="cover"></div><div id="embers"></div>
+  <div id="best"><svg><use href="#cup"/></svg><span>最高分</span><b id="bestscore"></b></div>
+  <div id="front">
+    <h1 id="logo"></h1>
+    <div id="choices">
+      <button id="start" class="plank gold"><svg><use href="#play"/></svg><span>开始游戏</span></button>
+      <div class="pair">
+        <button id="levels" class="plank"><svg><use href="#flag"/></svg>关卡选择</button>
+        <button id="guide" class="plank"><svg><use href="#pad"/></svg>操作指南</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="game" hidden>
+  <div id="view"><canvas aria-label="赤隼突击战场" id="scene" width="480" height="270"></canvas></div>
+  <div id="dash"><span id="stageLabel"></span><div class="bar"></div><span id="weapon"></span></div>
+  <div id="consoleMark" aria-hidden="true"><b id="badge"></b></div>
+  <div id="padArea">
+    <div id="joystick" aria-label="移动和蹲下"><div id="ring"><i></i><i></i><i></i><i></i><div id="stick"></div></div></div>
+    <div id="actions">
+      <button aria-label="跳跃" id="leap" data-key="jump"><svg><use href="#jump"/></svg><span>跳跃</span></button>
+      <button aria-label="手雷" id="nade" data-key="grenade"><svg><use href="#bomb"/></svg><span>手雷</span></button>
+      <button aria-label="按住射击" id="shoot" data-key="fire"><svg><use href="#ammo"/></svg><span>射击</span></button>
+    </div>
+  </div>
+  <div id="portraitHint">按住射击自动瞄准　·　横屏视野更宽</div>
+</section>
+<nav id="utility">
+  <button id="sound" aria-label="静音"><svg><use href="#speaker"/></svg></button>
+  <button id="max" aria-label="全屏"><svg><use href="#full"/></svg></button>
+  <button id="pauseGame" aria-label="暂停" hidden><svg><use href="#pause"/></svg></button>
+</nav>
+<section id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="heading">
+  <div class="frame">
+    <header><h2 id="heading"></h2><button id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></header>
+    <div id="detail"></div>
+  </div>
+</section>
+<div id="toast" hidden></div>
+</main>
+<script src="logo.js"></script>
+<script src="audio.js"></script>
+<script src="world.js"></script>
+<script src="sprites.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
