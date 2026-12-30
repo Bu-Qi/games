@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a7ce8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>我是市长 · 海岚市</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231571ed'/%3E%3Cpath fill='white' d='M5 29V14l8-3v18h2V8l10-4v25h2V15l7 3v11ZM5 31h29v3H5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./city.css"></head>
+<body>
+<canvas id="world" aria-label="海岚市城市地图"></canvas>
+<div id="hud" hidden>
+ <div id="identity" class="glass">
+ <button id="city" data-do="city"><span class="logo"><svg viewBox="0 0 40 40" fill="white"><path d="M4 28V14l8-3v17h2V8l11-4v24h2V14l8 4v10H4ZM3 30q8-2 17 0t17-1v3q-8 3-17 1t-17 0z"/></svg></span><span><strong id="cityName"></strong><small id="date"></small></span></button>
+ <div class="clock"><button id="play" data-do="pause" title="暂停 / 继续"></button><button id="speed" data-do="speed" title="切换速度">1×</button></div></div>
+ <div class="glass" id="indicators">
+  <button data-do="budget"><span id="cashCoin" class="bubble">¥</span><span><strong id="cash"></strong><small id="net"></small></span></button>
+  <button data-do="overview"><span class="bubble blue" data-icon="UsersRound"></span><span><strong id="pop"></strong><small id="growth"></small></span></button>
+  <button data-do="overview"><span class="bubble green" data-icon="Smile"></span><span><strong id="happy"></strong><small>满意度</small></span></button>
+ </div>
+ <div id="prefs" class="glass"><button data-do="night" id="night"></button><button data-do="sound" id="sound"></button><button data-do="settings" title="设置" data-icon="Settings"></button></div>
+ <div id="quests">
+  <button id="task" class="glass" data-do="task"></button>
+  <button id="petition" class="glass" data-do="petition" hidden></button>
+ </div>
+ <div id="camera">
+ <button class="glass" id="compass" data-do="home" title="回到市中心"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="#b1bfd3" stroke-dasharray="1.25 4.7"/><text x="22" y="12" fill="#ed5448" font-size="10" font-weight="900" text-anchor="middle">N</text><path d="M22 13 29 24 22 22 15 24Z" fill="#ee5448"/><path d="M22 34 29 24 22 22 15 24Z" fill="#204062"/></svg></button>
+ <div class="glass cam"><button title="放大" data-do="in" data-icon="Plus"></button><button title="缩小" data-do="out" data-icon="Minus"></button></div>
+ <div class="glass cam"><button title="向左旋转" data-do="left" data-icon="RotateCcw"></button><button data-do="right" title="向右旋转" data-icon="RotateCw"></button><button data-do="view" title="俯视 / 低角度" data-icon="Box"></button></div>
+ <button class="glass" id="layers" data-do="layers" title="城市图层" data-icon="Layers"></button>
+ </div>
+ <div id="offices"><button class="round glass" data-do="budget"><span data-icon="ChartNoAxesCombined"></span>财政</button><button class="round glass" data-do="overview"><span data-icon="Landmark"></span>市政</button></div>
+ <div id="base"><div id="strip" hidden class="glass"></div><nav class="glass" id="dock"></nav></div>
+ <div id="veil" hidden><section id="dialog" role="dialog" aria-modal="true"></section></div>
+ <button id="endTour" class="glass" data-do="tour">结束航拍</button>
+ <div id="toast" role="status" hidden></div>
+</div>
+<div id="load"><div class="splash"><svg viewBox="0 0 140 94" fill="currentColor"><path d="M5 72V42l21-7v37h5V23l22-7v56h5V9L87 0v72h5V26l18 6v40h5V45l20 7v20ZM0 79q24-6 70 0t70-3v9q-24 9-70 3T0 88z"/></svg><h1>我是市长</h1><div id="status">正在铺设海湾路网…</div></div></div>
+<script src="boot.js"></script>
+<script src="./city.js" defer></script></body></html>

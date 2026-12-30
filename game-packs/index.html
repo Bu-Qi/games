@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0e15">
+<meta name="description" content="Bu-Qi 小游戏压缩包下载页。试玩游戏，复制建议应用编号，下载独立 ZIP 或 13 款新游合集。">
+<title>Bu-Qi 游戏库 · 小游戏压缩包下载</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="../after-hours/sky.webp">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 5a2 2 0 0 1 3-1.73l12 7a2 2 0 0 1 0 3.46l-12 7A2 2 0 0 1 6 19Z"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M4 16H3V5a2 2 0 0 1 2-2h11v1"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.1 9a3 3 0 1 1 4.7 2.5c-1.3.9-1.8 1.4-1.8 2.5m0 3v.1"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 14 7-7 7 7"/></symbol>
+</svg>
+<header><div class="wrap bar">
+ <a class="brand" href="./"><img alt="" width="39" height="36" src="mark.svg"><strong>Bu-Qi</strong><span>游戏库</span></a>
+ <div class="links"><button type="button" id="guide"><svg aria-hidden="true"><use href="#i-help"/></svg>使用说明</button><a rel="noopener" target="_blank" href="https://github.com/Bu-Qi/games">GitHub</a></div>
+</div></header>
+<main class="wrap">
+ <section class="hero" aria-labelledby="title">
+  <img class="banner" src="../after-hours/sky.webp" fetchpriority="high" alt="">
+  <div class="info">
+   <div class="edition"><i></i>第二批 <b></b> 2026.12.31</div>
+   <h1 id="title"><em>13</em> 款新游合集</h1>
+   <p>每款一个 ZIP。<span class="line2">解压合集后，逐个提交即可。</span></p>
+   <a role="button" id="all" href="#collection" download="QK13.zip"><svg aria-hidden="true"><use href="#i-download"/></svg><span>下载合集</span><small>22.3 MB</small></a>
+   <div id="progress" role="status" aria-live="polite"></div>
+  </div>
+  <a class="feature" href="../after-hours/" rel="noopener" target="_blank" aria-label="试玩背景游戏下班以后"><svg aria-hidden="true"><use href="#i-play"/></svg>下班以后</a>
+ </section>
+ <div class="tools" id="library">
+  <nav aria-label="压缩包批次">
+   <button data-batch="new" aria-pressed="true">本次 <b>13</b></button>
+   <button data-batch="old" aria-pressed="false">首批 <b>8</b></button>
+   <button data-batch="extra" aria-pressed="false">早期补包 <b>1</b></button>
+   <button data-batch="all" aria-pressed="false">全部 <b>22</b></button>
+  </nav>
+  <div class="find"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" autocomplete="off" placeholder="搜索全部游戏或应用编号" aria-label="搜索全部游戏、类型或应用编号"></div>
+ </div>
+ <div class="note" id="hint" role="status" hidden></div>
+ <noscript>请开启 JavaScript 使用合集和搜索功能。下方各款 ZIP 可直接下载。</noscript>
+ <div class="grid" id="games">
+ <article class="card" data-id="shanhai-budu" data-group="new" data-genre="仙侠剧情" aria-labelledby="t0">
+ <a class="poster shanhai-budu" aria-label="试玩山海不渡" href="../shanhai-budu/" target="_blank" rel="noopener"><img loading="eager" alt="" width="640" height="360" src="../shanhai-budu/cover.webp"><span>仙侠剧情</span></a>
+ <div class="meta"><div class="line"><h2 id="t0">山海不渡</h2><small>7.28 MB</small></div>
+ <button class="copy" type="button" aria-label="复制山海不渡的建议应用编号 shanhai-budu" title="复制建议应用编号"><code>shanhai-budu</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="shanhai-budu.zip" href="../qkpay-upload/packs/shanhai-budu.zip" aria-label="下载山海不渡 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../shanhai-budu/" target="_blank" rel="noopener" aria-label="试玩山海不渡"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="hailan-mayor" data-group="new" data-genre="城市经营" aria-labelledby="t1">
+ <a class="poster hailan-mayor" aria-label="试玩我是市长 · 海岚市" href="../hailan-mayor/" target="_blank" rel="noopener"><img loading="eager" alt="" width="640" height="360" src="art/hailan-mayor.webp"><span>城市经营</span></a>
+ <div class="meta"><div class="line"><h2 id="t1">我是市长 · 海岚市</h2><small>1.01 MB</small></div>
+ <button class="copy" type="button" aria-label="复制我是市长 · 海岚市的建议应用编号 hailan-mayor" title="复制建议应用编号"><code>hailan-mayor</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="hailan-mayor.zip" href="../qkpay-upload/packs/hailan-mayor.zip" aria-label="下载我是市长 · 海岚市 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../hailan-mayor/" target="_blank" rel="noopener" aria-label="试玩我是市长 · 海岚市"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="after-hours" data-group="new" data-genre="都市生活" aria-labelledby="t2">
+ <a class="poster after-hours" aria-label="试玩下班以后" href="../after-hours/" target="_blank" rel="noopener"><img loading="eager" alt="" width="640" height="360" src="../after-hours/sky.webp"><span>都市生活</span></a>
+ <div class="meta"><div class="line"><h2 id="t2">下班以后</h2><small>2.19 MB</small></div>
+ <button class="copy" type="button" aria-label="复制下班以后的建议应用编号 after-hours" title="复制建议应用编号"><code>after-hours</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="after-hours.zip" href="../qkpay-upload/packs/after-hours.zip" aria-label="下载下班以后 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../after-hours/" target="_blank" rel="noopener" aria-label="试玩下班以后"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="windriders" data-group="new" data-genre="3D 骑战" aria-labelledby="t3">
+ <a class="poster windriders" aria-label="试玩铁骑长风" href="../windriders/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="art/windriders.webp"><span>3D 骑战</span></a>
+ <div class="meta"><div class="line"><h2 id="t3">铁骑长风</h2><small>1.99 MB</small></div>
+ <button class="copy" type="button" aria-label="复制铁骑长风的建议应用编号 windriders" title="复制建议应用编号"><code>windriders</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="windriders.zip" href="../qkpay-upload/packs/windriders.zip" aria-label="下载铁骑长风 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../windriders/" target="_blank" rel="noopener" aria-label="试玩铁骑长风"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="firebreak" data-group="new" data-genre="战术射击" aria-labelledby="t4">
+ <a class="poster firebreak" aria-label="试玩烽火突围" href="../firebreak/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../firebreak/ridge.webp"><span>战术射击</span></a>
+ <div class="meta"><div class="line"><h2 id="t4">烽火突围</h2><small>1.01 MB</small></div>
+ <button class="copy" type="button" aria-label="复制烽火突围的建议应用编号 firebreak" title="复制建议应用编号"><code>firebreak</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="firebreak.zip" href="../qkpay-upload/packs/firebreak.zip" aria-label="下载烽火突围 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../firebreak/" target="_blank" rel="noopener" aria-label="试玩烽火突围"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="frostfire-banner" data-group="new" data-genre="即时战略" aria-labelledby="t5">
+ <a class="poster frostfire-banner" aria-label="试玩霜火战旗" href="../frostfire-banner/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="art/frostfire-banner.webp"><span>即时战略</span></a>
+ <div class="meta"><div class="line"><h2 id="t5">霜火战旗</h2><small>2.04 MB</small></div>
+ <button class="copy" type="button" aria-label="复制霜火战旗的建议应用编号 frostfire-banner" title="复制建议应用编号"><code>frostfire-banner</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="frostfire-banner.zip" href="../qkpay-upload/packs/frostfire-banner.zip" aria-label="下载霜火战旗 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../frostfire-banner/" target="_blank" rel="noopener" aria-label="试玩霜火战旗"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="shanghai-nightfire" data-group="new" data-genre="街机射击" aria-labelledby="t6">
+ <a class="poster shanghai-nightfire" aria-label="试玩沪城暗火" href="../shanghai-nightfire/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../shanghai-nightfire/cover.webp"><span>街机射击</span></a>
+ <div class="meta"><div class="line"><h2 id="t6">沪城暗火</h2><small>2.36 MB</small></div>
+ <button class="copy" type="button" aria-label="复制沪城暗火的建议应用编号 shanghai-nightfire" title="复制建议应用编号"><code>shanghai-nightfire</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="shanghai-nightfire.zip" href="../qkpay-upload/packs/shanghai-nightfire.zip" aria-label="下载沪城暗火 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../shanghai-nightfire/" target="_blank" rel="noopener" aria-label="试玩沪城暗火"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="tide-defense" data-group="new" data-genre="海岸防卫" aria-labelledby="t7">
+ <a class="poster tide-defense" aria-label="试玩怒潮防线" href="../tide-defense/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../tide-defense/cover.webp"><span>海岸防卫</span></a>
+ <div class="meta"><div class="line"><h2 id="t7">怒潮防线</h2><small>1.19 MB</small></div>
+ <button class="copy" type="button" aria-label="复制怒潮防线的建议应用编号 tide-defense" title="复制建议应用编号"><code>tide-defense</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="tide-defense.zip" href="../qkpay-upload/packs/tide-defense.zip" aria-label="下载怒潮防线 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../tide-defense/" target="_blank" rel="noopener" aria-label="试玩怒潮防线"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="bear-bakery" data-group="new" data-genre="休闲烘焙" aria-labelledby="t8">
+ <a class="poster bear-bakery" aria-label="试玩小熊蛋糕店" href="../bear-bakery/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../bear-bakery/cover.webp"><span>休闲烘焙</span></a>
+ <div class="meta"><div class="line"><h2 id="t8">小熊蛋糕店</h2><small>1.35 MB</small></div>
+ <button class="copy" type="button" aria-label="复制小熊蛋糕店的建议应用编号 bear-bakery" title="复制建议应用编号"><code>bear-bakery</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="bear-bakery.zip" href="../qkpay-upload/packs/bear-bakery.zip" aria-label="下载小熊蛋糕店 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../bear-bakery/" target="_blank" rel="noopener" aria-label="试玩小熊蛋糕店"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="falcon-rush" data-group="new" data-genre="横版动作" aria-labelledby="t9">
+ <a class="poster falcon-rush" aria-label="试玩赤隼突击" href="../falcon-rush/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../falcon-rush/cover.webp"><span>横版动作</span></a>
+ <div class="meta"><div class="line"><h2 id="t9">赤隼突击</h2><small>733 KB</small></div>
+ <button class="copy" type="button" aria-label="复制赤隼突击的建议应用编号 falcon-rush" title="复制建议应用编号"><code>falcon-rush</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="falcon-rush.zip" href="../qkpay-upload/packs/falcon-rush.zip" aria-label="下载赤隼突击 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../falcon-rush/" target="_blank" rel="noopener" aria-label="试玩赤隼突击"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="otter-tile-cove" data-group="new" data-genre="叠牌三消" aria-labelledby="t10">
+ <a class="poster otter-tile-cove" aria-label="试玩海獭消消乐" href="../otter-tile-cove/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="art/otter-tile-cove.webp"><span>叠牌三消</span></a>
+ <div class="meta"><div class="line"><h2 id="t10">海獭消消乐</h2><small>222 KB</small></div>
+ <button class="copy" type="button" aria-label="复制海獭消消乐的建议应用编号 otter-tile-cove" title="复制建议应用编号"><code>otter-tile-cove</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="otter-tile-cove.zip" href="../qkpay-upload/packs/otter-tile-cove.zip" aria-label="下载海獭消消乐 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../otter-tile-cove/" target="_blank" rel="noopener" aria-label="试玩海獭消消乐"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="forest-pals-match" data-group="new" data-genre="滑动三消" aria-labelledby="t11">
+ <a class="poster forest-pals-match" aria-label="试玩森友消消乐" href="../forest-pals-match/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="art/forest-pals-match.webp"><span>滑动三消</span></a>
+ <div class="meta"><div class="line"><h2 id="t11">森友消消乐</h2><small>872 KB</small></div>
+ <button class="copy" type="button" aria-label="复制森友消消乐的建议应用编号 forest-pals-match" title="复制建议应用编号"><code>forest-pals-match</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="forest-pals-match.zip" href="../qkpay-upload/packs/forest-pals-match.zip" aria-label="下载森友消消乐 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../forest-pals-match/" target="_blank" rel="noopener" aria-label="试玩森友消消乐"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="starfall-blocks" data-group="new" data-genre="益智消除" aria-labelledby="t12">
+ <a class="poster starfall-blocks" aria-label="试玩星落方块" href="../starfall-blocks/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="art/starfall-blocks.webp"><span>益智消除</span></a>
+ <div class="meta"><div class="line"><h2 id="t12">星落方块</h2><small>21 KB</small></div>
+ <button class="copy" type="button" aria-label="复制星落方块的建议应用编号 starfall-blocks" title="复制建议应用编号"><code>starfall-blocks</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="starfall-blocks.zip" href="../qkpay-upload/packs/starfall-blocks.zip" aria-label="下载星落方块 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../starfall-blocks/" target="_blank" rel="noopener" aria-label="试玩星落方块"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="snowcourt-duel" data-group="extra" data-genre="三国格斗" aria-labelledby="t13" hidden>
+ <a class="poster snowcourt-duel" aria-label="试玩雪庭争锋" href="../snowcourt-duel/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../snowcourt-duel/storm.webp"><span>单机包</span></a>
+ <div class="meta"><div class="line"><h2 id="t13">雪庭争锋</h2><small>12.03 MB</small></div>
+ <button class="copy" type="button" aria-label="复制雪庭争锋的建议应用编号 snowcourt-duel" title="复制建议应用编号"><code>snowcourt-duel</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="snowcourt-duel.zip" href="../qkpay-upload/packs/snowcourt-duel.zip" aria-label="下载雪庭争锋 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../snowcourt-duel/" target="_blank" rel="noopener" aria-label="试玩雪庭争锋"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="waimai-cat-dash" data-group="old" data-genre="跑酷" aria-labelledby="t14" hidden>
+ <a class="poster waimai-cat-dash" aria-label="试玩外卖快跑" href="../waimai-cat-dash/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="art/waimai-cat-dash.webp"><span>跑酷</span></a>
+ <div class="meta"><div class="line"><h2 id="t14">外卖快跑</h2><small>1.97 MB</small></div>
+ <button class="copy" type="button" aria-label="复制外卖快跑的建议应用编号 waimai-cat-dash" title="复制建议应用编号"><code>waimai-cat-dash</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="waimai-cat-dash.zip" href="../qkpay-upload/packs/waimai-cat-dash.zip" aria-label="下载外卖快跑 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../waimai-cat-dash/" target="_blank" rel="noopener" aria-label="试玩外卖快跑"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="corgi-sling" data-group="old" data-genre="物理弹射" aria-labelledby="t15" hidden>
+ <a class="poster corgi-sling" aria-label="试玩弹射柯基" href="../corgi-sling/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="art/corgi-sling.webp"><span>物理弹射</span></a>
+ <div class="meta"><div class="line"><h2 id="t15">弹射柯基</h2><small>1.14 MB</small></div>
+ <button class="copy" type="button" aria-label="复制弹射柯基的建议应用编号 corgi-sling" title="复制建议应用编号"><code>corgi-sling</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="corgi-sling.zip" href="../qkpay-upload/packs/corgi-sling.zip" aria-label="下载弹射柯基 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../corgi-sling/" target="_blank" rel="noopener" aria-label="试玩弹射柯基"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="fruit-quick-slice" data-group="old" data-genre="休闲切果" aria-labelledby="t16" hidden>
+ <a class="poster fruit-quick-slice" aria-label="试玩水果快斩" href="../fruit-quick-slice/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../fruit-quick-slice/splash.webp"><span>休闲切果</span></a>
+ <div class="meta"><div class="line"><h2 id="t16">水果快斩</h2><small>595 KB</small></div>
+ <button class="copy" type="button" aria-label="复制水果快斩的建议应用编号 fruit-quick-slice" title="复制建议应用编号"><code>fruit-quick-slice</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="fruit-quick-slice.zip" href="../qkpay-upload/packs/fruit-quick-slice.zip" aria-label="下载水果快斩 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../fruit-quick-slice/" target="_blank" rel="noopener" aria-label="试玩水果快斩"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="tidal-squad" data-group="old" data-genre="回合战棋" aria-labelledby="t17" hidden>
+ <a class="poster tidal-squad" aria-label="试玩潮汐小队" href="../tidal-squad/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../tidal-squad/art/landscape.webp"><span>回合战棋</span></a>
+ <div class="meta"><div class="line"><h2 id="t17">潮汐小队</h2><small>1.44 MB</small></div>
+ <button class="copy" type="button" aria-label="复制潮汐小队的建议应用编号 tidal-squad" title="复制建议应用编号"><code>tidal-squad</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="tidal-squad.zip" href="../qkpay-upload/packs/tidal-squad.zip" aria-label="下载潮汐小队 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../tidal-squad/" target="_blank" rel="noopener" aria-label="试玩潮汐小队"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="embervale-defense" data-group="old" data-genre="奇幻塔防" aria-labelledby="t18" hidden>
+ <a class="poster embervale-defense" aria-label="试玩森境守卫" href="../embervale-defense/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../embervale-defense/back.webp"><span>奇幻塔防</span></a>
+ <div class="meta"><div class="line"><h2 id="t18">森境守卫</h2><small>5.29 MB</small></div>
+ <button class="copy" type="button" aria-label="复制森境守卫的建议应用编号 embervale-defense" title="复制建议应用编号"><code>embervale-defense</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="embervale-defense.zip" href="../qkpay-upload/packs/embervale-defense.zip" aria-label="下载森境守卫 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../embervale-defense/" target="_blank" rel="noopener" aria-label="试玩森境守卫"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="ember-strike" data-group="old" data-genre="横版动作" aria-labelledby="t19" hidden>
+ <a class="poster ember-strike" aria-label="试玩赤焰突击" href="../ember-strike/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../ember-strike/cover.webp"><span>横版动作</span></a>
+ <div class="meta"><div class="line"><h2 id="t19">赤焰突击</h2><small>2.00 MB</small></div>
+ <button class="copy" type="button" aria-label="复制赤焰突击的建议应用编号 ember-strike" title="复制建议应用编号"><code>ember-strike</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="ember-strike.zip" href="../qkpay-upload/packs/ember-strike.zip" aria-label="下载赤焰突击 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../ember-strike/" target="_blank" rel="noopener" aria-label="试玩赤焰突击"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="iron-tide" data-group="old" data-genre="即时战略" aria-labelledby="t20" hidden>
+ <a class="poster iron-tide" aria-label="试玩铁潮前线" href="../iron-tide/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../iron-tide/front.webp"><span>单机包</span></a>
+ <div class="meta"><div class="line"><h2 id="t20">铁潮前线</h2><small>645 KB</small></div>
+ <button class="copy" type="button" aria-label="复制铁潮前线的建议应用编号 iron-tide" title="复制建议应用编号"><code>iron-tide</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="iron-tide.zip" href="../qkpay-upload/packs/iron-tide.zip" aria-label="下载铁潮前线 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../iron-tide/" target="_blank" rel="noopener" aria-label="试玩铁潮前线"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+<article class="card" data-id="xiangqi" data-group="old" data-genre="中国象棋" aria-labelledby="t21" hidden>
+ <a class="poster xiangqi" aria-label="试玩弈江山·中国象棋" href="../xiangqi/" target="_blank" rel="noopener"><img loading="lazy" alt="" width="640" height="360" src="../xiangqi/public/landscape.webp"><span>单机包</span></a>
+ <div class="meta"><div class="line"><h2 id="t21">弈江山·中国象棋</h2><small>826 KB</small></div>
+ <button class="copy" type="button" aria-label="复制弈江山·中国象棋的建议应用编号 xiangqi" title="复制建议应用编号"><code>xiangqi</code><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+ <div class="actions"><a class="get" download="xiangqi.zip" href="../qkpay-upload/packs/xiangqi.zip" aria-label="下载弈江山·中国象棋 ZIP"><svg aria-hidden="true"><use href="#i-download"/></svg>下载 ZIP</a><a class="play" href="../xiangqi/" target="_blank" rel="noopener" aria-label="试玩弈江山·中国象棋"><svg aria-hidden="true"><use href="#i-play"/></svg>试玩</a></div></div>
+ </article>
+ </div>
+ <div id="empty" hidden>没有找到匹配的游戏。<button id="reset">清除搜索</button></div>
+ <footer><span>Bu-Qi 游戏库 <b>·</b> 共 22 款</span><a href="#top">回到顶部<svg aria-hidden="true"><use href="#i-up"/></svg></a></footer>
+</main>
+<dialog id="how" aria-labelledby="guideTitle">
+ <form method="dialog"><button aria-label="关闭说明"><svg aria-hidden="true"><use href="#i-close"/></svg></button></form>
+ <h2 id="guideTitle">压缩包怎么用？</h2>
+ <h3>只需要一款</h3><p>点游戏下方的「下载 ZIP」，保留压缩格式。点英文编号可以复制，方便填写应用编号。</p>
+ <h3>一次保存本次 13 款</h3><p>点「下载合集」，等页面校验完文件再离开。解压 QK13.zip 一次，里面的 13 个 ZIP 分别对应 13 款游戏。提交时一次选一个。</p>
+ <h3>在 QkPay 提交</h3><p>进入小程序开发者中心，先查已有版本。已有草稿的，请核对后继续提审。新建时可使用建议编号，更新时沿用原编号。请在钱包里核对并签名。</p>
+ <p class="quiet">页面仅提供下载和试玩，不连接钱包。批次按打包时间划分，审核状态请在开发者中心查看。部分联机游戏提供单机压缩包。</p>
+</dialog>
+<div role="status" class="toast" id="toast" hidden></div>
+</body>
+</html>
