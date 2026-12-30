@@ -11,8 +11,17 @@ const notes=[
 ]
 export function nightlife({T,makePerson,ren,S,save,page,close,exit,fx,music,cinema,radio,returnLabel}){
  const $=id=>document.getElementById(id),state=S.story
- let mode='talk',room,balcony,elapsed=0,taps=0,record=0,bpm=112,flash=0,pace=1,paused=false,lastHit=-1,result='',style='',routine='',privateChoice=false
+ let film=null,mode='talk',room,balcony,elapsed=0,taps=0,record=0,bpm=112,flash=0,pace=1,paused=false,lastHit=-1,result='',style='',routine='',privateChoice=false
  const songs={slow:'海风停在两点',radio:'公路尽头'}
+ function reel(ix,speed){
+  if(!ren.flat)return
+  film=document.createElement('video');film.className='reel';film.muted=true;film.playsInline=true;film.loop=ix===1
+  film.poster=ix?'velvet.webp':'suite.webp'
+  film.src='./reel'+ix+'.mp4'
+  film.playbackRate=speed
+  cinema.prepend(film)
+  film.play().catch(()=>{})
+ }
  function open(){
   state.visits=(state.visits||0)+1;save()
   music(state.song||'radio',.28)
@@ -26,6 +35,7 @@ export function nightlife({T,makePerson,ren,S,save,page,close,exit,fx,music,cine
   $('leave').onclick=exit
  }
  function say(art,when,who,words,choices,note=-1){
+  if(film){film.pause();film=null}
   mode='talk';cinema.className='';cinema.innerHTML='<div id="sceneArt" class="'+art+'" style="--art:url(./'+(art==='morning'?'suite':art)+'.webp)"></div>'
   top('♥　'+(state.end||'夜色初遇'))
   const box=document.createElement('article');box.className='dialog'
@@ -50,11 +60,11 @@ export function nightlife({T,makePerson,ren,S,save,page,close,exit,fx,music,cine
    ['《公路尽头》　112 BPM',()=>dance('radio')],['《海风停在两点》　92 BPM',()=>dance('slow')],['坐下聊聊',booth]])
  }
  function dance(song){
-  if(!room)room=makeClub(T,makePerson)
+  if(!room&&!ren.flat)room=makeClub(T,makePerson)
   mode='dance';elapsed=taps=flash=0;lastHit=-1;result=''
   bpm=song==='radio'?112:92;state.song=song;save();music(song,.62,true)
   cinema.className='dancing';cinema.innerHTML='<div id="rhythm"><strong id="score">光环重合时，轻点爱心</strong><button id="beat" aria-label="踩拍">'+icon('heart')+'<i></i></button></div><button id="skip">跳过</button>';top('♫　'+songs[song])
-  $('skip').onclick=booth;$('beat').onpointerdown=e=>{e.preventDefault();tap()}
+  reel(1,bpm/99.313);$('skip').onclick=booth;$('beat').onpointerdown=e=>{e.preventDefault();tap()}
  }
  function tap(){
   if(mode!=='dance')return
@@ -86,11 +96,12 @@ export function nightlife({T,makePerson,ren,S,save,page,close,exit,fx,music,cine
    ['“可以。过来吧。”',()=>embrace(1)],['“可以，我们慢一点。”',()=>embrace(.65)],['“我现在只想牵手。”',stroll]],0)
  }
  function embrace(speed){
-  if(!balcony)balcony=makeBalcony(T,makePerson)
+  if(!balcony&&!ren.flat)balcony=makeBalcony(T,makePerson)
   mode='romance';pace=speed;paused=false;elapsed=0
   routine=speed<1?'slow':'close'
   cinema.className='dancing';cinema.innerHTML='<div id="romance"><div id="subline"></div><div id="seek"><i></i></div><div class="row"><button id="slower"></button><button id="wait">暂停</button><button id="stopScene">停下</button><button id="nextScene">跳过</button></div></div>';top('♡　海风与吻')
-  const sync=()=>{$('slower').textContent=pace<1?'正常速度':'慢一点';$('wait').textContent=paused?'继续':'暂停'}
+  reel(0,pace)
+  const sync=()=>{if(film){film.playbackRate=pace;if(paused)film.pause();else film.play().catch(()=>{})}$('slower').textContent=pace<1?'正常速度':'慢一点';$('wait').textContent=paused?'继续':'暂停'}
   $('slower').onclick=()=>{pace=pace<1?1:.65;if(pace<1)routine='slow';sync()}
   $('wait').onclick=()=>{paused=!paused;sync()};$('stopScene').onclick=stroll;$('nextScene').onclick=kiss;sync()
  }
@@ -149,17 +160,17 @@ export function nightlife({T,makePerson,ren,S,save,page,close,exit,fx,music,cine
    $('beat').firstElementChild.style.transform='scale('+(1+.32*flash)+')'
    $('beat').lastElementChild.style.transform='scale('+(1.9-.9*progress)+')'
    $('beat').lastElementChild.style.opacity=.25+progress*.75
-   room.update(elapsed*bpm/99.313,aspect,flash);ren.render(room.scene,room.camera)
+   if(room){room.update(elapsed*bpm/99.313,aspect,flash);ren.render(room.scene,room.camera)}
   }else if(mode==='romance'){
-   if(!paused)elapsed+=dt*pace
+   if(!paused){if(film&&!film.paused)elapsed=film.currentTime;else elapsed+=dt*pace}
    if(elapsed>14){kiss();return}
    const sub=elapsed<3?'“手给我，好吗？”':elapsed<6?'“嗯，靠近一点。”':elapsed<10?'':'“再陪我听完这一面吧。”'
    if($('subline').textContent!==sub)$('subline').textContent=sub
    $('seek').firstElementChild.style.width=elapsed/14*100+'%'
-   balcony.update(elapsed,aspect);ren.render(balcony.scene,balcony.camera)
+   if(balcony){balcony.update(elapsed,aspect);ren.render(balcony.scene,balcony.camera)}
   }
  }
  function key(code){if(code==='Escape')exit();if(code==='Space'){if(mode==='romance')$('wait').click();else if(mode==='dance')tap()}}
- function stop(){mode='talk';cinema.innerHTML='';cinema.className=''}
+ function stop(){if(film){film.pause();film=null}mode='talk';cinema.innerHTML='';cinema.className=''}
  return {open,frame,key,stop}
 }

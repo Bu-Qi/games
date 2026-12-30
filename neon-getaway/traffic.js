@@ -309,5 +309,5 @@ export function makeTraffic(T,scene,makeCar,makePerson){
     for(const c of traffic)drive(c,p,inCar,parked,dt,t);
     for(const w of walkers)walk(w,p,inCar,t,dt)
   }
-  return {traffic,update,remove}
+  return {traffic,walkers,update,remove}
 }

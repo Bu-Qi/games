@@ -131,3 +131,8 @@ button.primary,.dialog button.primary:not(.icon){background:var(--a);color:var(-
 #sceneArt.kiss{background-position:46% 39%}
 #sceneArt.morning{background-position:50% 42%}
 @media (min-aspect-ratio:4/3){#sceneArt{right:29%}#sceneArt.velvet{background-position:55% 24%}}
+.reel{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 43%;pointer-events:none;background:#0f091e}
+@media(max-aspect-ratio:1/1){.reel{object-fit:contain;background:linear-gradient(#160e2e,#712456 36%,#1a0f2a 67%,#080a1a)}#cinema:has(.reel) #rhythm{bottom:max(7vh,var(--b))}}
+#hud.flat #place{font-size:11px;color:#bffff2}
+#hud.flat #fly{top:34%}
+@media(max-aspect-ratio:1/1){#hud.flat #fly{top:36%}}

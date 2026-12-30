@@ -1,14 +1,15 @@
+import {compatibility} from './compat.js'
 import {makeImpact} from './impact.js'
 import * as T from './three.module.js'
 import {makeCar} from './vehicles.js'
 import {makeCity} from './city.js'
 import {makeSky} from './sky.js'
 import {makePerson} from './people.js'
-import {makeTraffic} from './traffic.js'
+import {makeTraffic} from './traffic.js?v=2'
 import {drawMap,route} from './radar.js'
 import {makeEffects} from './effects.js'
 import {icon} from './icons.js'
-import {nightlife} from './night.js'
+import {nightlife} from './night.js?v=2'
 
 const $=id=>document.getElementById(id), {PI,sin,cos,abs,max,min,hypot,atan2,exp}=Math
 const clamp=(x,l,h)=>max(l,min(h,x)), dst=(a,b)=>hypot(a.x-b.x,a.z-b.z)
@@ -114,14 +115,25 @@ function vehicle(type,color,x,z,a=0){
 function init(){
  if(ready)return true
  if(!ren){
- try{ren=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'})}
- catch{page('WEBGL','无法开启 3D 画面','请用支持 WebGL 的手机浏览器打开游戏。',[['重新载入',()=>location.reload(),'primary']]);return false}
+ const canvas=$('world')
+ let gl=null
+ try{
+  const opt={antialias:true,alpha:false,powerPreference:'high-performance'}
+  gl=canvas.getContext('webgl2',opt)||canvas.getContext('webgl',opt)
+  if(gl)ren=new T.WebGLRenderer({...opt,canvas,context:gl})
+ }catch{}
+ if(!ren){
+  let fallback=canvas
+  if(gl){fallback=canvas.cloneNode(false);canvas.replaceWith(fallback)}
+  ren=compatibility(fallback,()=>({city,t,yaw,car,p,traffic,parked,cops,rivals,hit,move,loot,g:target(),chevrons,slowmo,red,blood:S.blood!==false}))
+  hud.classList.add('flat')
+ }
  }
  scene=new T.Scene();scene.fog=new T.Fog(0xe593aa,72,292)
  cam=new T.PerspectiveCamera(62,1,.075,720);size()
  const sun=new T.DirectionalLight(0xffd8bd,2.45);sun.position.set(40,70,-80)
  scene.add(new T.HemisphereLight(0xffeeff,0x9683a7,2.03),sun)
- sky=makeSky(T,scene);city=makeCity(T,scene);hero=prop(makePerson(T,'hero'),p.x,p.z)
+ sky=ren.flat?()=>{}:makeSky(T,scene);city=makeCity(T,scene);hero=prop(makePerson(T,'hero'),p.x,p.z)
  own=vehicle('sport',S.color,246,114);own.mine=true
  van=vehicle('van',0x37bdae,-86,-126,PI);van.special=true
  for(const [type,x,z,a,i]of [
@@ -241,7 +253,8 @@ function simulate(dt){
     const d=dst(p,enemy),step=d-(enemy.hp?1.1:1.035)
     const x=p.x-sin(p.a)*step,z=p.z-cos(p.a)*step
     if(!wall(x,z,.48)){p.x=x;p.z=z}
-    impact.trigger(p,enemy,!enemy.hp);hit=.245
+    if(ren.flat)ren.strike(p,enemy,!enemy.hp,S.blood!==false);else impact.trigger(p,enemy,!enemy.hp)
+    hit=.245
     if(!enemy.hp&&S.blood!==false)slowmo=.86
     if(!enemy.hp){enemy.fall=.68;toast('击倒一名打手',1.1)}
    }
@@ -255,7 +268,7 @@ function simulate(dt){
 }
 function follow(dt){
  const ar=cam.aspect,zoom=ar<1?1.13:1
- if(car&&!drag&&!look){yaw+=delta(yaw,p.a)*(1-exp(-dt*6));lift*=exp(-dt*4)}
+ if(car&&!drag&&!look){yaw+=delta(yaw,p.a)*(1-exp(-dt*(ren.flat?8.5:6)));lift*=exp(-dt*4)}
  const length=(car?7.3+abs(p.v)*.022:4.35)*zoom
  let d=length
  for(let i=.55;i<length;i+=.36)if(wall(p.x+sin(yaw)*i,p.z+cos(yaw)*i,.27)){d=max(.52,i-.28);break}
@@ -483,7 +496,7 @@ function markers(){
 function paintMap(canvas,big=false){
  drawMap(canvas,{big,player:p,cameraYaw:yaw,blocks:city.blocks,cars:parked,cops:cops.filter(c=>c.active),target:target(),loot,rivals:foes()})
 }
-function navigate(point){waypoint=point;close();toast('导航至'+point.name)}
+function navigate(point){waypoint=point;close();updateUI();toast('导航至'+point.name)}
 function map(){
  page('FLOAT BAY   /   GPS','浮光湾地图','轻点地图设置路线 · 绿点是现金包',[
   ['绯绒夜店　♡',()=>navigate(club),'rose'],['漂移车行',()=>navigate(garage)],['月升酒店',()=>navigate(hotel)],['西港仓库',()=>navigate(dock)],
@@ -533,7 +546,7 @@ function recall(){
  close();toast('私人跑车已就位')
 }
 function pause(){
- page('PAUSE   /   浮光湾','暂停',fmt(S.money)+'　·　现金包 '+S.found.length+'/12　·　主线 '+S.done+'/5',[
+ page(ren.flat?'浮光湾    /    俯视兼容模式':'PAUSE   /   浮光湾','暂停',fmt(S.money)+'　·　现金包 '+S.found.length+'/12　·　主线 '+S.done+'/5',[
  ['继续游戏',play,'primary'],['操作说明',()=>page('HOW TO PLAY','操作说明','驾驶时按左右方向转弯，长按油门加速，刹停后继续按刹车可倒车。降速后点下车，靠近其他车辆再点上车。<br><br>步行时用左摇杆移动，滑动空白区域转动镜头。近身按住出拳。点击左上角地图导航，右上角手机接任务或去夜店。<br><br>键盘可用 WASD、F 上下车、空格出拳、Q 氮气、M 地图、E 互动、P 手机。',[['返回',pause]])],
  ['音乐和音效<b>'+(S.sound?'开':'关')+'</b>',()=>{sound(true);pause()}],
  ['血迹与击倒特写<b>'+(S.blood===false?'关':'开')+'</b>',()=>{S.blood=S.blood===false;save();pause()}],
@@ -567,7 +580,7 @@ function updateUI(){
  val('stars',contact>.5?'被捕 '+(4.5-contact).toFixed(1)+'s':'★'.repeat(heat))
  $('speed').firstElementChild.textContent=Math.round(abs(p.v)*3.6);$('speed').style.setProperty('--tank',(tank*100)+'%')
  $('boost').style.opacity=tank>.34?1:.46
- val('place',p.x>200?'棕榈海岸':p.z < -115?'西港码头':p.x< -100&&p.z>62?'绯绒街':p.z>102?'南环大道':'金棕榈区')
+ val('place',ren.flat?'俯视模式':p.x>200?'棕榈海岸':p.z < -115?'西港码头':p.x< -100&&p.z>62?'绯绒街':p.z>102?'南环大道':'金棕榈区')
  const g=target(),h=headline()
  val('quest',heat?'通缉 '+heat+' 星　·　'+(contact>.5?'尽快离开':'脱身 '+Math.ceil(evade)+'s'):waypoint?'导航中':job?.arena?'街头擂台':job?'0'+(job.id+1)+'　'+jobs[job.id][0]:'浮光湾 · 自由探索')
  val('target',!g?'点击接取地下委托':h)
