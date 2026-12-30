@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#081822">
 <title>微观实验室 · 自由 3D 化学实验台</title>
 <link rel="icon" href="flask.svg"><link rel="preload" as="image" href="free/labroom.webp">
-<link rel="stylesheet" href="free/studio.css">
+<link rel="stylesheet" href="free/studio.css"><link rel="stylesheet" href="free/station.css"><link rel="stylesheet" href="free/spectra.css">
 </head>
 <body>
 <main id="studio">
@@ -13,7 +13,7 @@
     <button class="identity" data-do="help"><img src="flask.svg" alt="">微观实验室<span>3D</span></button>
     <nav>
       <button data-do="home" class="here"><i data-id="flask"></i>自由实验</button>
-      <button data-do="ideas"><i data-id="bulb"></i>灵感库</button>
+      <button data-do="ideas"><i data-id="bulb"></i>路线库</button>
       <button data-do="log"><i data-id="journal"></i><span>实验</span>记录</button>
       <a href="classic.html"><i data-id="grid"></i>经典关卡</a>
     </nav>
@@ -42,6 +42,12 @@
         <button data-do="inspect"><i data-id="scope"></i>分析</button>
       </div>
     </section>
+    <div id="labsteps">
+      <button data-do="station" data-id="route"><i data-id="path"></i>路线</button>
+      <button data-do="station" data-id="process"><i data-id="funnel"></i>后处理</button>
+      <button data-do="station" data-id="product"><i data-id="vial"></i>产物</button>
+      <button data-do="station" data-id="spectrum"><i data-id="trace"></i>谱图</button>
+    </div>
     <div id="cam">
       <button data-do="fit" aria-label="显示全台" title="显示全台"><i data-id="fit"></i></button>
       <button data-do="focus" aria-label="聚焦所选仪器" title="聚焦所选仪器"><i data-id="focus"></i></button>
@@ -64,7 +70,10 @@
 <dialog id="sheet"><div id="inside"></div></dialog>
 <div id="alert" role="status"></div>
 <script src="bottles.js"></script><script src="sound.js"></script>
-<script src="free/inorganic.js"></script><script src="free/organic.js"></script>
+<script src="free/inorganic.js"></script><script src="free/organic.js?v=3.0"></script>
 <script src="free/three.min.js"></script><script src="free/apparatus.js"></script>
-<script src="free/scene.js"></script><script src="free/desk.js"></script><script src="free/studio.js"></script>
+<script src="free/scene.js?v=3.0"></script><script src="free/desk.js"></script><script src="free/ambient.js"></script>
+<script src="free/pathways.js"></script><script src="free/workup.js"></script>
+<script src="free/samples.js"></script><script src="free/spectra.js"></script>
+<script src="free/station.js"></script><script src="free/studio.js?v=3.0"></script>
 </body></html>

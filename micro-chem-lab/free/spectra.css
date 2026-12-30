@@ -1,0 +1,24 @@
+.spec-panel{font-size:14px;line-height:1.5}
+.spec-modes,.spec-zoom,.spec-caption{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.spec-modes button,.spec-zoom button{color:#c6dbe4;border:1px solid var(--line);background:#102632;border-radius:10px;min-height:40px;flex:1;font-size:14px}
+.spec-modes [aria-pressed=true],.spec-readings [aria-pressed=true]{background:#55eaca13;color:var(--sea);border-color:#5ce2c594}
+.spec-target{font-size:15px;margin:10px 0}
+.spec-frame{background:#041922;border:1px solid var(--line);border-radius:14px;padding:10px 0 9px}
+.spec-caption,.spec-zoom{font-size:12px;color:#a6c2d0;padding:0 11px}
+.spec-caption strong{color:#82e7d2;font-weight:500}
+.spec-graph{margin:5px auto 9px;cursor:crosshair;max-width:600px}
+.spec-graph svg{display:block;width:100%;height:auto}
+.spec-zoom button{min-height:33px;flex:none;padding:0 10px;white-space:nowrap;font-size:12px}
+.spec-zoom button:first-of-type{margin-left:auto}
+.spec-focus{margin:12px 0;font-size:13px}
+.spec-focus b{display:block;font-size:15px;color:#ffcf83}
+.spec-focus span,.spec-readings small,.spec-exclude{font-size:12px;color:#b3cfdc}
+.spec-readings{position:relative;max-height:177px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid var(--line);border-radius:12px}
+.spec-readings button{display:grid;grid-template-columns:56px minmax(0,1fr) 18px;gap:9px;justify-items:start;text-align:left;width:100%;padding:8px 10px;font-size:14px;line-height:1.45}
+.spec-readings button+button{border-top:1px solid var(--line)}
+.spec-readings small{display:block}
+.spec-readings button strong{font-size:15px;color:var(--sea);font-weight:500}
+.spec-readings button span:last-child{font-size:18px;color:var(--soft)}
+.spec-refs{margin-top:12px;color:var(--soft)}
+.spec-refs summary{cursor:pointer;padding:8px 0;color:var(--sea);font-size:13px}
+@media(max-width:550px){.spec-target{font-size:16px}.spec-zoom{font-size:11px;gap:5px}.spec-zoom button{font-size:11px;padding:0 8px}.spec-readings button{font-size:13px}.spec-readings{max-height:157px}}

@@ -1,0 +1,97 @@
+#labsteps{z-index:2;top:clamp(14px,3.1vh,38px);left:50%;transform:translateX(-50%);display:flex;align-items:stretch;padding:4px;border:1px solid #c2f1ff30;background:#071d2bd9;backdrop-filter:blur(14px);border-radius:16px}
+#labsteps button{border-radius:11px;white-space:nowrap;gap:7px;height:39px;padding:0 clamp(10px,1.22vw,24px);font-size:14px}
+#labsteps svg.ic,.cell.operation svg.ic{color:#6deacf}
+#labsteps [data-id=process]{color:var(--sea);background:#60f8ce13}
+#labsteps button:hover{background:#60f8ce1d;color:var(--sea)}
+@media(max-width:1180px){
+ #labsteps button{font-size:13px;padding:0 9px;gap:4px}
+ #readings{gap:10px}#readings div+div{padding-left:10px}
+ #readings b{font-size:15px}
+ #readings small{font-size:11px}
+}
+@media(max-width:1000px) and (orientation:landscape), (max-width:1000px) and (min-width:851px){
+ #labsteps svg{display:none}
+ #labsteps button{font-size:12px;padding:0 10px}
+ #readings svg{display:none}
+}
+@media(orientation:portrait) and (max-width:850px){
+ #labsteps{left:var(--pad);transform:none;top:81px;height:38px;padding:3px;border-radius:12px}
+ #labsteps button{padding:0 8px;gap:4px;border-radius:9px;font-size:12px;height:100%}
+ #labsteps svg.ic{width:15px;height:15px}
+ #name .aux{max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(orientation:portrait) and (max-width:415px){
+ #labsteps button{padding:0 6px;gap:3px}
+}
+@media(orientation:portrait) and (max-width:367px){
+ #labsteps svg.ic{display:none}#labsteps button{padding:0 8px}
+}
+@media(orientation:portrait) and (max-height:685px){#labsteps{top:63px;height:36px}#readings div+div{padding-left:0}#stage #cam{top:76px}}
+@media(orientation:landscape) and (max-height:628px){
+ #labsteps{top:5px;padding:2px;border-radius:11px}
+ #labsteps button{padding:0 8px;font-size:11px;height:26px}
+ #readings b{font-size:12px}#readings small{font-size:10px}
+ #name>p{max-width:25vw}
+}
+@media(orientation:landscape) and (max-width:665px){
+ #labsteps button{font-size:10px;padding:0 6px}#readings{gap:4px}#readings div+div{padding-left:4px}
+ #name>button{font-size:14px}#readings small{display:none}#readings .ph small{display:block}
+}
+#inside .station-tabs,#inside .samples-nav,.before{display:flex;gap:5px;overflow:auto;scrollbar-width:none;align-items:stretch;margin-bottom:12px}
+.station-tabs,.before{background:#061923b5;border-radius:13px;padding:4px}
+.station-tabs button,.before button,.samples-nav button{flex:1;min-height:37px;white-space:nowrap;border:1px solid transparent;border-radius:10px;color:#c3d8e6;font-size:14px}
+.station-tabs button.on,.before button.on,.samples-nav button.on{background:#55eaca16;border-color:#5ce2c57d;color:var(--sea)}
+.samples-nav button{flex:0 0 auto;padding:4px 11px;min-height:32px;border-color:var(--line);font-size:12px}
+.station-alert{padding:10px 12px;background:#104041;border-left:3px solid var(--sea);border-radius:8px;margin:8px 0 12px;color:#acfbe7;font-size:13px;line-height:1.6}
+.principle{margin:14px 0;padding:14px 15px 10px;background:linear-gradient(135deg,#16444b,#0d2e3d);border-radius:15px;border:1px solid #50efd333}
+.principle small,.metrics small,.specimen small{color:#9fd6dc;font-size:12px;display:block}
+#inside .principle p{font-size:14px;color:#d7e8ee;line-height:1.75;margin:7px 0}
+.recipe,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.recipe>div{background:#112b3b;padding:9px 10px;border-radius:10px;font-size:13px;line-height:1.5;display:flex;align-items:center;gap:8px}
+.recipe em{display:grid;place-items:center;border-radius:7px;font-size:12px;background:#ffffff0c;border:1px solid #a0eaff29;font-style:normal;color:#aadddf;width:24px;height:24px;flex-shrink:0}
+.recipe .done em{color:#061822;background:var(--sea)}
+.recipe .now{border:1px solid #5ce2c57d;color:var(--sea)}
+.route-line{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;margin:13px 0}
+.route-line b{font-size:12px;background:#89cfe510;color:#d3eef7;border-radius:7px;padding:4px 8px;font-weight:500}
+.route-line span{color:var(--sea)}
+.methods{margin:14px 0;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:#0a2130}
+.methods summary{cursor:pointer;color:#bfedee}.methods ol{padding-left:20px;color:#bddbeb}
+.specimen{padding:12px 18px;display:flex;align-items:center;gap:20px;background:radial-gradient(circle at 45px 46%,#22616c,#0e3340 32%,#0c2435 91%);border:1px solid #92e6ee30;border-radius:16px;margin:12px 0}
+.sample-vial{height:110px;width:64px;flex:none;filter:drop-shadow(0 3px 7px #02192080)}
+.specimen strong,.specimen span{display:block}.specimen strong{font-size:21px;line-height:1.5;color:white;margin:3px 0}.specimen span{font-size:13px;margin-bottom:4px;color:#d1e6f4}
+.cell.operation{width:100%;gap:4px}
+.cell.operation:disabled{opacity:.75}
+.cell.operation span{font-size:12px;color:#f4c795;text-align:left}
+.cell.operation small{font-size:13px;color:#b9d4e4}.cell.operation.on small{color:#d2ecee}
+.cell.operation.on{position:relative;padding-right:46px}
+.cell.operation.on:after{content:'→';position:absolute;font-size:23px;font-weight:500;right:15px;top:50%;transform:translateY(-50%);color:var(--sea)}
+.metrics>div{background:#07303a;border:1px solid #7fedda20;border-radius:12px;padding:10px 14px}
+.metrics b{color:#ecfffd;font-weight:650;font-size:19px}
+#substance{font-size:15px}
+#pattern{margin-top:12px}
+@media(max-width:550px){
+ .station-tabs button{font-size:13px;min-height:35px}
+ #inside .head{margin-bottom:10px}
+ .station-tabs{gap:3px}.metrics b{font-size:16px}
+ .recipe>div{padding:8px 6px;font-size:12px;gap:5px}
+ .recipe em{height:19px;width:19px;font-size:10px}
+ .specimen{padding:10px 12px;gap:15px}.sample-vial{height:94px;width:54px}.specimen strong{font-size:18px}
+ .cell.operation small{font-size:12px}
+ #inside .principle p{font-size:13px}
+ .principle{padding:10px 11px}
+ .specimen small{font-size:11px}
+ #inside .row .primary,#inside .row .btn{font-size:13px;padding:0 4px}
+}
+
+#inside[data-page=idea]>.row{position:sticky;bottom:0;padding:9px 0;background:#0c212df7;border-top:1px solid var(--line);margin:15px 0 0}
+#inside[data-page=idea]>.row>.btn{background:#142f40}
+@media(orientation:portrait) and (max-width:850px){
+ #readings{gap:2px}#readings div+div{padding-left:0}
+ #labsteps{top:86px}
+ #stage #cam{top:88px}
+}
+@media(orientation:portrait) and (max-height:685px){
+ #labsteps{top:67px}#stage #cam{top:76px}
+}
+#inside details.math{font-size:12px;line-height:1.6;margin:9px 0;color:#b6cfdb}
+.math summary{cursor:pointer;color:#8ae1cf}

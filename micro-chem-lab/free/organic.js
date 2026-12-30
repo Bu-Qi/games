@@ -358,5 +358,5 @@ function fromAqueous(s){
   add(out.n,'water',Math.max(0,waterVolume)/water.v);
   return out;
 }
-globalThis.Org={items,create,fromAqueous,act,view,split,merge,examples,refs,limits};
+globalThis.Org={species,phases,volume,items,create,fromAqueous,act,view,split,merge,examples,refs,limits};
 })();

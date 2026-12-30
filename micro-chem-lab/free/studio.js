@@ -2,6 +2,10 @@
 'use strict';
 const $=s=>document.querySelector(s),go=name=>$('[data-go="'+name+'"]');
 const shapes={
+ path:'M7 5h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h10M14 16l3 3-3 3M7 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+ funnel:'M3 4h18l-7 9v6l-4 2v-8zM7 9h10',
+ vial:'M7 3h10v4H7zM8 7v3l-2 2v7q0 2 2 2h8q2 0 2-2v-7l-2-2V7M6 14h12',
+ trace:'M2 18h3l1-6 1 6h3l1-14 1 14h3l1-8 1 8h5',
  flask:'M8 3h8M9 3v7L3 20q-.5 1 1 1h16q1.5 0 1-1l-6-10V3M6.5 15q3-2 5.5 0t5.5 0M12 8h2',
  grid:'M4 3h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V4q0-1 1-1Zm11 0h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1V4q0-1 1-1ZM4 14h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1v-5q0-1 1-1Zm11 0h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1v-5q0-1 1-1Z',
  book:'M12 6Q8 3 2 5v15q5-2 10 1 5-3 10-1V5q-6-2-10 1v15M5 9h3.5M15.5 9H19',
@@ -46,16 +50,16 @@ const formulas=eqs=>eqs?.length?'<div class="formula">'+eqs.map(html).join('<br>
 const {catalog,kinds,gear,top,active,get,getSys,view,description,ideas,fmt}=Desk;
 const current=()=>active(d);
 const dose=$('#dose'),modal=$('#sheet'),panel=$('#inside');
-let toast,lastNote='',chosen='naoh',group='',system='all',scene,persistent=true,muted=false,selectedIdea=-1;
+let toast,lastNote='',chosen='naoh',group='',system='all',scene,persistent=true,muted=false,background=.55,foleyOn=true;
 const KEY='micro.chem.free3d.1',savedkey=KEY+'.boxes';
 let d,boxes=[],quick=['naoh','hcl','cuso4','water','fe','na2co3','o_acetic','o_ethanol','o_cat','o_brine'];
 try{
- const backup=JSON.parse(localStorage.getItem(KEY));if(backup?.d&&active(backup.d)){d=backup.d;muted=backup.muted;quick=backup.quick.filter(get);chosen=quick.includes(backup.chosen)?backup.chosen:quick[0]}
+ const backup=JSON.parse(localStorage.getItem(KEY));if(backup?.d&&active(backup.d)){d=backup.d;muted=backup.muted;background=backup.background??.55;foleyOn=backup.foleyOn??true;quick=backup.quick.filter(get);chosen=quick.includes(backup.chosen)?backup.chosen:quick[0]}
  boxes=JSON.parse(localStorage.getItem(savedkey))||[]
 }catch(e){persistent=false}
 d=d||Desk.fresh();
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify({d,muted,quick,chosen}))}catch(e){persistent=false}
+ try{localStorage.setItem(KEY,JSON.stringify({d,muted,quick,chosen,background,foleyOn}))}catch(e){persistent=false}
 }
 function notify(t){
  if(modal.open){const n=$('#warn');n.textContent=t;n.scrollIntoView({block:'nearest'});return}
@@ -88,7 +92,7 @@ function measure(){
 }
 function nameCard(){
  const a=current(),v=view(a);
- $('#name').innerHTML='<button data-do="switch"><b>'+d.cur+'</b>'+kinds[a.kind][0]+icon('chev')+'</button><p><i class="swatch" style="background:'+(v.precip?v.precipColor:v.color)+'"></i>'+html(v.label)+' · '+fmt(v.vol)+' mL</p><div class="aux">'+(a.gear.map(id=>gear[id][0]).join(' / ')||'未安装附件')+'</div>';
+ $('#name').innerHTML='<button data-do="switch"><b>'+d.cur+'</b>'+kinds[a.kind][0]+icon('chev')+'</button><p><i class="swatch" style="background:'+(v.precip?v.precipColor:v.color)+'"></i>'+html(Workup.state(a).role||v.label)+(Workup.state(a).dry&&Workup.state(a).filtered?'':' · '+fmt(v.vol)+' mL')+'</p><div class="aux">'+(a.gear.map(id=>gear[id][0]).join(' / ')||'未安装附件')+'</div>';
  const value=(k,val,i)=>'<div class="'+(i?'':'ph')+'">'+(i?icon(i):'')+'<small>'+k+'</small><b>'+val+'</b></div>';
  $('#readings').innerHTML=value('温度',v.temp+' °C','temp')+value('容量',v.capacity+' mL','drop')+(v.ph!=null?value('pH',(+v.ph).toFixed(2)):'');
  find('undo').disabled=!d.history.length;find('sound').innerHTML=icon(muted?'mute':'sound');
@@ -97,7 +101,7 @@ function nameCard(){
  measure()
 }
 function render(mode){
- scene.update(d.parts.map(a=>({...a,title:kinds[a.kind][0],v:view(a)})),d.cur,mode);nameCard();save()
+ scene.update(d.parts.map(a=>({...a,title:kinds[a.kind][0],v:view(a)})),d.cur,mode);Ambient.update(current());nameCard();save()
 }
 function choose(id){
  if(!d.parts.some(a=>a.id===id))return;
@@ -106,10 +110,11 @@ function choose(id){
  render()
 }
 function commit(fn,mode){
- const {d:next,res}=Desk.transaction(d,fn);
+ const {d:next,res}=Desk.transaction(d,x=>{const result=fn(x);Samples.record(d,x,result);return result});
  d=next;if(modal.open)modal.close();
  lastNote=res.message||res.desc;
  $('#alert').classList.remove('show');render(mode);
+ Ambient.update(current(),['dry','distill'].includes(res.process)?res.process:res.effect);
  if(res.effect){scene.fx(res.effect,res.fx);let name=res.effect;
  if(name==='bubbles')Foley.play(name);
  else if(res.fx){const r=res.fx;Foley.play(r.kind==='metal'?'metal':r.unit==='滴'||(+dose.value<1)?'drop':'pour')}
@@ -170,44 +175,21 @@ function inspect(){
  const a=current(),v=view(a);
  const rows=d.log.slice().reverse(),cut=rows.findIndex(t=>t.desc.startsWith('准备台面')||t.desc==='重新布置台面'||(t.id===a.id&&(t.desc.startsWith('新增')||t.desc==='清洗容器')));
  const last=rows.slice(0,cut<0?rows.length:cut).find(t=>t.id===a.id&&t.equations?.length);
- open('inspect','分析 · '+description(a),'scope','<p class="lead">'+v.label+' · '+fmt(v.vol)+' mL · '+v.temp+' °C</p>'+
+ open('inspect','分析 · '+description(a),'scope','<div class="row">'+btn('station','后处理',false,'process')+btn('station','产物',false,'product')+btn('station','核磁与红外',true,'spectrum')+'</div><p class="lead">'+v.label+' · '+fmt(v.vol)+' mL · '+v.temp+' °C</p>'+
  (v.ph!=null?pair('pH（25 °C 近似）',v.ph):'')+v.stats.map(q=>pair(q.label,q.value)).join('')+
  (last?'<h3>本容器最近的反应</h3>'+formulas(last.equations):'')+
  '<h3>模拟组成</h3>'+(v.contents.length?v.contents.map(q=>pair(q.name,q.value)).join(''):'<p>当前容器为空。</p>')+
  '<p class="fine">仅列模型跟踪的物种。不同离子、非水或多相体系不一定有可靠的 pH 估计。</p><div class="row">'+btn('limits','计算范围')+btn('log','实验记录',true)+'</div>')
 }
 function menu(){
- open('menu','实验室菜单','more','<div class="grid">'+cell('manage','','管理台面','清洗、收起或重置','clean')+cell('storage','','实验存档','保存和恢复整张台面','journal')+cell('help','','操作说明','镜头和实验技巧','info')+cell('limits','','模拟范围','模型说明与参考资料','book')+cell('sound','',muted?'打开音效':'关闭音效','实验拟音',muted?'mute':'sound')+(document.fullscreenEnabled?cell('full','',document.fullscreenElement?'退出全屏':'进入全屏','全屏显示','full'):'')+'</div><a class="btn" href="classic.html">返回经典七关</a>')
+ open('menu','实验室菜单','more','<div class="grid">'+cell('manage','','管理台面','清洗、收起或重置','clean')+cell('storage','','实验存档','保存和恢复整张台面','journal')+cell('help','','操作说明','镜头和实验技巧','info')+cell('limits','','模拟范围','模型说明与参考资料','book')+cell('audio','','声音设置','环境声、设备与操作音效','sound')+cell('collection','','样品柜','留样与谱图','vial')+cell('ideas','','实验路线库','原理、操作与预期状态','path')+(document.fullscreenEnabled?cell('full','',document.fullscreenElement?'退出全屏':'进入全屏','全屏显示','full'):'')+'</div><a class="btn" href="classic.html">返回经典七关</a>')
 }
 function manage(){
  const a=current();
  open('manage','管理 · '+description(a),'clean','<p class="lead">'+view(a).label+' · '+fmt(view(a).vol)+' mL</p><div class="grid">'+cell('wash','','清洗容器','清空所选容器，保留附件','drop')+cell('remove','','收起仪器','从台面移除所选容器','clean')+cell('blank','','空白台面','从一只空烧杯开始','beaker')+cell('reset','','初始台面','恢复默认三件仪器','reset')+'</div><p class="fine">以上操作可以撤销。开始新台面前，可将当前布置另存。</p>'+btn('storage','保存和读取实验'))
 }
 function help(){
- open('help','自由实验室','info','<p class="lead">台面能同时放八件容器，点击左上角名称可以切换。</p><h3>控制视角</h3><p>点选仪器，拖动仪器改变位置。在空白处滑动旋转，双指或滚轮缩放。双击仪器单独观察，点取景框恢复全景。</p><h3>配制与观察</h3><p>打开试剂柜，选择试剂，调节用量后加入。点击用量数字可直接输入，装上滴定管后可单滴加入。滑动底部瓶架可以切换常用试剂。选中容器后，点击分析查看物质组成和反应式。</p><h3>自己组装</h3><p>选玻璃仪器后，在组装中添加附件。恒温台和回流冷凝器可以同时装在烧瓶上。接收端装漏斗即可过滤，分液时先把样品转入分液漏斗并静置。</p><h3>开始新的实验</h3><p>点击管理可从空台面开始。在灵感库可以选择配好的起始装置，接下来仍可自由加料和拆装。</p><p class="fine">仅供教学模拟。游戏中的用量、操作顺序、温控和仪器简图不能用作现实实验规程。</p>'+btn('ideas','探索实验灵感',true))
-}
-function library(){
- open('ideas','实验灵感 · '+ideas.length+' 组','bulb','<p>选一个起点，随时更改试剂、用量或装置。也可以直接在台面自由组合。</p>'+
- [Inorg,Org].map((m,i)=>'<h3>'+(i?'有机合成':'无机与分析化学')+'</h3><div class="grid">'+m.examples.map(e=>cell('idea',ideas.indexOf(e),e.name,e.desc,'',d.idea===ideas.indexOf(e))).join('')+'</div>').join(''),true)
-}
-function idea(n){
- const e=ideas[n];
- open('idea',e.name,'bulb','<p class="lead">'+e.desc+'</p>'+
- '<p class="fine">以下是游戏里的参考操作。准备台面只放置仪器和首份试剂，原台面可以撤销恢复。</p>'+
- e.steps.map((a,j)=>'<div class="pair"><span>'+(j+1)+'</span><b>'+html(a.type==='add'?get(a.id).name+' '+a.amount+' '+get(a.id).unit:a.type==='stir'?'搅拌':a.type==='wait'?'静置':a.type==='cool'?'冷却至 25 °C':'控温 '+a.temp+' °C'+(a.reflux?' · 回流':''))+'</b></div>').join('')+
- '<div class="row">'+btn('ideas','灵感库')+btn('startIdea',d.idea===n?'重新准备':'准备台面',true,n)+'</div>'+(d.idea===n?btn('close','继续当前实验'):''))
-}
-function startIdea(n){
- const e=ideas[n],ids=e.steps.filter(a=>a.type==='add').map(a=>a.id);
- let organic=getSys(ids[0])==='o',hot=e.steps.some(a=>a.type==='heat');
- commit(x=>{
-   x.parts=[];x.idea=n;
-   const a=Desk.add(x,organic?'round':'beaker',hot?(organic?['heater','condenser']:['heater']):ids.includes('pp')?['burette']:[]);
-   const r=Desk.dose(a,ids[0],e.steps[0].amount);
-   r.message=e.name+' · 已加入首份'+get(ids[0]).name+'，点击这里查看参考操作。';
-   r.desc='准备台面 · '+r.desc;r.effect='';return r
- },'reset');
- quick=[...new Set([...ids.slice(1),...ids,...quick])].slice(0,12);shelf(ids[1]||ids[0],e.steps[1]?.amount)
+ open('help','自由实验室','info','<p class="lead">台面能同时放八件容器，点击左上角名称可以切换。</p><h3>控制视角</h3><p>点选仪器，拖动仪器改变位置。在空白处滑动旋转，双指或滚轮缩放。双击仪器单独观察，点取景框恢复全景。</p><h3>配制与观察</h3><p>打开试剂柜，选择试剂，调节用量后加入。点击用量数字可直接输入，装上滴定管后可单滴加入。滑动底部瓶架可以切换常用试剂。选中容器后，点击分析查看物质组成和反应式。</p><h3>自己组装</h3><p>选玻璃仪器后，在组装中添加附件。恒温台和回流冷凝器可以同时装在烧瓶上。接收端装漏斗即可过滤，分液时先把样品转入分液漏斗并静置。</p><h3>开始新的实验</h3><p>点击管理可从空台面开始。在路线库可从第一步入手或模拟整段反应。点「路线」查看原理并逐步推进，手动改动则转为自由操作。</p><h3>后处理与留样</h3><p>选择「后处理」，根据样品分离、洗涤、干燥或分馏。副份可单独选择。点「产物」跟踪组分并保存样品，点「谱图」对比前后。谱图为教学模拟，不能据此鉴别真实样品。</p><p class="fine">仅供教学模拟。游戏中的用量、操作顺序、温控和仪器简图不能用作现实实验规程。</p>'+btn('ideas','查看实验路线',true))
 }
 function log(){
  open('log','实验记录','journal',(d.idea!=null?btn('idea','查看参考操作 · '+ideas[d.idea].name,true,d.idea):'')+
@@ -224,7 +206,26 @@ function enter(){
  }
  commit(x=>Desk.dose(active(x),chosen,+dose.value))
 }
+function soundConfig(){
+ Foley.mute(muted||!foleyOn);
+ Ambient.configure({enabled:!muted,volume:background});
+ if(!muted){Ambient.unlock();if(foleyOn)Foley.unlock()}
+ nameCard();save()
+}
+function audioOptions(){
+ open('audio','声音设置','sound', '<p class="lead">实验室环境与设备</p><p>通风声、水流与玻璃轻响会循环播放。回流、搅拌和加热会带来相应的设备声。</p>'+
+ '<div class="split">背景音量<b id="bgPercent">'+Math.round(background*100)+'%</b></div><input type="range" min="0" max="100" value="'+Math.round(background*100)+'" aria-label="背景音量" id="bgVolume">'+
+ '<div class="row">'+btn('sound',muted?'解除静音':'全部静音')+btn('foley',foleyOn?'关闭操作音效':'开启操作音效')+'</div>'+fineAudio()+btn('close','完成',true));
+ const slider=$('#bgVolume');
+ slider.style.setProperty('--pct',slider.value+'%');
+ slider.oninput=()=>{background=+slider.value/100;slider.style.setProperty('--pct',slider.value+'%');$('#bgPercent').textContent=slider.value+'%';soundConfig()}
+}
+function fineAudio(){return '<p class="fine">'+(muted?'当前全部静音，解除静音后生效。':'将背景音量调至 0 可只保留加料、移液等操作音效。')+'</p>'}
+const station=Station.create({state:()=>d,open,btn,cell,html,icon,pair,formulas,commit,choose,notify,fit:()=>scene.fit(false),stock:(ids,qty)=>{
+ quick=[...new Set([...ids.slice(1),...ids,...quick])].slice(0,12);shelf(ids[1]||ids[0],qty)
+}});
 function run(k,id){
+ if(station.run(k,id))return;
  const a=current();
  switch(k){
  case 'close':modal.close();break;
@@ -282,14 +283,14 @@ function run(k,id){
   commit(x=>{const old=x.cur;x.parts=x.parts.filter(q=>q.id!==old);x.cur=x.parts[0].id;return {desc:'收起 '+old+' 号',message:'容器已收起，可撤销。'}},'reset');break;
  case 'manage':manage();break;
  case 'menu':menu();break;
- case 'sound':muted=!muted;Foley.mute(muted);if(!muted){Foley.unlock();Foley.play('drop')}nameCard();save();if(modal.open)menu();break;
+ case 'sound':muted=!muted;soundConfig();if(!muted)Foley.play('drop');if(modal.open)audioOptions();break;
+ case 'audio':audioOptions();break;
+ case 'foley':foleyOn=!foleyOn;soundConfig();audioOptions();break;
  case 'full':modal.close();(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('当前设备无法进入全屏'));break;
  case 'home':case 'fit':scene.fit(false);break;
  case 'focus':scene.fit(true);break;
  case 'help':help();break;
- case 'ideas':library();break;
- case 'idea':idea(+id);break;
- case 'startIdea':startIdea(+id);break;
+
  case 'log':log();break;
  case 'storage':storage();break;
  case 'save':{
@@ -301,14 +302,18 @@ function run(k,id){
  case 'delete':boxes.splice(+id,1);localStorage.setItem(savedkey,JSON.stringify(boxes));storage();break;
  case 'load':open('confirm','恢复已存台面？','journal','<p>当前台面和记录将被替换。可以先取消并另存当前实验。</p><div class="row">'+btn('storage','取消')+btn('restore','恢复',true,id)+'</div>');break;
  case 'restore':d=Desk.clone(boxes[+id].d);modal.close();lastNote='已恢复存档。';render('reset');break;
- case 'limits':open('limits','模拟范围与资料','book','<p class="lead">计算采用教学近似，不能据此判断现实操作的安全性。</p>'+[Inorg,Org].map((m,i)=>'<h3>'+(i?'有机合成':'无机与分析化学')+'</h3><p>'+html(m.limits)+'</p>'+m.refs.map(r=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+html(r.url)+'">'+html(r.name)+' ↗</a>').join('')).join('')+btn('close','返回台面'));break;
+ case 'limits':open('limits','模拟范围与资料','book','<p class="lead">计算采用教学近似，不能据此判断现实操作的安全性。</p>'+[Inorg,Org,Workup,{limits:'路线与谱图采用教学近似。可展开谱图下方的说明查看各谱的适用范围。',refs:[
+ {name:'LibreTexts · 费歇尔酯化机理',url:'https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_(Morsch_et_al.)/21%253A_Carboxylic_Acid_Derivatives-_Nucleophilic_Acyl_Substitution_Reactions/21.03%253A_Nucleophilic_Acyl_Substitution_Reactions_of_Carboxylic_Acids'},
+ {name:'加州州立大学 · 酯的合成与分离',url:'https://www.csub.edu/chemistry/_files/Lab12_Ester.pdf'},
+ {name:'威斯康星大学 · 滤饼洗涤',url:'https://www2.chem.wisc.edu/deptfiles/genchem/lab/labdocs/modules/gravfilt/gravfiltwash.htm'}
+ ]}].map((m,i)=>'<h3>'+['无机与分析化学','有机合成','后处理','实验路线与谱图'][i]+'</h3><p>'+html(m.limits)+'</p>'+m.refs.map(r=>'<a class="source" target="_blank" rel="noopener noreferrer" href="'+html(r.url)+'">'+html(r.name)+' ↗</a>').join('')).join('')+btn('close','返回台面'));break;
  }
 }
 document.querySelectorAll('[data-id]').forEach(el=>{if(el.tagName==='I')el.outerHTML=icon(el.dataset.id)});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(!b||b.disabled)return;
  try{
-   if(!muted){Foley.unlock();Foley.play('click')}
+   if(!muted){Ambient.unlock();if(foleyOn){Foley.unlock();Foley.play('click')}}
    run(b.dataset.do,b.dataset.id)
  }catch(err){notify(err.message);if(!(err instanceof Error)||err instanceof TypeError)console.error(err)}
 });
@@ -318,5 +323,13 @@ $('#quick').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefau
 scene=BenchScene({choose,notify,place:(id,x,z)=>{
  commit(y=>{const a=y.parts.find(b=>b.id===id);a.x=x;a.z=z;y.cur=id;return {desc:'移动仪器',message:description(a)+' 已重新摆放。'}},'place')
 }});
-Foley.mute(muted);$('#total').textContent=catalog.length+' 种';shelf(chosen);render();$('#loading').hidden=true;
+Foley.mute(muted||!foleyOn);Ambient.configure({enabled:!muted,volume:background});
+document.addEventListener('pointerup',()=>{if(!muted)Ambient.unlock()},{once:true,passive:true});
+$('#total').textContent=catalog.length+' 种';shelf(chosen);render();$('#loading').hidden=true;
+// Links open a route preview only. Existing samples stay on the desk until the player chooses to begin.
+function linkedRoute(){
+ const m=location.hash.match(/^#route-(\d{1,2})$/);
+ if(m&&Pathways.recipes[+m[1]])station.run('idea',m[1]);
+}
+addEventListener('hashchange',linkedRoute);linkedRoute();
 })();

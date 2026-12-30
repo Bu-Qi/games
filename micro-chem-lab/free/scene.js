@@ -82,7 +82,7 @@ function build({choose,place,peek,notify}){
       minX=Math.min(minX,x-r);maxX=Math.max(maxX,x+r);minZ=Math.min(minZ,z-r);maxZ=Math.max(maxZ,z+r);high=Math.max(high,e.kit.height)
     }
     target.set((minX+maxX)/2,high*.48,(minZ+maxZ)/2);
-    const top=mobile?81:small?24:57,bottom=mobile?151:small?76:128;
+    const top=mobile?(H<490?104:123):small?35:82,bottom=mobile?154:small?76:128;
     const w=Math.max(180,W-(mobile?24:small?152:225)),h=Math.max(125,H-top-bottom);
     let halfWidth=(maxX-minX)*.51,halfDepth=(maxZ-minZ)*.5;
     let fillW=halfWidth*H/w,fillH=(high*.52+halfDepth*Math.max(.22,Math.sin(pitch)*.88))*H/h;
