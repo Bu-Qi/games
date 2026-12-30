@@ -68,17 +68,17 @@ const Cinema=(()=>{
   if(again)library()
  }
  function open(k,fromShelf){
-  if(playing||!entry(k))return;
+  const bonus=Night.movie(k);if(playing||(!bonus&&!entry(k)))return;
   dismiss();playing=k;openedFromShelf=fromShelf;song.pause();$('#tip').className='';
-  const [title,who,pic,seconds]=reel[k];
+  const [title,who,pic,seconds]=bonus||reel[k];
   frame.innerHTML='<div class="filmBackdrop" style="background-image:url('+pic+'.webp)"></div><div class="projector">'+
    '<video preload="auto" playsinline webkit-playsinline poster="'+pic+'.webp" aria-label="'+title+'，含中文字幕" disablepictureinpicture></video>'+
    '<div class="movieWait" hidden><span></span><button aria-label="点击播放短剧">'+I('play')+'播放短剧</button></div>'+
-   '<div class="cinemaHead spread"><div><small>'+who+'　/　AI 短剧</small><h2 id="mvTitle">'+title+'</h2></div><button class="skipFilm">'+(fromShelf?'返回片单':'跳过')+'</button></div>'+
+   '<div class="cinemaHead spread"><div><small>'+who+'　/　'+(bonus?'深夜番外':'AI 短剧')+'</small><h2 id="mvTitle">'+title+'</h2></div><button class="skipFilm">'+(fromShelf?'返回片单':'跳过')+'</button></div>'+
    '<div class="transport"><button class="transportPlay"></button><input aria-label="短剧进度" type="range" min="0" max="1000" value="0" step="1"><time>0:00 / '+clock(seconds)+'</time><button class="transportSound"></button></div></div>';
   const get=s=>frame.querySelector(s);
   const v=video=get('video');playBtn=get('.transportPlay');soundBtn=get('.transportSound');slider=get('input');timeText=get('time');cover=get('.movieWait');buffer=get('.movieWait span');
-  v.volume=.94;v.muted=!!db.filmMuted;
+  v.volume=.94;v.muted=!!db.filmMuted||(!!bonus&&!db.sound);
   get('.skipFilm').onclick=close;playBtn.onclick=toggle;v.onclick=toggle;get('.movieWait button').onclick=play;
   soundBtn.onclick=()=>{v.muted=!v.muted;db.filmMuted=v.muted;save();setControls()};
   const tick=()=>{if(v!==video||!Number.isFinite(v.duration)||!v.duration)return;

@@ -1,0 +1,88 @@
+/* Optional night episodes */
+#frame[hidden],#nightWorld[hidden]{display:none!important}
+.nightEntry,.watchNight{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:9px;color:#ffcfac;margin:clamp(14px,2.6vh,30px) auto 0;font-size:clamp(15px,1.14vw,19px);letter-spacing:.13em;text-shadow:0 2px 5px black}
+.nightEntry:before,.nightEntry:after{content:"";width:clamp(35px,4vw,72px);height:1px;background:linear-gradient(90deg,transparent,#f7bc867e);margin-right:4px}
+.nightEntry:after{transform:scaleX(-1);margin-right:0;margin-left:4px}
+.nightEntry small{font:12px/1.1 Arial,sans-serif;border:1px solid #c38966ab;border-radius:4px;padding:2px 4px;letter-spacing:.05em}
+.nightEntry svg{width:19px;height:19px}
+.nightWarning{text-align:center;padding-block:2px 4px}.nightWarning div,.nIndexTitle small{color:#fbc298;display:flex;align-items:center;gap:9px;justify-content:center;letter-spacing:.12em}
+.nightWarning div{font:italic 30px Georgia;padding:10px 0 18px}.nightWarning div svg{width:27px;height:27px}
+.nightWarning p{font-size:15px;margin:11px 0 0;color:#c9bdbd;line-height:1.8}
+.nightActions .btn{padding-inline:13px;letter-spacing:0}
+#nightWorld{--cream:#ffe3c9;--peach:#ffb486;--shell:#100d11;outline:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 15% 0,#341d22,transparent 55%),linear-gradient(#0e0d14,#0a080e);color:#fff9f5}
+.nightIndex,.nightBeat{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;isolation:isolate}
+.nightIndex{max-width:1100px;margin:auto;justify-content:center;padding:var(--top) var(--gutter) max(16px,env(safe-area-inset-bottom));gap:clamp(20px,4.3vh,46px)}
+.nIndexTitle small{justify-content:flex-start;font-size:13px;letter-spacing:.18em}
+.nIndexTitle h1{font-size:clamp(32px,3.25vw,53px);margin-top:6px;letter-spacing:.12em;line-height:1.35}
+.nCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.nCard,.nSpecial{display:flex;align-items:flex-end;position:relative;isolation:isolate;text-align:left;overflow:hidden;border:1px solid #fff2;border-radius:10px;box-shadow:0 10px 25px #0003;background:#181015}
+.nCard{height:clamp(355px,47dvh,565px);padding:20px;justify-content:space-between;gap:6px}
+.nCard img,.nSpecial img,.nCard:before,.nSpecial:before{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 31%;transition:transform .6s ease}
+.nCard:before,.nSpecial:before{content:"";z-index:-1;background:linear-gradient(0deg,#0d080bf7,#170e11aa 26%,#1e0c0e1c 68%,transparent)}
+.nCard small,.nSpecial small,.nightBeat header small,.nEnd{color:var(--peach);font-size:13px;letter-spacing:.13em;font-weight:500}
+.nCard h3,.nSpecial b{font-size:clamp(23px,1.8vw,33px);letter-spacing:.06em;margin:6px 0;line-height:1.35;font-family:var(--serif)}
+.nCard p{font-size:14px;line-height:1.55;color:#f1dddc;margin:0 0 13px -.45em}
+.nCard span{font-size:13px;color:#dda590}
+.nCard>svg{width:31px;height:31px;padding:8px;background:#0c080b99;border-radius:50%;border:1px solid #fff6;position:absolute;top:15px;right:15px}
+.nSpecial{align-items:center;justify-content:space-between;padding:20px 28px;min-height:112px}
+.nSpecial b{display:block;margin:4px 0 0}
+.nSpecial:before{background:linear-gradient(90deg,#161521ff 0%,#16131cde 26%,#14101a13 65%,#110e19b3)}
+.nSpecial img{object-position:50% 41%;width:70%;left:30%}
+.nSpecial i{display:inline-flex;align-items:center;font-size:14px;font-style:normal;gap:7px;border:1px solid #fff6;padding:10px 16px;border-radius:30px;background:#10091999}
+.nSpecial i svg{width:14px;height:14px}
+#nightWorld footer small{font-size:13px;color:#b7a9aa}
+.nightBeat{padding:max(env(safe-area-inset-top) + 9px,3.6dvh) var(--gutter) max(2.2vh,env(safe-area-inset-bottom) + 10px);gap:20px;background:#0c090e}
+.nightBeat header .row{gap:15px}.nightBeat header h2{font-size:20px;margin-top:3px;letter-spacing:.1em}
+.nightBeat .nFrame{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.nFrame:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c090efa 0%,#0c090ef5 30%,#0c090ebd 43%,transparent 67%),linear-gradient(#06030d5c,transparent 24%,transparent 63%,#0c090efc)}
+.nArt{position:absolute;right:0;width:68%;height:100%;object-fit:cover;object-position:center 38%;animation:reveal .45s ease both}
+.nBody{width:min(45vw,660px);margin:auto auto auto 3vw;animation:rise .37s both}
+.nDesc{color:#e4d6d1;font-size:clamp(16px,1.23vw,22px);text-shadow:0 1px 8px #000}.nQuote{font:600 clamp(21px,1.75vw,31px)/1.69 var(--serif);color:#ffefd9;margin-top:20px;text-shadow:0 2px 10px #000}
+.nClosing h2{font-size:clamp(32px,3vw,52px);margin:10px 0 19px;letter-spacing:.08em}
+.nClosing .nQuote{font-size:clamp(18px,1.39vw,26px)}
+.nBody .opt{background:linear-gradient(105deg,#44312b94,#22161fc4);border-color:#f9d9c442}
+.nBody .opt svg{margin-left:auto;width:17px;height:17px;color:#ffc190}
+.nBody .opt i,.nBody .when svg{color:var(--peach)}
+.nBody .when .filmReplay{margin-left:auto}
+.nightBeat footer .textbtn{font-size:15px;letter-spacing:.07em}
+.nightBeat footer small{letter-spacing:.07em}
+@media(hover:hover){.nSpecial:hover,.nCard:hover,.nBody .opt:hover{background-color:#482e3099;border-color:#ffbb94}.nCard:hover img,.nSpecial:hover img{transform:scale(1.045)}.nightEntry:hover{color:white}}
+@media(orientation:portrait),(max-width:690px){
+ .nightEntry{margin-top:8px}
+ .mainmenu:has(.nightEntry){margin-bottom:clamp(8px,2dvh,25px);padding-top:clamp(115px,20dvh,37vw)}
+ .mainmenu:has(.nightEntry) .tag{margin:clamp(13px,3.25dvh,34px) auto clamp(22px,4.75dvh,46px)}
+ .nightIndex{gap:clamp(14px,2.65dvh,32px);padding:max(20px,env(safe-area-inset-top) + 12px) 5vw max(13px,env(safe-area-inset-bottom) + 6px);max-width:610px}
+ .nCards{grid-template-columns:1fr;gap:clamp(10px,1.55dvh,20px)}
+ .nCard,.nSpecial{align-items:center;min-height:124px;height:clamp(124px,18.6dvh,204px);padding:11px 12px 11px 36%}
+ .nCard img,.nSpecial img{width:39%;left:0;object-position:50% 29%}
+ .nCard:before,.nSpecial:before{background:linear-gradient(90deg,transparent 18%,#1c121755 28%,#20171b 40%,#1c151a)}
+ .nCard h3,.nSpecial b{font-size:clamp(20px,5vw,26px);margin:4px 0}.nCard small,.nSpecial small{letter-spacing:.045em;font-size:13px}
+ .nCard p{font-size:clamp(13px,3.5vw,17px);line-height:1.45;margin-bottom:5px}
+ .nCard>svg{width:22px;height:22px;top:13px;right:13px;padding:5px}
+ .nCard span{font-size:12px}.nSpecial{height:clamp(92px,12dvh,125px);min-height:89px;margin-top:-.8dvh}
+ .nSpecial:before{background:linear-gradient(90deg,transparent 21%,#16152180 29%,#1a1929 41%,#1d1928)}
+ .nSpecial img{object-position:center 46%}.nSpecial i{font-size:0;padding:7px;gap:0;border:1px solid #fbdcc563}
+ .nightIndex footer .textbtn{font-size:14px;letter-spacing:0;gap:6px}
+ .nightBeat{padding:var(--top) var(--gutter) max(10px,env(safe-area-inset-bottom));gap:12px}
+ .nightBeat header .row{gap:10px}
+ .nightBeat header h2{font-size:16px;text-shadow:0 2px 10px black}.nightBeat header small{font-size:12px;letter-spacing:.05em;text-shadow:0 2px 6px black}
+ .nArt{width:100%;height:55dvh;object-position:50% 27%}
+ .nArt.art-eyes,.nArt.art-room,.nArt.art-hands{object-position:50% 38%}
+ .nFrame:after{background:linear-gradient(#09050ba6,transparent 16dvh,transparent 25dvh,#0c090e79 36dvh,#0c090e 54dvh)}
+ .nBody{width:min(100%,590px);position:relative;margin:auto auto 0;padding-top:clamp(106px,21dvh,45vw)}
+ .nBody:before{content:"";position:absolute;inset:calc(clamp(106px,21dvh,45vw) - 50px) calc(-1 * var(--gutter)) -14px;z-index:-1;background:linear-gradient(transparent,#0c090eae 105px,#0c090e 200px)}
+ .nDesc{line-height:1.74;font-size:16px}.nQuote{font-size:clamp(19px,5.17vw,25px);margin-top:14px;line-height:1.55}
+ .nBody .when{margin-bottom:13px;flex-wrap:wrap}.nBody .opts{margin-top:21px;gap:10px}
+ .nBody .opt{padding:11px 13px;min-height:52px}.nBody .opt svg{width:14px;height:14px}
+ .nightBeat footer{max-width:590px;width:100%;margin:0 auto}.nightBeat footer .textbtn{font-size:14px;letter-spacing:0;gap:6px}
+ .nClosing{padding-bottom:5dvh}.nightActions .btn{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:680px){
+ .nightEntry{margin-top:3px;min-height:35px;font-size:14px}.mainmenu .tag{margin:2.7vh 0 3vh}.nBody{width:54vw;margin-left:0}.nQuote{margin-top:10px;font-size:18px}.nDesc{font-size:15px}.nBody .opts{margin-top:13px}.nBody .when{margin-bottom:10px}.nightBeat{gap:13px}.nCard{padding:13px}.nCard h3{font-size:20px}
+}
+@media(max-height:750px) and (orientation:portrait){
+ .nBody{padding-top:17dvh}.nBody:before{top:calc(17dvh - 45px)}.nBody .opt{min-height:46px;padding-block:9px;font-size:15px}.nBody .opts{gap:8px;margin-top:15px}.nQuote{font-size:18px;margin-top:12px}.nDesc{font-size:15px}.nightBeat{gap:10px}
+ .nightIndex{gap:13px}.nCard{height:clamp(122px,17.9dvh,135px)}.nIndexTitle h1{font-size:26px;margin-top:4px}.nIndexTitle small{font-size:12px}
+}
+@media(max-width:360px){.nCard>svg{display:none}.nCard,.nSpecial{padding-left:35%;padding-right:8px}.nCard p{font-size:13px}.nightIndex footer small,.nightBeat footer small{font-size:11px}.nIndexTitle small{letter-spacing:.13em}.nightEntry{font-size:14px}.nightBeat .when time:before{display:none}.nSpecial i{padding:4px}}
+.large .nDesc,.large .nBody .opt{font-size:1.15rem}.large .nQuote{font-size:1.4rem}

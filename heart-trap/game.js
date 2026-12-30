@@ -63,7 +63,7 @@ function home(){
  const active=db.runs[db.last],resume=active&&scenes[active.id];
  app.innerHTML='<header class="spread"><div class="brand row"><img src="pulse.svg" alt="">情感反诈互动剧</div><div class="controls row">'+soundButton()+round('settings','gear','游戏设置')+'</div></header>'+
  '<section class="mainmenu"><h1><img src="mark.svg" class="logotype" alt="心动暗局"></h1><div class="en" lang="en">'+wave+'HEART TRAP'+wave+'</div>'+
- '<p class="tag">当爱意明码标价，你还敢相信谁？</p><div class="actions">'+act('begin',I('play')+(resume?'继续游戏':'开始游戏'),'mainBtn hot')+act('chapters',I('chapters')+'章节选择','mainBtn')+'</div></section>'+
+ '<p class="tag">当爱意明码标价，你还敢相信谁？</p><div class="actions">'+act('begin',I('play')+(resume?'继续游戏':'开始游戏'),'mainBtn hot')+act('chapters',I('chapters')+'章节选择','mainBtn')+'</div>'+Night.landing()+'</section>'+
  '<footer class="homeFoot spread"><div class="row footlinks">'+tr('gallery','ends','结局图鉴 <small>'+completed()+' / 13</small>')+'<div class="line"></div>'+tr('films','play','剧情短剧')+'<div class="line"></div>'+tr('guide','guide','玩法说明','homeHelp')+'</div>'+act('cast','<span class="faces">'+chapters.map(c=>'<img alt="" src="'+c.portrait+'.webp">').join('')+'</span><svg style="display:none" viewBox="0 0 24 24">'+icons.people+'</svg>人物档案','textbtn castBtn')+'</footer>';
  window.scrollTo(0,0);
 }
@@ -145,7 +145,7 @@ function endingHTML(id,live){
  if(k!=='x')out+='<div class="row stats"><span>模拟支出<b>'+money(live?run.spent:rec.spent)+'</b></span><span>线索<b>'+(live?run.clues.length:rec.clues)+'</b></span><span>已解锁<b>'+completed()+'/13</b></span></div>';
  if(!live)return out;
  const next=secretCount()===3&&!db.archive.xE0&&k!=='x'?'x':k==='a'?'b':k==='b'?'c':null;
- out+='<div class="buttons">'+(next?act('start:'+next,I('play')+(next==='x'?'进入隐藏终章':'下一章'),'btn red'):act('chapters',I('chapters')+'章节选择','btn red'))+act('reset:'+k,'重玩本章')+act('gallery','结局图鉴')+'</div>';return out
+ out+='<div class="buttons">'+(next?act('start:'+next,I('play')+(next==='x'?'进入隐藏终章':'下一章'),'btn red'):act('chapters',I('chapters')+'章节选择','btn red'))+act('reset:'+k,'重玩本章')+act('gallery','结局图鉴')+'</div>'+(k!=='x'?act('night:'+k,'观看'+ch(k).name+'的深夜番外　18+','textbtn watchNight'):'');return out
 }
 function panel(title,body,wide=false,back=null){
  returnTo=back;
@@ -194,12 +194,20 @@ function settings(){
  panel('游戏设置',toggle('autoplay','自动播放剧情短剧','chapters',db.autoplay)+toggle('sound','背景音乐','sound',db.sound)+'<label class="setting"><span>'+I('music')+'音乐音量</span><input type="range" min="0" max="100" value="'+db.volume+'" aria-label="音乐音量"></label>'+toggle('large','大号正文','guide',db.large)+toggle('still','减少动态效果','eye',db.still)+(document.fullscreenEnabled?'<div class="setting"><span>'+I('fullscreen')+'全屏模式</span>'+act('full',document.fullscreenElement?'退出全屏':'进入全屏')+'</div>':'') + tr('guide','guide','玩法说明','helpLink')+'<small class="bottom">《心动暗局》 · 原创互动剧情<br>本故事纯属虚构，游戏内金额均为模拟。</small>',false,run?pause:null)
 }
 function pause(){panel('游戏菜单','<p>'+chapNO(run.id[0])+' · '+chapter().title+'　'+(saved?'进度已自动保存':'仅保留本次进度')+'</p><div class="opts">'+
- [['close','play','继续游戏'],['films','play','剧情短剧'],['chapters','chapters','章节选择'],['again','history','重玩本章'],['settings','gear','游戏设置'],['guide','guide','玩法说明'],['home','home','返回主界面']].map(([k,i,t])=>act(k,I(i)+t,'opt')).join('')+'</div>')}
+ [['close','play','继续游戏'],['films','play','剧情短剧'],['night','heart','深夜番外 · 18+'],['chapters','chapters','章节选择'],['again','history','重玩本章'],['settings','gear','游戏设置'],['guide','guide','玩法说明'],['home','home','返回主界面']].map(([k,i,t])=>act(k,I(i)+t,'opt')).join('')+'</div>')}
 function handle(k,p){
  switch(k){
  case 'close':closePanel();break;
  case 'home':home();break;
  case 'films':Cinema.library();break;
+ case 'night':Night.open(p);break;
+ case 'admit':Night.enter();break;
+ case 'nchoose':Night.choose(+p);break;
+ case 'nstart':Night.start(p);break;
+ case 'nshelf':Night.shelf();break;
+ case 'nback':Night.back();break;
+ case 'nexit':Night.exit();break;
+ case 'nreplay':Night.play();break;
  case 'screen':Cinema.open(p,true);break;
  case 'replay':Cinema.open(p,false);break;
  case 'begin':{const r=db.runs[db.last];if(r&&scenes[r.id])begin(db.last);else if(secretCount()===3&&!db.archive.xE0)begin('x');else begin(chapters.find(c=>!progress(c.id))?.id||'a');break}
@@ -236,9 +244,11 @@ document.addEventListener('click',e=>{
 modal.addEventListener('input',e=>{if(e.target.type==='range'){db.volume=+e.target.value;db.sound=db.volume>0;song.volume=db.volume/100;music();save();const sw=$('[data-act="toggle:sound"]');if(sw)sw.setAttribute('aria-checked',db.sound);document.querySelectorAll('[data-act="sound"]').forEach(b=>b.outerHTML=soundButton())}});
 modal.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel()}});
-document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||modal.open||Cinema.active())return;if(e.key==='Escape'&&run){pause();return}
+document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||modal.open||Cinema.active())return;if(Night.active()){Night.key(e);return}if(e.key==='Escape'&&run){pause();return}
  if(run&&/^[1234]$/.test(e.key)){let btn=app.querySelectorAll('.opts .opt, .docrow, .proofs .opt')[Number(e.key)-1];btn?.click()}
 });
 for(let i=0;i<31;i++){let dot=document.createElement('i');dot.style.cssText='left:'+Math.random()*61+'%;animation-delay:-'+Math.random()*24+'s;animation-duration:'+(9+Math.random()*13)+'s;scale:'+(0.4+Math.random()*1.1);$('#embers').append(dot)}
 settingsApply();home();
 if(location.hash==='#films')Cinema.library();
+else if(location.hash==='#night')Night.open();
+else if(location.hash==='#lamplight')Night.open('lamplight');
