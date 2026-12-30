@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#142831">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>烽火突围 · 长岭村战役</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23972b1c' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23ffcc74' d='M32 4l7 20 21 1-17 12 6 21-17-13-17 13 6-21L4 25l21-1z'/%3E%3C/svg%3E">
+<link rel="preload" href="ridge.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6l-6 6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="m2 5 5-1 5 2 5-2 5 1v15l-5-1-5 2-5-2-5 1zM12 6v15"/></symbol>
+<symbol id="arrows" viewBox="0 0 24 24"><path d="m5 4 8 8-8 8m9-16 8 8-8 8" stroke-width="3"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-5-5M21 16H4l5 5"/></symbol>
+<symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1" fill="currentColor"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+<symbol id="bullet" viewBox="0 0 24 24"><path fill="currentColor" d="M3 16 15 4l6-1-1 6L8 21z" stroke="none"/><path d="M2 19l3 3M15 4l5 5" stroke-width="2.6"/><path d="m13 6 5 5" stroke="#752810"/></symbol>
+<symbol id="reload" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-3-8l2 2m0-5v6h-6M10 16V9l2-3 2 3v7z"/></symbol>
+<symbol id="bomb" viewBox="0 0 24 24"><g transform="rotate(32 12 12)"><rect x="6" y="7" width="12" height="15" rx="5"/><path d="M9 7V3h7l5 7M6 12h12M6 17h12M12 7v15"/></g></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V3m0 1q4-3 8-1t8 0v10q-4 2-8 0t-8 1" fill="currentColor"/></symbol>
+<symbol id="hold" viewBox="0 0 24 24"><path d="m12 2 8 3v7q-1 6-8 10-7-4-8-10V5zM12 6v11"/></symbol>
+<symbol id="team" viewBox="0 0 24 24"><circle cx="10" cy="7" r="4"/><path d="M3 20v-2q0-5 7-5t7 5v2M17 4q6 3 0 7m1 3q4 1 4 6"/></symbol>
+<symbol id="push" viewBox="0 0 24 24"><path d="m4 19 8-7 8 7M4 11l8-7 8 7" stroke-width="2.8"/></symbol>
+<symbol id="health" viewBox="0 0 24 24"><path fill="currentColor" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></symbol>
+</defs></svg>
+<canvas id="battle"></canvas><div id="shade"></div>
+<section id="home">
+<div class="embers"></div>
+<div class="tools"><button data-action="mute" aria-label="声音" data-icon="audio"></button><button data-action="full" aria-label="全屏" data-icon="full"></button></div>
+<div class="homebody">
+<div class="kicker"><span>★</span> 一九四二 <i></i> 太行山麓</div>
+<img class="title" src="title.webp" alt="烽火突围">
+<div class="subtitle"><span></span>长 岭 村 战 役<span></span></div>
+<p class="brief">率领突击班，夺回日军封锁的山村。<br>抢占炮楼，掩护乡亲们撤离。</p>
+<div class="homeactions">
+<button class="primary" id="start" data-action="start"><b>开始战斗</b><svg><use href="#arrows"/></svg></button>
+<button data-action="guide" data-icon="book">战地手册</button>
+</div>
+</div>
+<div class="footer"><button data-action="level" id="level">难度　标准　⇄</button><span id="best"></span></div>
+</section>
+<section id="hud" hidden>
+<canvas id="overlay"></canvas>
+<div id="upper">
+<button id="mini" aria-label="战术地图" data-action="map"><canvas width="240" height="240"></canvas><span>地图</span></button>
+<div id="objective"><b></b><small></small><div><i></i><i></i><i></i></div></div>
+</div>
+<div class="tools"><button id="switch" data-action="view" data-icon="swap"><span>切第一人称</span></button><button aria-label="暂停" data-action="pause" data-icon="pa"></button></div>
+<div id="message"></div>
+<div id="stick"><div></div></div>
+<div id="commands">
+<div class="squad"><span id="squad"></span></div>
+<button data-action="follow" data-icon="team">跟随</button>
+<button data-action="hold" data-icon="hold">坚守</button>
+<button data-action="push" data-icon="push">突击</button>
+</div>
+<div id="hp"><svg><use href="#health"/></svg><b>100</b><div><i></i></div></div>
+<button data-action="weapon" id="weapon"><span></span><b></b><small></small><svg><use href="#swap"/></svg></button>
+<div id="combat">
+<button data-action="shoot" data-icon="bullet" aria-label="开火"></button>
+<button data-action="aim" data-icon="aim" aria-label="瞄准"></button>
+<button data-action="reload" data-icon="reload" aria-label="换弹"></button>
+<button data-action="grenade" data-icon="bomb" aria-label="手榴弹"><b></b></button>
+</div>
+<div id="hint"></div>
+</section>
+<section id="modal" hidden>
+<div class="panel">
+<button id="close" data-action="close" aria-label="关闭" data-icon="cross"></button>
+<div class="caption" id="caption">长岭村战役</div><h2></h2>
+<div id="manual" hidden>
+<p><b>移动与观察</b>　左侧摇杆跑动，右侧空白处滑动转向。点右上角随时切换视角。</p>
+<p><b>指挥突击班</b>　跟随你行动、原地坚守或突击当前目标。点左上角地图，再点任意位置指挥队员前往。</p>
+<p><b>瞄准与开火</b>　点准星开镜，按住子弹键射击，按住滑动可压枪。第三人称开火自动进入第一人称。点弹药栏换枪。</p>
+<p><b>夺回村庄</b>　清除守军，进入金色旗圈占领。夺下炮楼后，留在附近击退反扑。脱离火力可恢复体力。</p>
+<p class="kbd">电脑　WASD 移动 · 拖动转向 · 空格射击 · 右键瞄准 · V 视角 · R 换弹 · Q 换枪 · G 手榴弹 · 1 / 2 / 3 指挥 · M 地图 · Esc 暂停</p>
+</div>
+<div id="options" hidden>
+<p id="status"></p>
+<div class="optionRow"><button data-action="guide" data-icon="book">手册</button><button data-action="mute" data-icon="audio">声音</button><button data-action="full" data-icon="full">全屏</button></div>
+<label>转向灵敏度<input id="sense" type="range" min="40" max="200" value="100"></label>
+<label><span>辅助瞄准</span><input id="assist" type="checkbox" checked></label>
+</div>
+<div id="map" hidden>
+<canvas width="600" height="860"></canvas>
+<div><h3>部署队员</h3><p>点击地图指定集结点，队员到达后就地防守。</p><p class="legend"><span>▲　你的位置</span><span>●　突击班</span><span>◆　日军</span><span>⚑　目标</span></p><button data-action="follow" data-icon="team">全员跟随</button></div>
+</div>
+<div id="report" hidden></div>
+<div class="panelbuttons"><button class="primary" id="proceed" data-action="proceed">继续战斗</button><button id="leave" data-action="home">返回主界面</button></div>
+</div>
+</section>
+<div id="loader" hidden><span>正在进入长岭村…</span></div>
+<audio id="music" preload="none" loop src="pass.mp3"></audio>
+<script>
+window.addEventListener('error',function(e){if(e.target.tagName==='SCRIPT'){document.querySelector('#start b').textContent='点击重新载入';document.querySelector('#start').onclick=()=>location.reload()}},true)
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
