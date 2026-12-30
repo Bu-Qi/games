@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0ebada">
+<meta name="description" content="和小海獭一起潜入海底，点亮叠牌，凑齐三个相同图案，探索九片海域。">
+<title>海獭消消乐 · 海底叠牌三消</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs id="defs">
+<symbol id="audio" viewBox="0 0 48 48"><path fill="currentColor" d="M6 16q-3 0-3 4v8q0 4 3 4h6l10 8q4 2 4-3V11q0-5-4-3L12 16Z"/><path class="on" stroke="currentColor" d="M32 17q6 7 0 14m6-21q13 14 0 28" stroke-width="4.5" stroke-linecap="round" fill="none"/><path class="off" d="M32 18l11 12m0-12L32 30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="gear" viewBox="0 0 48 48"><g fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="4"><path fill-rule="evenodd" d="M21 4h6l1 5 4 2 5-2 4 5-3 4 1 4 5 2-1 6-5 1-2 4 1 5-6 3-3-4h-7l-4 4-6-3 2-5-3-4-5-1-1-6 5-2 1-4-3-4 4-5 5 2 4-2ZM15 24a9 9 0 1 0 18 0 9 9 0 1 0-18 0"/></g></symbol>
+<symbol id="award" viewBox="0 0 52 52"><path d="M23 6Q26 0 29 6L35 17L47 19Q52 20 48 25L40 33L41 45Q41 50 36 48L26 42L15 48Q10 50 11 44L13 33L4 25Q0 20 6 19L18 17Z" fill="#ffad1d" stroke="#874623" stroke-width="3" stroke-linejoin="round"/><path d="M25 6q1-2 3 1l6 11 13 3-9 8-1 11-11-5-12 6 1-10-10-9 15-4Z" fill="#ffde33"/><path d="M12 23l9-2 5-10" fill="none" stroke="#fff7b1" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="undoMark" viewBox="0 0 56 56"><path d="M22 5L3 23l19 15v-9c17-2 24 6 16 19 24-10 16-36-16-33Z" stroke="#11629f" stroke-linejoin="round" stroke-width="6" fill="#c7edf9"/><path d="M21 5L3 22l18 13v-9q25-1 19 19C59 27 41 13 21 15Z" fill="#fff"/></symbol>
+<symbol id="mixMark" viewBox="0 0 56 56">
+<g stroke="#723eaa" stroke-width="3.2" stroke-linejoin="round">
+<path fill="#86f7ee" d="M3 14Q23 10 32 29L39 35V29L53 40 39 52V45Q29 44 23 33 14 19 3 23Z"/>
+<path fill="#fff" d="M3 35Q14 38 23 23 29 12 39 11V4L53 16 39 27V21Q34 22 32 26 19 48 3 44Z"/>
+</g></symbol>
+<symbol id="magMark" viewBox="0 0 56 56"><g transform="rotate(34 28 28)" stroke-width="3" stroke="#9d3444" stroke-linejoin="round"><path d="M7 6h13v23c0 12 16 12 16 0V6h13v24c0 29-42 29-42 0Z" fill="#ff4a54"/><path fill="#fff" d="M7 6h13v10H7ZM36 6h13v10H36Z"/><path d="M43 33q-1 8-10 11M42 22v5" stroke-linecap="round" fill="none" stroke="#ffbeac"/></g></symbol>
+</defs></svg>
+<div id="water" aria-hidden="true"></div>
+<main id="game">
+<header>
+  <button class="round" id="sound" aria-label="关闭音效"><svg><use href="#audio"/></svg></button>
+  <h1><img src="logo.svg" alt="海獭消消乐" draggable="false"></h1>
+  <button class="round" id="settings" aria-label="游戏设置和玩法"><svg><use href="#gear"/></svg></button>
+</header>
+<div class="stats">
+  <button id="stage" title="选择关卡" aria-label="选择关卡">第 1 关</button>
+  <div id="meter" role="progressbar" aria-label="已消除组数" aria-valuemin="0">
+   <div id="fill"></div><svg class="star"><use href="#award"/></svg><b id="value">0 / 19</b>
+  </div>
+</div>
+<section id="board" aria-label="叠牌区"></section>
+<footer>
+  <div id="tip" role="status"><span id="message">凑齐 3 张相同的牌即可消除</span></div>
+  <div id="rack" role="group" aria-label="七格暂存区"></div>
+  <div class="tools">
+    <button id="undo" class="power blue"><svg><use href="#undoMark"/></svg>撤回<span>3</span></button>
+    <button id="mix" class="power purple"><svg><use href="#mixMark"/></svg>洗牌<span>2</span></button>
+    <button id="magnet" class="power orange"><svg><use href="#magMark"/></svg>磁铁<span>1</span></button>
+  </div>
+</footer>
+</main>
+<div id="effects" aria-hidden="true"></div>
+<dialog id="modal" aria-labelledby="heading"></dialog>
+<script src="engine.js"></script>
+<script src="sprites.js"></script>
+<script src="game.js"></script>
+</body></html>

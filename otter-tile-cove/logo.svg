@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 546 154">
+<title>海獭消消乐</title>
+<defs>
+  <linearGradient id="lemon" x2="0" y2="1"><stop stop-color="#fffac2"/><stop offset=".42" stop-color="#ffed63"/><stop offset="1" stop-color="#ffbb18"/></linearGradient>
+  <linearGradient id="ice" x2="0" y2="1"><stop offset=".48" stop-color="#fff"/><stop offset="1" stop-color="#bcf6ff"/></linearGradient>
+  <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#eca459"/><stop offset="1" stop-color="#b85e32"/></linearGradient>
+  <linearGradient id="shell" x2="0" y2="1"><stop stop-color="#ffb0ba"/><stop offset="1" stop-color="#fb6573"/></linearGradient>
+  <path id="hai" d="M6 7l7 4M5 31l7 4M4 70l11-18M34 3l-10 17M29 10h40M32 25h32l-4 46h-9M31 26l-5 35h43M21 43h51M45 31l3 5M44 50l2 5"/>
+  <path id="ta" d="M1 6Q17 23 11 67H3M15 5L0 26M13 34L2 50M22 13h21M22 26h20v14H22ZM32 2V70M32 41L19 61M34 43l9 11M56 3l-9 16M53 9h19l-8 14M51 53V26h21v27M61 37q1 24-13 33M65 61l9 8"/>
+  <path id="xiao" d="M6 8l9 6M4 32l9 5M5 69l12-19M29 8l6 9M49 3v24M69 7l-7 10M28 71V27h41v44h-8M29 42h38M29 57h38"/>
+  <path id="le" d="M63 4Q44 11 14 12l-5 24 60-2M41 20v48h-12M20 48L6 63M58 48l14 14"/>
+  <g id="first"><use xlink:href="#hai" transform="translate(130 43) rotate(-8 37 37)"/><use xlink:href="#ta" stroke-width="inherit" transform="translate(212 33) rotate(-3 37 37)"/></g>
+  <g id="end"><use xlink:href="#xiao" transform="translate(293 32) rotate(3 37 37)"/><use xlink:href="#xiao" transform="translate(375 38) rotate(6 37 37)"/><use xlink:href="#le" transform="translate(456 48) rotate(10 37 37)"/></g>
+  <g id="words"><use xlink:href="#first"/><use xlink:href="#end"/></g>
+  <path id="star" d="M0 -12Q1 -2 10 0Q1 2 0 12Q-2 2-10 0Q-2-2 0-12Z"/>
+  <g id="eye"><ellipse rx="6.7" ry="8.6" fill="#321d21"/><circle cx="-1.9" cy="-3" r="2.75" fill="white"/></g>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M15 113Q73 145 162 108Q316 41 536 127Q525 128 518 134Q466 125 415 126Q221 109 129 140Q55 157 15 113" fill="#135092" stroke="#103670" stroke-width="6"/>
+<path d="M24 119Q61 133 126 116Q293 53 535 127Q435 108 364 116Q257 104 139 135Q58 151 24 119" fill="#21ceee" stroke="#dbfffe" stroke-width="4"/>
+<g transform="translate(3 8) rotate(-9 69 73)" stroke="#203255" stroke-width="5.3">
+  <path d="M34 126Q32 70 67 69Q115 74 112 122Q81 134 34 126" fill="url(#fur)"/>
+  <path d="M20 56C6 52 9 26 24 26Q34 25 38 34Q68 12 103 33C115 11 139 34 124 52Q133 77 117 91Q95 111 62 109Q20 108 13 83Q9 70 20 56Z" fill="url(#fur)"/>
+  <path d="M23 49q-9-10 0-14q6-1 8 6M110 40q6-11 12-4q3 5-4 10" fill="#85422b" stroke="none"/>
+  <path d="M36 46Q56 24 86 31" stroke="#ffcb80" fill="none" stroke-width="5"/>
+  <path d="M22 75Q23 49 50 51L63 54Q70 55 79 52Q108 43 118 69C128 116 18 117 22 75" fill="#ffdea4" stroke="none"/>
+  <g stroke="none">
+   <ellipse cx="37" cy="82" rx="10" ry="6" fill="#ff9480"/><ellipse cx="104" cy="81" rx="10" ry="6" fill="#ff9480"/>
+   <use xlink:href="#eye" x="45" y="68"/><use xlink:href="#eye" x="95" y="67"/>
+   <path d="M55 77Q52 72 58 69Q71 62 83 69Q89 72 85 79L78 82Q67 89 55 77Z" fill="#fffae3"/>
+   <path d="M61 70C58 62 81 61 79 69Q71 80 61 70Z" fill="#422020"/><ellipse cx="67" cy="67" rx="3.5" ry="1.5" fill="#c28467"/>
+  </g>
+  <path d="M62 80Q70 77 78 80C77 95 64 95 62 80Z" fill="#f67c72" stroke="#583029" stroke-width="3.2"/>
+  <path d="M56 76Q59 84 70 75Q77 83 84 76M70 71v5M23 71L5 63M22 79l-17 4M118 69l14-8M117 76l16 3" fill="none" stroke="#593429" stroke-width="3.5"/>
+  <path d="M66 126L44 111Q40 100 53 99Q56 92 62 95Q69 87 77 94Q88 92 90 100Q103 102 97 112L81 126Z" fill="url(#shell)" stroke="#932e46" stroke-width="3.8"/>
+  <path d="M57 102l11 18M70 99l3 20M83 101l-5 19" stroke="#ffe1c9" stroke-width="4"/>
+  <path d="M33 107C52 96 66 117 52 123Q34 132 28 118M110 105C95 98 79 116 92 123Q110 131 116 113" fill="#c57a3b" stroke-width="4.5"/>
+  <path d="M45 114l5-2M47 120l6-2M93 113l5 1M91 118l6 2" stroke="#703720" stroke-width="2.6"/>
+</g>
+<g fill="none">
+  <use xlink:href="#words" stroke="#0c346d" stroke-width="25" y="8"/>
+  <use xlink:href="#words" stroke="#0a376f" stroke-width="25"/>
+  <use xlink:href="#words" stroke="#1373af" stroke-width="18" y="3"/>
+  <use xlink:href="#first" stroke="#155392" stroke-width="11" y="3"/>
+  <use xlink:href="#hai" transform="translate(130 43) rotate(-8 37 37)" stroke="url(#ice)" stroke-width="9.6"/>
+  <use xlink:href="#ta" transform="translate(212 33) rotate(-3 37 37)" stroke="url(#ice)" stroke-width="7.2"/>
+  <use xlink:href="#end" stroke="#ed7924" stroke-width="10.5" y="3"/>
+  <use xlink:href="#end" stroke="url(#lemon)" stroke-width="10.5"/>
+</g>
+<g fill="#ffeb54" stroke="#125082" stroke-width="3.3">
+  <use xlink:href="#star" x="134" y="25"/><use xlink:href="#star" x="455" y="23"/>
+</g>
+<g stroke="white" fill="#35ccf9" stroke-width="2.6">
+  <circle cx="22" cy="25" r="9"/><circle cx="41" cy="7" r="4"/><circle cx="514" cy="25" r="8"/><circle cx="533" cy="13" r="4.4"/>
+</g>
+<path d="M17 24l2-3M511 24l2-2" stroke-width="4" stroke="white"/>
+</g>
+</svg>
