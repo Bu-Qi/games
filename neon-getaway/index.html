@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"><meta name="theme-color" content="#100d29">
+<title>霓虹夜逃 · 浮光湾</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120d29'/%3E%3Ccircle cx='16' cy='16' r='12' fill='%23ff416b'/%3E%3Cpath stroke='%23120d29' stroke-width='2' d='M2 18H30M2 22H30M2 26H30'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="cover.webp">
+<link rel="stylesheet" href="./style.css"></head>
+<body>
+<canvas id="world"></canvas>
+<div id="hud" hidden>
+ <div id="pan"></div>
+ <div id="status"><button id="map" aria-label="打开地图"><canvas id="radar" width="280" height="280"></canvas><span>＋</span></button>
+ <div id="place"></div></div>
+ <div id="side"><div class="row"><button class="icon" id="cell" aria-label="手机" data-icon="phone"></button><button id="pause" aria-label="暂停" class="icon" data-icon="pause"></button></div>
+ <div id="cash"></div><div id="health"><i></i></div><div id="stars"></div></div>
+ <button id="task"><span id="quest"></span><small id="target"></small></button>
+ <div id="toasts"></div><div id="fly"></div>
+ <div id="joystick"><div id="dot"></div></div>
+ <div id="steer"><button data-hold="left" data-icon="left"></button><button data-hold="right" data-icon="right"></button></div>
+ <div id="drive"><button data-hold="down" data-icon="brake"><span>刹车</span></button><button data-hold="up" class="gas" data-icon="gas"><span>油门</span></button></div>
+ <div id="speed"><b></b> <small>KM/H</small><i></i></div>
+ <button id="ride"></button><button id="boost" data-icon="bolt">氮气</button>
+ <button id="punch" data-hold="punch" data-icon="fist">出拳</button>
+ <button id="interact"></button>
+</div>
+<div id="damage"></div>
+<section id="home">
+ <div id="cover"></div>
+ <div id="stamp"><i></i>浮光湾 <em>1988</em></div>
+ <div id="homeIcons" class="row"><button class="icon" id="audio" aria-label="声音"></button><button class="icon" data-icon="full" id="full" aria-label="全屏"></button></div>
+ <main>
+  <div class="brand"><h1>霓虹<span>夜逃</span></h1><div class="sublogo"><i></i>NEON GETAWAY<i></i></div></div>
+  <div class="actions">
+   <button id="start" disabled><span>载入城市</span><i>❯❯</i></button>
+   <div class="row"><button id="night" disabled><span data-icon="heart"></span>夜店故事</button><button id="roam" disabled><span data-icon="wheel"></span>自由驾驶</button></div>
+  </div>
+ </main>
+ <div id="loadmsg"></div>
+</section>
+<div id="sheet" hidden></div><div id="cinema" hidden></div><div id="black"></div>
+<audio id="fm" loop preload="none" src="./radio.mp3"></audio>
+<script>
+window.addEventListener('error',e=>{if(!document.getElementById('home').hidden)document.getElementById('loadmsg').textContent='载入失败，请刷新重试或使用支持 WebGL 的浏览器'})
+</script>
+<script type="module" src="./game.js"></script></body></html>
