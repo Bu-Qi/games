@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2d7659">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="在森林里和六位小伙伴一起闯过 30 关。轻轻一划，凑齐三个，收集小动物，击碎冰块！">
+<title>森友消消乐</title>
+<link rel="icon" type="image/png" href="assets/chick.png">
+<link rel="apple-touch-icon" href="assets/chick.png">
+<link rel="preload" href="assets/pals.webp" as="image">
+<link rel="preload" href="assets/glade.webp" as="image">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div id="scenery" aria-hidden="true"></div>
+<div id="pollen" aria-hidden="true"></div>
+<main id="stage" aria-label="森友消消乐">
+ <header>
+  <button id="audio" class="round wood" aria-label="关闭音效" title="关闭音效" data-art="sound"></button>
+  <h1><img draggable="false" src="assets/title.webp" alt="森友消消乐"></h1>
+  <button id="menu" class="round wood" aria-label="暂停与玩法" title="暂停与玩法" data-art="pause"></button>
+ </header>
+ <div class="game">
+  <section id="panel" class="wood" aria-label="关卡信息">
+   <button id="level" class="level" aria-label="选择关卡" title="选择关卡"><i data-art="map"></i><span id="levelname">第 1 关</span></button>
+   <div class="info">
+    <div class="moves stat"><span>剩余步数</span><b id="moves">18</b></div>
+    <div class="goal stat"><span>收集目标</span><div id="goals"></div></div>
+    <div class="score stat"><span>得分</span><b id="score">0</b></div>
+   </div>
+   <i class="trim sprig" data-art="sprig"></i><i class="trim daisy" data-art="flower"></i>
+  </section>
+  <div id="frame" class="wood">
+   <div id="well">
+    <div id="board" tabindex="0" role="application" aria-label="7 行 7 列三消棋盘。滑动交换或依次点选相邻的两个小动物，也可用方向键和空格操作。">
+     <div id="squares"></div><div id="pieces"></div><div id="effects" aria-hidden="true"></div>
+    </div>
+   </div>
+   <i class="trim leafTL" data-art="sprig"></i><i class="trim flowerTL" data-art="flower"></i>
+   <i class="trim leafTR" data-art="sprig"></i><i class="trim leafBL" data-art="sprig"></i>
+   <i class="trim leafBR" data-art="sprig"></i><i class="trim capBR" data-art="mushroom"></i>
+   <div id="callout" aria-live="polite"></div>
+  </div>
+  <nav id="boosts" aria-label="游戏道具">
+   <button id="suggest" class="tool" aria-label="提示可以交换的两个小动物">
+    <i class="ring" data-art="lamp"></i><span>提示</span>
+   </button>
+   <button id="smash" class="tool" aria-label="木槌，点选一个格子消除" aria-pressed="false">
+    <i class="ring" data-art="mallet"><b id="smashes">3</b></i><span>木槌</span>
+   </button>
+   <button id="remix" class="tool" aria-label="洗牌，重新排列棋子">
+    <i class="ring" data-art="mix"><b id="mixes">2</b></i><span>洗牌</span>
+   </button>
+  </nav>
+ </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="shade" hidden><section id="dialog" class="wood" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
+<script src="icons.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body></html>
