@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181733">
+<meta name="description" content="一座城，四十八周。做完手头的项目，交清房租，在临江给自己安个家。">
+<title>下班以后 · 都市生存记</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23231e45' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23ffaf55' d='M3 5h10v-2H3zM1 6h14v4H1zm2 5h10v2H3z'/%3E%3C/svg%3E">
+<link rel="preload" href="./sky.webp" as="image">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="game">
+  <div id="stage">
+    <div id="art"><div class="scene city"></div></div>
+    <div class="shade"></div><div id="fireflies" aria-hidden="true"></div>
+    <header>
+      <button data-do="help" class="brand" aria-label="下班以后，玩法说明">
+        <svg viewBox="0 0 36 32" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#211b40" d="M11 0h14v2h4v4h4v4h2v15h-3v4h-7v2H10v-2H4v-3H1V10h2V6h4V2h4z"/>
+          <path fill="#ffdf79" d="M12 2h12v2h4v3h3v4h2v6H3v-6h2V7h3V4h4z"/>
+          <path fill="#ff9e4f" d="M3 13h30v3H3zm0 4h30v3H3z"/>
+          <path fill="#fb6374" d="M4 21h28v2H4zm3 3h22v2H7z"/>
+          <path fill="#29224a" d="M1 16h4v-3h4v6h3v-3h4v9h4v-5h3v-9h2V7h1v4h2v9h2v-3h5v8h-3v3H2z"/>
+          <path fill="#fc8d69" d="M6 17h1v2H6zm0 4h1v2H6zm18-8h2v2h-2zm0 4h2v1h-2zm0 3h2v1h-2zm-11 0h1v2h-1z"/>
+          <path fill="#fff3ac" d="M1 2h2v2h2v2H3v2H1V6H0V4h1zm29 0h2v2h-2z"/>
+        </svg>
+        <span>下班<b>以后</b></span>
+      </button>
+      <div id="hud"></div>
+      <div id="tools"><button class="tool" id="sound" data-do="sound" aria-label="音乐"></button><button class="tool" data-do="menu" aria-label="游戏菜单"><svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button></div>
+    </header>
+    <div id="place"></div>
+    <button id="resident" data-do="home" aria-label="去小家陪饭团" hidden></button>
+    <button id="meow" data-do="meow" aria-label="摸摸橘猫" hidden>喵<span>~</span></button>
+  </div>
+  <main><div id="story" class="pane"></div></main>
+  <nav id="nav" aria-label="生活菜单"></nav>
+</div>
+<div id="overlay" hidden><section class="pane" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgtitle">
+ <div class="cap"><div id="dlgtitle"></div><button id="close" data-do="close" aria-label="关闭">×</button></div>
+ <div id="scroll"></div></section></div>
+<div id="toast" role="status" hidden></div>
+<audio id="music" src="./music.mp3" loop preload="none"></audio>
+<noscript>请启用 JavaScript 开始生活。</noscript>
+<script src="./story.js"></script>
+<script src="./game.js"></script>
+</body>
+</html>
