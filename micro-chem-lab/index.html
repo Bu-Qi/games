@@ -1,75 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#09191f"><title>微观实验室 · 化学实验模拟器</title>
-<link rel="icon" href="flask.svg" type="image/svg+xml">
-<link rel="preload" href="lab.webp" as="image">
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081822">
+<title>微观实验室 · 自由 3D 化学实验台</title>
+<link rel="icon" href="flask.svg"><link rel="preload" as="image" href="free/labroom.webp">
+<link rel="stylesheet" href="free/studio.css">
 </head>
 <body>
-<main id="game">
-  <div id="scenery" aria-hidden="true">
-    <div id="photo"><div class="wing l"></div><div class="core"></div><div class="wing r"></div><canvas id="rx" width="720" height="941"></canvas></div>
-    <div class="shade"></div>
-  </div>
+<main id="studio">
   <header>
-    <div class="brand"><img src="flask.svg" alt="">微观实验室</div>
+    <button class="identity" data-do="help"><img src="flask.svg" alt="">微观实验室<span>3D</span></button>
     <nav>
-      <button class="on" data-go="home"><i data-ic="flask"></i>实验台</button>
-      <button data-go="list"><i data-ic="grid"></i>实验<span>目录</span></button>
-      <button data-go="history"><i data-ic="book"></i>实验<span>记录</span></button>
+      <button data-do="home" class="here"><i data-id="flask"></i>自由实验</button>
+      <button data-do="ideas"><i data-id="bulb"></i>灵感库</button>
+      <button data-do="log"><i data-id="journal"></i><span>实验</span>记录</button>
+      <a href="classic.html"><i data-id="grid"></i>经典关卡</a>
     </nav>
-    <div class="settings">
-      <button class="stars" data-go="list" title="实验星级"><i data-ic="star"></i><b id="stars">0</b><span>/ 21</span></button>
-      <span class="divider"></span>
-      <button class="ico" data-go="sound" title="音效" aria-label="音效"></button>
-      <button class="ico" data-go="full" title="全屏" aria-label="全屏"><i data-ic="full"></i></button>
+    <div id="settings">
+      <button data-do="undo" title="撤销" aria-label="撤销"><i data-id="undo"></i></button>
+      <button data-do="sound" title="音效" aria-label="音效"><i data-id="sound"></i></button>
+      <button data-do="menu" title="实验室菜单" aria-label="实验室菜单"><i data-id="more"></i></button>
     </div>
   </header>
   <section id="stage">
-    <div id="aim"></div>
-    <div id="mission">
-      <button id="eyebrow" data-go="list"><span id="num"></span><em></em><span id="category"></span><i data-ic="chev"></i></button>
-      <h1 id="title"></h1>
-      <button id="steps" data-go="guide" aria-label="查看全部实验步骤"></button>
-      <button class="glass btn small" id="guide" data-go="guide"><i data-ic="book"></i>实验原理</button>
-    </div>
-    <div class="readings" id="readings"></div>
-    <div class="instrument" id="tools">
-      <button data-go="stir"><i data-ic="stir"></i>搅拌</button>
-      <button data-go="wait"><i data-ic="clock"></i>静置</button>
-      <button data-go="heat"><i data-ic="heat"></i>控温</button>
-      <button data-go="scope"><i data-ic="scope"></i>微观</button>
-    </div>
-    <button id="focus" aria-label="放大观察烧杯" data-go="focus"></button>
-    <div id="tag"><span></span><b></b><small></small></div>
-    <div id="flash" role="status"></div>
-    <div id="actions">
-      <button data-go="undo" class="glass" title="撤销"><i data-ic="undo"></i><span>撤销</span></button>
-      <button data-go="reset" class="glass" title="重新实验"><i data-ic="reset"></i><span>重置</span></button>
-    </div>
-    <div id="hint" aria-live="polite"></div>
-  </section>
-  <section class="tray" id="tray">
-    <div id="rack"></div>
-    <div id="dose">
-      <div id="quantity"><span id="quantityLabel">加入量</span><output id="doseVal" for="range"></output></div>
-      <div id="slider">
-        <button data-go="minus" aria-label="减少用量"><i data-ic="minus"></i></button>
-        <input type="range" aria-label="调整用量" id="range">
-        <button data-go="plus" aria-label="增加用量"><i data-ic="plus"></i></button>
+    <div id="room"></div>
+    <canvas id="world" aria-label="3D 实验台。点选容器，拖动容器摆放，拖动空白旋转，双指缩放。"></canvas>
+    <div class="vignette"></div><div id="labels"></div>
+    <div id="name"></div><div id="readings"></div>
+    <section id="tools">
+      <div id="build">
+        <button data-do="new"><i data-id="beaker"></i>仪器</button>
+        <button data-do="gear"><i data-id="gear"></i>组装</button>
+        <button data-do="move"><i data-id="move"></i>转移</button>
+        <button data-do="manage"><i data-id="clean"></i>管理</button>
       </div>
+      <div id="act">
+        <button data-do="stir"><i data-id="stir"></i>搅拌</button>
+        <button data-do="wait"><i data-id="clock"></i>静置</button>
+        <button data-do="heat"><i data-id="heat"></i>控温</button>
+        <button data-do="inspect"><i data-id="scope"></i>分析</button>
+      </div>
+    </section>
+    <div id="cam">
+      <button data-do="fit" aria-label="显示全台" title="显示全台"><i data-id="fit"></i></button>
+      <button data-do="focus" aria-label="聚焦所选仪器" title="聚焦所选仪器"><i data-id="focus"></i></button>
     </div>
-    <button class="btn primary" data-go="add" id="add"></button>
+    <button id="readout" data-do="log" aria-live="polite"></button>
+    <div id="loading"><img src="flask.svg" alt="">正在布置实验台…</div>
   </section>
-  <div id="zoomBar"><span id="caption"></span><button class="glass btn small" data-go="focus"><i data-ic="shrink"></i>返回实验台</button></div>
+  <footer>
+   <div id="strip">
+    <button id="cabinet" data-do="cabinet"><i data-id="shelf"></i>试剂柜<small id="total"></small></button>
+    <div id="quick"></div>
+   </div>
+   <section id="quantity">
+     <div class="split"><span id="measure">用量</span><button id="unit" data-do="amount" title="输入精确用量"></button></div>
+     <div id="scale"><button data-do="less" aria-label="减少用量">−</button><input id="dose" type="range" aria-label="添加量"><button data-do="more" aria-label="增加用量">+</button></div>
+   </section>
+   <button data-do="add" id="add" class="primary"></button>
+  </footer>
 </main>
-<dialog id="modal"><div id="pop"></div></dialog>
-<script src="chemistry.js"></script>
-<script src="bottles.js"></script>
-<script src="sound.js"></script>
-<script src="liquid.js"></script>
-<script src="micro.js"></script>
-<script src="app.js"></script>
+<dialog id="sheet"><div id="inside"></div></dialog>
+<div id="alert" role="status"></div>
+<script src="bottles.js"></script><script src="sound.js"></script>
+<script src="free/inorganic.js"></script><script src="free/organic.js"></script>
+<script src="free/three.min.js"></script><script src="free/apparatus.js"></script>
+<script src="free/scene.js"></script><script src="free/desk.js"></script><script src="free/studio.js"></script>
 </body></html>

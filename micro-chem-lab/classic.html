@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09191f"><title>微观实验室 · 化学实验模拟器</title>
+<link rel="icon" href="flask.svg" type="image/svg+xml">
+<link rel="preload" href="lab.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <div id="scenery" aria-hidden="true">
+    <div id="photo"><div class="wing l"></div><div class="core"></div><div class="wing r"></div><canvas id="rx" width="720" height="941"></canvas></div>
+    <div class="shade"></div>
+  </div>
+  <header>
+    <div class="brand" role="link" tabindex="0" onclick="location.href='./'" style="cursor:pointer"><img src="flask.svg" alt="">‹ 自由实验室</div>
+    <nav>
+      <button class="on" data-go="home" onclick="location.href='./'"><i data-ic="flask"></i>自由实验</button>
+      <button data-go="list"><i data-ic="grid"></i>实验<span>目录</span></button>
+      <button data-go="history"><i data-ic="book"></i>实验<span>记录</span></button>
+    </nav>
+    <div class="settings">
+      <button class="stars" data-go="list" title="实验星级"><i data-ic="star"></i><b id="stars">0</b><span>/ 21</span></button>
+      <span class="divider"></span>
+      <button class="ico" data-go="sound" title="音效" aria-label="音效"></button>
+      <button class="ico" data-go="full" title="全屏" aria-label="全屏"><i data-ic="full"></i></button>
+    </div>
+  </header>
+  <section id="stage">
+    <div id="aim"></div>
+    <div id="mission">
+      <button id="eyebrow" data-go="list"><span id="num"></span><em></em><span id="category"></span><i data-ic="chev"></i></button>
+      <h1 id="title"></h1>
+      <button id="steps" data-go="guide" aria-label="查看全部实验步骤"></button>
+      <button class="glass btn small" id="guide" data-go="guide"><i data-ic="book"></i>实验原理</button>
+    </div>
+    <div class="readings" id="readings"></div>
+    <div class="instrument" id="tools">
+      <button data-go="stir"><i data-ic="stir"></i>搅拌</button>
+      <button data-go="wait"><i data-ic="clock"></i>静置</button>
+      <button data-go="heat"><i data-ic="heat"></i>控温</button>
+      <button data-go="scope"><i data-ic="scope"></i>微观</button>
+    </div>
+    <button id="focus" aria-label="放大观察烧杯" data-go="focus"></button>
+    <div id="tag"><span></span><b></b><small></small></div>
+    <div id="flash" role="status"></div>
+    <div id="actions">
+      <button data-go="undo" class="glass" title="撤销"><i data-ic="undo"></i><span>撤销</span></button>
+      <button data-go="reset" class="glass" title="重新实验"><i data-ic="reset"></i><span>重置</span></button>
+    </div>
+    <div id="hint" aria-live="polite"></div>
+  </section>
+  <section class="tray" id="tray">
+    <div id="rack"></div>
+    <div id="dose">
+      <div id="quantity"><span id="quantityLabel">加入量</span><output id="doseVal" for="range"></output></div>
+      <div id="slider">
+        <button data-go="minus" aria-label="减少用量"><i data-ic="minus"></i></button>
+        <input type="range" aria-label="调整用量" id="range">
+        <button data-go="plus" aria-label="增加用量"><i data-ic="plus"></i></button>
+      </div>
+    </div>
+    <button class="btn primary" data-go="add" id="add"></button>
+  </section>
+  <div id="zoomBar"><span id="caption"></span><button class="glass btn small" data-go="focus"><i data-ic="shrink"></i>返回实验台</button></div>
+</main>
+<dialog id="modal"><div id="pop"></div></dialog>
+<script src="chemistry.js"></script>
+<script src="bottles.js"></script>
+<script src="sound.js"></script>
+<script src="liquid.js"></script>
+<script src="micro.js"></script>
+<script src="app.js"></script>
+</body></html>
