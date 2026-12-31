@@ -200,6 +200,8 @@ function handle(k,p){
  case 'close':closePanel();break;
  case 'home':home();break;
  case 'films':Cinema.library();break;
+ case 'marathon':Cinema.marathon();break;
+ case 'prefFPS':Cinema.prefer(Number(p));break;
  case 'night':Night.open(p);break;
  case 'admit':Night.enter();break;
  case 'nchoose':Night.choose(+p);break;
