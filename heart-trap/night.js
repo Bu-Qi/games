@@ -7,10 +7,10 @@ const Night=(()=>{
   c:['暗房关灯前','冲印暗房','22:31','「关掉相机，再靠近一点。」','redlight']
  };
  const films={
-  waltz:['假戏真吻','林晚','night/a1',9],
-  stay:['第二把钥匙','沈知遥','night/b1',8],
-  redlight:['暗房关灯前','许橙','night/c1',9],
-  lamplight:['灯熄以后','沈知遥','night/room',17]
+  waltz:['假戏真吻','林晚','night/a1',7],
+  stay:['第二把钥匙','沈知遥','night/b1',7],
+  redlight:['暗房关灯前','许橙','night/c1',7],
+  lamplight:['灯熄以后','沈知遥','night/room',10]
  };
  const beat=(pic,at,desc,line,opts,film=null)=>({pic,at,desc,line,opts,film});
  const end=(pic,title,desc,line)=>({pic,title,desc,line});

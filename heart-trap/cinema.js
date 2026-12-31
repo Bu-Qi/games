@@ -1,16 +1,17 @@
 /* Short films are local assets. The scene stays saved while a film plays. */
 const Cinema=(()=>{
  const reel={
-  a0:['雨夜来客','林晚','lin',14,''],
-  a4:['纪念日快乐','林晚','a0',11,'陪林晚走进酒廊'],
-  b0:['那面墙','沈知遥','d2',10,''],
-  b9:['最后五分钟','沈知遥','b3',10,'经历画廊的定金风波'],
-  c0:['没带手机的人','许橙','c0',15,''],
-  c6:['第三盏灯','许橙','c1',12,'核对消息后前往老桥'],
-  cE2:['只洗两份','许橙','c1',11,'达成「第二杯咖啡」结局'],
-  x1:['那间画廊','林晚','a3',14,'在隐藏终章，听她把话说完']
+  a0:['雨夜来客','林晚','lin',12,''],
+  a4:['纪念日快乐','林晚','a0',9,'陪林晚走进酒廊'],
+  b0:['那面墙','沈知遥','d2',8,''],
+  b9:['最后五分钟','沈知遥','b3',8,'经历画廊的定金风波'],
+  c0:['没带手机的人','许橙','c0',13,''],
+  c6:['第三盏灯','许橙','c1',11,'核对消息后前往老桥'],
+  cE2:['只洗两份','许橙','c1',10,'达成「第二杯咖啡」结局'],
+  x1:['那间画廊','林晚','a3',11,'在隐藏终章，听她把话说完']
  };
  const frame=document.getElementById('cinema');
+ const rates=[1,1.15,1.25,1.5];
  let playing=null,openedFromShelf=false,delayId,video,playBtn,soundBtn,slider,timeText,cover,buffer;
  const entry=k=>reel[k]&&(!reel[k][4]||db.films[k]||db.archive[k]||Object.values(db.runs).some(r=>r.id===k||r.history?.some(h=>h.at.id===k)));
  const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path fill="currentColor" d="M10 9v6l5-3Z"/></svg>';
@@ -19,7 +20,7 @@ const Cinema=(()=>{
    const [title,name,pic,sec,hint]=reel[k],ready=entry(k);
    const text='<div class="thumb"><img loading="lazy" alt="" src="'+pic+'.webp">'+I(ready?'play':'lock')+'<small>0:'+serial(sec)+'</small></div><div class="filmInfo"><span>'+name+'　·　'+(k==='x1'?'终章':chapNO(k[0]))+'</span><strong>'+(ready?title:'未解锁')+'</strong>'+(ready?'':'<p>'+hint+'</p>')+'</div>';
    return ready?act('screen:'+k,text,'filmcard'):'<div class="filmcard lockedFilm">'+text+'</div>'
-  }).join('')+'</div><small class="bottom">AI 分镜短剧 · 普通话与中文字幕。沈知遥篇采用字幕和环境音。短剧按需加载，播放不会改变游戏选择。</small>',true);
+  }).join('')+'</div><small class="bottom">AI 分镜短剧 · 每秒 60 帧。轻触右上角的倍速按钮可调节播放速度。林晚、许橙篇配有普通话和中文字幕，沈知遥篇采用字幕和环境音。短剧按需加载，播放不会改变游戏选择。</small>',true);
  }
  function replay(id){
   return reel[id]?act('replay:'+id,icon+'重播短剧','filmReplay'):''
@@ -74,11 +75,25 @@ const Cinema=(()=>{
   frame.innerHTML='<div class="filmBackdrop" style="background-image:url('+pic+'.webp)"></div><div class="projector">'+
    '<video preload="auto" playsinline webkit-playsinline poster="'+pic+'.webp" aria-label="'+title+'，含中文字幕" disablepictureinpicture></video>'+
    '<div class="movieWait" hidden><span></span><button aria-label="点击播放短剧">'+I('play')+'播放短剧</button></div>'+
-   '<div class="cinemaHead spread"><div><small>'+who+'　/　'+(bonus?'深夜番外':'AI 短剧')+'</small><h2 id="mvTitle">'+title+'</h2></div><button class="skipFilm">'+(fromShelf?'返回片单':'跳过')+'</button></div>'+
+   '<div class="cinemaHead spread"><div><small>'+who+'　/　'+(bonus?'深夜番外':'AI 短剧')+'</small><h2 id="mvTitle">'+title+'</h2></div><div class="filmActions"><button class="tempoFilm" title="切换倍速"></button><button class="skipFilm">'+(fromShelf?'返回片单':'跳过')+'</button></div></div>'+
    '<div class="transport"><button class="transportPlay"></button><input aria-label="短剧进度" type="range" min="0" max="1000" value="0" step="1"><time>0:00 / '+clock(seconds)+'</time><button class="transportSound"></button></div></div>';
   const get=s=>frame.querySelector(s);
   const v=video=get('video');playBtn=get('.transportPlay');soundBtn=get('.transportSound');slider=get('input');timeText=get('time');cover=get('.movieWait');buffer=get('.movieWait span');
   v.volume=.94;v.muted=!!db.filmMuted||(!!bonus&&!db.sound);
+  const tempo=get('.tempoFilm');
+  function setRate(rate){
+   v.defaultPlaybackRate=rate;
+   v.playbackRate=rate;
+   tempo.textContent=rate+'×';
+   tempo.setAttribute('aria-label','切换倍速，当前为 '+rate+' 倍速');
+  }
+  v.preservesPitch=true;
+  v.webkitPreservesPitch=true;
+  setRate(rates.includes(db.filmRate)?db.filmRate:1);
+  tempo.onclick=()=>{
+   const rate=rates[(rates.indexOf(v.defaultPlaybackRate)+1)%rates.length];
+   setRate(rate);db.filmRate=rate;save()
+  };
   get('.skipFilm').onclick=close;playBtn.onclick=toggle;v.onclick=toggle;get('.movieWait button').onclick=play;
   soundBtn.onclick=()=>{v.muted=!v.muted;db.filmMuted=v.muted;save();setControls()};
   const tick=()=>{if(v!==video||!Number.isFinite(v.duration)||!v.duration)return;
@@ -91,7 +106,7 @@ const Cinema=(()=>{
   v.ontimeupdate=tick;v.onloadedmetadata=tick;
   v.onended=()=>{if(video===v)close()};
   document.documentElement.classList.add('inMovie');frame.showModal();setControls();
-  v.src='films/'+k+'.mp4';waitForFilm(v);play()
+  v.src='films/'+k+'.mp4?v=4';waitForFilm(v);play()
  }
  frame.addEventListener('cancel',e=>{e.preventDefault();close()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&video)video.pause()});
