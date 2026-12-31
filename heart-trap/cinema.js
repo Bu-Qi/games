@@ -41,12 +41,18 @@ const Cinema=(()=>{
   };
   panel('剧情短剧',
     '<div class="movieSettings"><div><b>播放帧率</b><small>高刷屏可选 120 帧</small></div><div class="chooseFPS" role="group" aria-label="选择视频帧率">'+rateButtons()+'</div></div>'+
-    '<div class="premiereTitle"><h3>新片抢先看</h3>'+act('marathon',I('play')+'连播 6 段','marathon')+'</div>'+
-    '<div class="film-intro">约 1 分钟，含分支线索。观看不影响存档。</div>'+
+    '<div class="premiereTitle"><h3>短剧精选</h3>'+act('marathon',I('play')+'连播 6 段','marathon')+'</div>'+
+    '<div class="film-intro">约 1 分钟，观看不影响存档。'+(rates.includes(db.filmRate)&&db.filmRate!==1?'<button type="button" class="restoreTempo" style="color:#f5c4a9;padding:8px 0;text-decoration:underline">当前 '+db.filmRate+'×，恢复原速</button>':'')+'</div>'+
     '<div class="filmShelf premiere">'+arrivals.map(card).join('')+'</div>'+
     '<h3 class="reelTitle">主线回放</h3><div class="film-intro">三段开场可直接观看，其余随剧情解锁。</div><div class="filmShelf">'+
     Object.keys(reel).filter(k=>!arrivals.includes(k)).map(card).join('')+'</div>'+
     '<small class="bottom">AI 分镜短剧，采用动作补帧。高刷效果取决于屏幕与解码能力，可在播放中切换帧率和倍速。林晚、许橙篇配有普通话和中文字幕。沈知遥篇采用字幕和环境音。</small>',true);
+  const resetRate=modal.querySelector('.restoreTempo');
+  if(resetRate)resetRate.onclick=()=>{
+   db.filmRate=1;save();
+   const done=document.createElement('span');
+   done.setAttribute('role','status');resetRate.replaceWith(done);done.textContent='已恢复 1× 原速';
+  };
   if(restore)modal.scrollTop=resumeShelf;
  }
  function marathon(){if(!playing)open(arrivals[0],true,0)}
@@ -154,7 +160,7 @@ const Cinema=(()=>{
    fps.setAttribute('aria-pressed',String(high));
    if(keepTime){db.filmFps=rate;save()}
    cover.hidden=true;
-   v.src=(high?'hfr/':'films/')+k+'.mp4?v=5';
+   v.src=(high?'hfr/':'films/')+k+'.mp4?v='+(bonus?5:6);
    if(resumeAt>0){try{v.currentTime=resumeAt}catch{}}
    waitForFilm(v);
    if(wantsPlay)play();else v.pause();
