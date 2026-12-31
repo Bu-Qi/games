@@ -273,15 +273,16 @@ export function makeClub(T,makePerson){
     const pulse=Math.min(1,Math.max(0,h)),beat=5.2*t;
     time.value=t;hit.value=pulse;
     camera.aspect=aspect;
-    const distance=Math.max(4.31,3.224/aspect);
-    const orbit=Math.sin(t*.49)*.102*Math.min(1,aspect);
+    const push=.5-.5*Math.cos(t*.674);
+    const distance=Math.max(3.88-.82*push,2.95/aspect);
+    const orbit=Math.sin(t*.674)*.20*Math.min(1,aspect);
     camera.position.set(distance*Math.sin(orbit),1.475+.047*Math.sin(t*.72),distance*Math.cos(orbit)-.059*pulse);
     camera.fov=44-.59*pulse;
-    camera.lookAt(0,.617-.046*(distance-4.31),0);camera.updateProjectionMatrix();
+    camera.lookAt(0,.723+.23*push-.036*(distance-3.88),0);camera.updateProjectionMatrix();
     performers.forEach(({actor,x,z,a,offset})=>{
       const u=t+offset;
       actor.userData.update(u,0,'dance',0);
-      actor.rotation.y=a+.16*Math.sin(u*2.6);
+      actor.rotation.y=a+.21*Math.sin(u*2.6);
       actor.position.x=x+.033*Math.sin(u*5.2);
       actor.position.z=z+.057*Math.sin(u*2.6)
     });

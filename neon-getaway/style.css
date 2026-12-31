@@ -136,3 +136,27 @@ button.primary,.dialog button.primary:not(.icon){background:var(--a);color:var(-
 #hud.flat #place{font-size:11px;color:#bffff2}
 #hud.flat #fly{top:34%}
 @media(max-aspect-ratio:1/1){#hud.flat #fly{top:36%}}
+#castBtn,#lens{height:40px;padding:0 15px;border:1px solid #66ffeda3;border-radius:30px;font-size:14px;background:#091025cc;color:#9dfcef;letter-spacing:.03em}
+#cast{position:absolute;inset:0;overflow:hidden;text-shadow:0 2px 5px #0b0926aa}
+#castPlate,#castFade{position:absolute;inset:0;touch-action:none}
+#castPlate{background-position:center center;background-size:contain;background-repeat:no-repeat;cursor:grab}
+#castPlate:active{cursor:grabbing}
+#castFade{pointer-events:none;background:linear-gradient(to top,#050618c9 0%,transparent 23%,transparent 88%,#07061a5e)}
+.castBar{position:absolute;display:flex;align-items:center;top:var(--t);left:var(--l);right:var(--r);gap:14px}
+.castBar b{font-weight:850;letter-spacing:.18em}#lens{margin-left:auto}
+#castPrev,#castNext{position:absolute;top:46%;background:#12132ca1;width:43px;height:54px;border:1px solid #ffffff4a;border-radius:13px}
+#castPrev{left:var(--l)}#castNext{right:var(--r)}
+#bio{position:absolute;left:max(var(--l),6vw);bottom:max(var(--b),9vh);pointer-events:none}
+#bio div{font:italic 800 13px Arial;color:#79f7ec;letter-spacing:.11em}
+#bio h2{margin:.16em 0;font-size:clamp(31px,5vmax,72px);font-style:italic;letter-spacing:.08em}
+#bio p{margin:0;font:700 12px system-ui;letter-spacing:.17em;color:#ffbad1}
+#castTip{position:absolute;right:max(var(--r),6vw);bottom:max(var(--b),9vh);text-align:center;letter-spacing:.14em;font-size:13px;color:#dddbe9;pointer-events:none}
+@media(max-aspect-ratio:94/100){
+ #castTip{right:0;width:100%;bottom:calc(var(--b) + 6px)}
+ #bio{left:0;bottom:max(calc(var(--b) + 42px),9vh);width:100%;text-align:center}
+ .castBar b{font-size:14px}#homeIcons{gap:7px}
+ #castBtn{height:38px;font-size:13px;padding:0 10px}
+ #stamp{left:var(--l);font-size:13px;letter-spacing:2px}#stamp i{margin-right:6px;width:22px;height:22px}
+}
+@media(max-width:355px){#stamp em{display:none}#homeIcons .icon{width:38px;height:38px}}
+@media(max-height:480px){#bio p{font-size:10px}#bio{left:var(--l);bottom:var(--b)}#castTip{bottom:var(--b);right:var(--r)}#castBtn{height:38px}}

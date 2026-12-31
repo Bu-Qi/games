@@ -147,20 +147,6 @@ function actor(T,makePerson,scene,male){
   const mesh=who.children.find(m=>m.isSkinnedMesh),bones=mesh.skeleton.bones;
   const [hips,chest,head]=bones,scale=mesh.scale.x;
   who.rotation.y=-side*PI/2;scene.add(who);
-  // A private blink morph compresses the eyes behind the lashes.
-  mesh.geometry=mesh.geometry.clone();
-  const closed=mesh.geometry.attributes.position.clone();
-  for(const [start,end] of mesh.geometry.userData.eyes)for(let i=start;i<end;i++){
-    closed.setY(i,1.707+(closed.getY(i)-1.707)*.02);closed.setZ(i,closed.getZ(i)+.026)
-  }
-  mesh.geometry.morphAttributes.position=[closed];mesh.updateMorphTargets();
-  mesh.material=mesh.material.clone();
-  mesh.material.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-      float rim=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),2.7);
-      outgoingLight+=mix(vec3(.07,.48,.62),vec3(1.,.19,.24),smoothstep(-.6,.6,normal.x))*rim*.52;
-      #include <opaque_fragment>`);
-  };
   const V=(x,y,z)=>new T.Vector3(x,y,z);
   function reach(index,goal,pole){
     const upper=bones[index],lower=bones[index+1],parent=upper.parent;
@@ -193,16 +179,16 @@ function actor(T,makePerson,scene,male){
     const pitch=(male?-.12:.115)+(male?-.148:.18)*nod+shift*2+.07*(1-gaze)*sin(t*2);
     head.rotation.set(pitch-lean,0,.046*sin(t*.97+side)+.23*nod,'XYZ');
     who.updateMatrixWorld(true);
-    const lips=head.localToWorld(V(0,.083,-.126));
+    const lips=head.localToWorld(V(0,.060,male?-.102:-.100));
     // The movement ends at a pair of matching lip anchors. A slight opposing
     // head roll keeps the nose profiles apart during contact.
-    const lipHeight=1.571+.005*sin(t*1.73);
+    const lipHeight=1.552+.005*sin(t*1.73);
     const align=kiss;
-    who.position.x+=align*(sway-lips.x+side*.0045);
-    who.position.z+=align*(-side*.011-lips.z);
+    who.position.x+=align*(sway-lips.x+side*.008);
+    who.position.z+=align*(-side*.006-lips.z);
     hips.position.y+=align*(lipHeight-lips.y)/scale;
     const blink=(a)=>Math.exp(-((t-a)**2)/.0045);
-    mesh.morphTargetInfluences[0]=max(blink(male?1.33:1.92),blink(male?3.86:4.14),ramp(t,6.22,6.57)-ramp(t,9.25,9.78));
+    who.userData.portrait.userData.update(t,max(blink(male?1.33:1.92),blink(male?3.86:4.14),ramp(t,6.22,6.57)-ramp(t,9.25,9.78)),.12+.75*gaze*(1-kiss));
     // Stagger the two short steps, then transfer weight to the leading leg.
     for(const i of [5,10]){
       const front=(i===5?!male:male),off=front?.03:1.13;
@@ -224,8 +210,8 @@ function actor(T,makePerson,scene,male){
       const x=who.position.x+side*.075,y=male?.826:.777;
       const start=V(x,y,sg*(male?.29:.26)),held=V(-side*.023,front?1.084:1.015,sg*.245+side*.017);
       const target=male?
-        V(-x+.173,mix(1.089,1.136,hug),sg*.098):
-        V(-x-.123,front?1.531:1.473,sg*(front?.149:.143));
+        V(-x+.076,mix(1.063,1.086,hug),sg*.106):
+        V(-x-.123,front?1.482:1.465,sg*(front?.149:.143));
       const grasp=start.lerp(held,raise).lerp(target,reachOut);
       grasp.z+=sg*.134*sin(reachOut*PI);grasp.y+=sin(reachOut*PI)*(male?-.074:.104);
       const outward=mix(.23,male?.81:1.24,reachOut);
@@ -238,20 +224,20 @@ export function makeBalcony(T,makePerson){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.024,42);
   scene.background=new T.Color(0x1b112c);
   const architecture=furnish(T,scene);
-  scene.add(new T.HemisphereLight(0xffbdd4,0x956aa3,.77));
+  scene.add(new T.HemisphereLight(0xffdbd4,0xde97c5,1.09));
   function key(x,y,z,color,power){
     const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l)
   }
-  key(-1,.56,-1,0xff426b,3.95);key(1,.26,-1,0x66dfff,3.41);key(-.33,.75,.96,0xffbd8e,.35);
+  key(-1,.56,-1,0xff426b,3.95);key(1,.26,-1,0x66dfff,3.41);key(-.33,.75,.96,0xffd4b1,1.16);
   const lead=actor(T,makePerson,scene,true),date=actor(T,makePerson,scene,false);
   function update(seconds,aspect){
     const t=max(0,min(14,seconds)),hug=ramp(t,2.98,5.12),close=ramp(t,5.29,6.88)-.35*ramp(t,9.11,10.29);
     const kiss=ramp(t,5.98,6.89)-ramp(t,8.92,9.99);
     lead(t,hug,kiss,close);date(t,hug,kiss,close);architecture(t);
     const pan=ramp(t,9.89,14),creep=ramp(t,0,7.23),widen=ramp(t,8.7,10.8);
-    const height=max(1.57-.512*creep+.13*widen,(1.73-.836*creep+.19*widen)/aspect);
+    const height=max(1.57-.686*creep+.27*widen,(1.63-.898*creep+.29*widen)/aspect);
     const aim=1.577-height*.119+.015*sin(.53*t);
-    const az=.229*cos(t*.41+.37);
+    const az=.22*cos(t*.41+.37)+.401*sin(.74*t)*(1-close);
     const distance=height/(2*Math.tan(PI*camera.fov/360));
     camera.position.set(mix(distance*sin(az),1.27,pan),mix(aim+.107,1.49,pan),mix(distance*cos(az),.12,pan));
     camera.lookAt(mix(0,1.34,pan),mix(aim,1.42,pan),-1.35*pan);

@@ -4,7 +4,7 @@
 <title>霓虹夜逃 · 浮光湾</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23120d29'/%3E%3Ccircle cx='16' cy='16' r='12' fill='%23ff416b'/%3E%3Cpath stroke='%23120d29' stroke-width='2' d='M2 18H30M2 22H30M2 26H30'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="cover.webp">
-<link rel="stylesheet" href="./style.css?v=2"></head>
+<link rel="stylesheet" href="./style.css?v=3"></head>
 <body>
 <canvas id="world"></canvas>
 <div id="hud" hidden>
@@ -27,7 +27,7 @@
 <section id="home">
  <div id="cover"></div>
  <div id="stamp"><i></i>浮光湾 <em>1988</em></div>
- <div id="homeIcons" class="row"><button class="icon" id="audio" aria-label="声音"></button><button class="icon" data-icon="full" id="full" aria-label="全屏"></button></div>
+ <div id="homeIcons" class="row"><button id="castBtn">角色近景</button><button class="icon" id="audio" aria-label="声音"></button><button class="icon" data-icon="full" id="full" aria-label="全屏"></button></div>
  <main>
   <div class="brand"><h1>霓虹<span>夜逃</span></h1><div class="sublogo"><i></i>NEON GETAWAY<i></i></div></div>
   <div class="actions">
@@ -37,9 +37,10 @@
  </main>
  <div id="loadmsg"></div>
 </section>
+<section id="cast" hidden></section>
 <div id="sheet" hidden></div><div id="cinema" hidden></div><div id="black"></div>
 <audio id="fm" loop preload="none" src="./radio.mp3"></audio>
 <script>
 window.addEventListener('error',e=>{if(!document.getElementById('home').hidden)document.getElementById('loadmsg').textContent='载入失败，请刷新重试或使用支持 WebGL 的浏览器'})
 </script>
-<script type="module" src="./game.js?v=2"></script></body></html>
+<script type="module" src="./game.js?v=3"></script></body></html>

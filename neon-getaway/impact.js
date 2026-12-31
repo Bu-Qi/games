@@ -55,7 +55,7 @@ export function makeImpact(T,scene){
   }
   function locateHead(){
     if(head&&foe.mesh.visible){
-      face.set(0,.081,-.082);head.localToWorld(face);
+      face.set(0,.095,-.102);head.localToWorld(face);
       if(face.distanceToSquared(fallback)<5.5)return;
     }
     face.copy(fallback);

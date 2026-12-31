@@ -1,15 +1,16 @@
+import {castViewer} from './cast.js?v=3'
 import {compatibility} from './compat.js'
-import {makeImpact} from './impact.js'
+import {makeImpact} from './impact.js?v=3'
 import * as T from './three.module.js'
-import {makeCar} from './vehicles.js'
+import {makeCar} from './vehicles.js?v=3'
 import {makeCity} from './city.js'
 import {makeSky} from './sky.js'
-import {makePerson} from './people.js'
+import {makePerson} from './people.js?v=3'
 import {makeTraffic} from './traffic.js?v=2'
 import {drawMap,route} from './radar.js'
 import {makeEffects} from './effects.js'
 import {icon} from './icons.js'
-import {nightlife} from './night.js?v=2'
+import {nightlife} from './night.js?v=3'
 
 const $=id=>document.getElementById(id), {PI,sin,cos,abs,max,min,hypot,atan2,exp}=Math
 const clamp=(x,l,h)=>max(l,min(h,x)), dst=(a,b)=>hypot(a.x-b.x,a.z-b.z)
@@ -35,9 +36,10 @@ function sound(toggle=false){
  $('audio').innerHTML=icon(S.sound?'sound':'mute')
  fx.enable(S.sound&&!document.hidden);music();save()
 }
+let cast
 const hud=$('hud'),home=$('home'),sheet=$('sheet'),cinema=$('cinema')
 function go(where){
- $('damage').style.opacity=0;screen=where;home.hidden=where!=='home';hud.hidden=where!=='play';cinema.hidden=where!=='night'
+ $('damage').style.opacity=0;screen=where;$('cast').hidden=where!=='cast';home.hidden=where!=='home';hud.hidden=where!=='play';cinema.hidden=where!=='night'
  sheet.hidden=true;sheet.innerHTML='';clearControls()
  fx.update(t,false,0,false,false,0)
 }
@@ -86,6 +88,7 @@ const commands={KeyF:ride,KeyE:interact,KeyM:map,KeyP:phone,KeyQ:boost,ShiftLeft
 window.addEventListener('keydown',e=>{
  if(e.repeat)return
  if(!sheet.hidden){if(e.code==='Escape')sheet.querySelector('.choices button:last-child')?.click();return}
+ if(screen==='cast'){cast.key(e.code);return}
  if(screen==='night'){story.key(e.code);return}
  if(screen!=='play')return
  keys[e.code]=true;if(commands[e.code])commands[e.code]()
@@ -104,7 +107,7 @@ function size(){
  if(!ren)return
  let ar=innerWidth/innerHeight
  ren.setPixelRatio(min(devicePixelRatio,S.quality===1?1.55:1,Math.sqrt((S.quality===1?1700000:630000)/(innerWidth*innerHeight))))
- ren.setSize(innerWidth,innerHeight,false);cam.aspect=ar;cam.fov=ar<1?70:60;cam.updateProjectionMatrix()
+ ren.setSize(innerWidth,innerHeight,false);if(!cam)return;cam.aspect=ar;cam.fov=ar<1?70:60;cam.updateProjectionMatrix()
 }
 window.addEventListener('resize',size)
 function prop(mesh,x,z,a=0){mesh.position.set(x,.035,z);mesh.rotation.y=a;scene.add(mesh);return mesh}
@@ -112,8 +115,7 @@ function vehicle(type,color,x,z,a=0){
  let mesh=prop(makeCar(T,type,color),x,z,a)
  let c={type,color,x,z,a,mesh,v:0};parked.push(c);return c
 }
-function init(){
- if(ready)return true
+function renderer(){
  if(!ren){
  const canvas=$('world')
  let gl=null
@@ -129,6 +131,10 @@ function init(){
   hud.classList.add('flat')
  }
  }
+}
+function init(){
+ if(ready)return true
+ renderer()
  scene=new T.Scene();scene.fog=new T.Fog(0xe593aa,72,292)
  cam=new T.PerspectiveCamera(62,1,.075,720);size()
  const sun=new T.DirectionalLight(0xffd8bd,2.45);sun.position.set(40,70,-80)
@@ -269,10 +275,10 @@ function simulate(dt){
 function follow(dt){
  const ar=cam.aspect,zoom=ar<1?1.13:1
  if(car&&!drag&&!look){yaw+=delta(yaw,p.a)*(1-exp(-dt*(ren.flat?8.5:6)));lift*=exp(-dt*4)}
- const length=(car?7.3+abs(p.v)*.022:4.35)*zoom
+ const length=(car?7.3+abs(p.v)*.022:3.51)*zoom
  let d=length
  for(let i=.55;i<length;i+=.36)if(wall(p.x+sin(yaw)*i,p.z+cos(yaw)*i,.27)){d=max(.52,i-.28);break}
- const y=car?1.2:1.42
+ const y=car?1.2:1.29
  cam.position.set(p.x+d*sin(yaw),max(.55,y+(.26+lift)*d)+bump*Math.random(),p.z+d*cos(yaw))
  const facing=car?3:1.6
  cam.lookAt(p.x-facing*sin(yaw),y-(car?.43:.26)-lift*facing,p.z-facing*cos(yaw))
@@ -614,6 +620,7 @@ function loop(now){
  if(!document.hidden&&sheet.hidden){
   if(screen==='play')main(dt)
   if(screen==='night')story.frame(dt)
+  if(screen==='cast')cast.frame(dt)
  }
  requestAnimationFrame(loop)
 }
@@ -621,6 +628,13 @@ $('start').firstElementChild.id='startText';valStart()
 for(const id of ['start','night','roam'])$(id).disabled=false
 $('audio').innerHTML=icon(S.sound?'sound':'mute')
 $('audio').onclick=()=>sound(true);$('full').onclick=full
+function openCast(){
+ renderer();size();go('cast')
+ cast??=castViewer(T,makePerson,ren,$('cast'),backHome)
+ cast.reset()
+}
+$('castBtn').onclick=openCast
+if(location.hash==='#cast')openCast()
 $('night').onclick=()=>{sound();enterNight(true)}
 function begin(free){
  sound();if(!init())return
