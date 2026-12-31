@@ -179,12 +179,12 @@ function actor(T,makePerson,scene,male){
     const pitch=(male?-.12:.115)+(male?-.148:.18)*nod+shift*2+.07*(1-gaze)*sin(t*2);
     head.rotation.set(pitch-lean,0,.046*sin(t*.97+side)+.23*nod,'XYZ');
     who.updateMatrixWorld(true);
-    const lips=head.localToWorld(V(0,.060,male?-.102:-.100));
+    const lips=head.localToWorld(V(0,.060,male?-.101:-.099));
     // The movement ends at a pair of matching lip anchors. A slight opposing
     // head roll keeps the nose profiles apart during contact.
     const lipHeight=1.552+.005*sin(t*1.73);
     const align=kiss;
-    who.position.x+=align*(sway-lips.x+side*.008);
+    who.position.x+=align*(sway-lips.x+side*.004);
     who.position.z+=align*(-side*.006-lips.z);
     hips.position.y+=align*(lipHeight-lips.y)/scale;
     const blink=(a)=>Math.exp(-((t-a)**2)/.0045);

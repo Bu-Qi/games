@@ -1,5 +1,5 @@
-import {makeClub} from './club.js?v=3'
-import {makeBalcony} from './balcony.js?v=3'
+import {makeClub} from './club.js?v=4'
+import {makeBalcony} from './balcony.js?v=4'
 import {icon} from './icons.js'
 
 const notes=[
@@ -17,7 +17,7 @@ export function nightlife({T,makePerson,ren,S,save,page,close,exit,fx,music,cine
   if(!ren.flat)return
   film=document.createElement('video');film.className='reel';film.muted=true;film.playsInline=true;film.loop=ix===1
   film.poster=ix?'velvet.webp':'suite.webp'
-  film.src='./reel'+ix+'.mp4?v=3'
+  film.src='./reel'+ix+'.mp4?v=4'
   film.playbackRate=speed
   cinema.prepend(film)
   film.play().catch(()=>{})

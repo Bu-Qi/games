@@ -1,16 +1,16 @@
-import {castViewer} from './cast.js?v=3'
+import {castViewer} from './cast.js?v=4'
 import {compatibility} from './compat.js'
-import {makeImpact} from './impact.js?v=3'
+import {makeImpact} from './impact.js?v=4'
 import * as T from './three.module.js'
-import {makeCar} from './vehicles.js?v=3'
+import {makeCar} from './vehicles.js?v=4'
 import {makeCity} from './city.js'
 import {makeSky} from './sky.js'
-import {makePerson} from './people.js?v=3'
+import {makePerson} from './people.js?v=4'
 import {makeTraffic} from './traffic.js?v=2'
 import {drawMap,route} from './radar.js'
 import {makeEffects} from './effects.js'
 import {icon} from './icons.js'
-import {nightlife} from './night.js?v=3'
+import {nightlife} from './night.js?v=4'
 
 const $=id=>document.getElementById(id), {PI,sin,cos,abs,max,min,hypot,atan2,exp}=Math
 const clamp=(x,l,h)=>max(l,min(h,x)), dst=(a,b)=>hypot(a.x-b.x,a.z-b.z)

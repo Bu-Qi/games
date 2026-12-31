@@ -19,7 +19,7 @@ function hairResources(T){
       const s=x+2*sin(u+5*f)+1.2*cos(3*u+9*f)+.42*sin(4*u+13*f)+.24*sin(u*5-f*2);
       const i=Math.floor(s),a=grain[(i+n)%n],b=grain[(i+1+n)%n];
       const fine=mix(a,b,s-i);
-      const g=107+fine*144+17*sin(27*f+.8*sin(u))+21*sin(57*f+.7*sin(2*u))+7*rand();
+      const g=80+fine*165+23*sin(27*f+.8*sin(u))+21*sin(57*f+.7*sin(2*u))+17*rand();
       let k=(x+y*n)*4;
       pixels[k]=pixels[k+1]=pixels[k+2]=min(255,g);
       pixels[k+3]=255;
@@ -28,11 +28,11 @@ function hairResources(T){
   const map=new T.DataTexture(pixels,n,h);map.needsUpdate=true;
   map.anisotropy=4;map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
   map.generateMipmaps=true;map.wrapS=map.wrapT=T.RepeatWrapping;
-  const material=new T.MeshPhongMaterial({vertexColors:true,map,side:T.DoubleSide,shininess:24,specular:0x151015});
+  const material=new T.MeshPhongMaterial({vertexColors:true,map,side:T.DoubleSide,shininess:48,specular:0x080708,alphaToCoverage:false});
   material.onBeforeCompile=shader=>{
-    shader.vertexShader='attribute vec3 axis; varying vec3 vHairAxis;\n'+shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n vHairAxis=normalMatrix*axis;');
-    shader.fragmentShader='varying vec3 vHairAxis;\n'+shader.fragmentShader.replace(
+    shader.vertexShader='attribute vec3 axis; attribute float growth; varying float vGrowth; varying vec3 vHairAxis;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n vHairAxis=normalMatrix*axis;vGrowth=growth;');
+    shader.fragmentShader='varying float vGrowth; varying vec3 vHairAxis;\n'+shader.fragmentShader.replace(
       '#include <opaque_fragment>',`
       vec3 viewD=normalize(vViewPosition);
       vec3 fibre=normalize(vHairAxis);
@@ -43,19 +43,25 @@ function hairResources(T){
       float glint=pow(max(0.,1.-g*g),127.)*front;
       float edge=pow(1.-clamp(dot(normal,viewD),0.,1.),3.);
       float tint=sampledDiffuseColor.r;
-      outgoingLight+=tint*tint*(vec3(.055,.035,.027)*streak+vec3(.020,.017,.016)*glint
-            +mix(vec3(.038,.028,.043),vec3(.075,.037,.023),smoothstep(-1.,1.,normal.x))*edge);
-      #include <opaque_fragment>`);
+      outgoingLight+=tint*tint*(vec3(.041,.030,.022)*streak+vec3(.019,.017,.015)*glint
+            +mix(vec3(.023,.024,.026),vec3(.048,.026,.020),smoothstep(-1.,1.,normal.x))*edge);
+      #include <opaque_fragment>
+      if(vGrowth < 0.999){
+        float coverage=smoothstep(0.,1.,(vGrowth+tint*.47-.17)*1.20);
+        if(coverage < .32)discard;
+        gl_FragColor.rgb += vec3(.22,.135,.09)*(1.-coverage);
+      }`);
   };
-  material.customProgramCacheKey=()=> 'bay-fibres-1';
+  material.customProgramCacheKey=()=> 'bay-fibres-2';
   const res={material,geos:new Map()};resources.set(T,res);return res;
 }
 function sculpt(T,woman,rival,variant){
   const rand=rng(woman?17452:rival?58513+variant:70985),wig=()=>rand()-.5;
-  const base=new T.Color(woman?0x2d1c22:rival?[0x211a1f,0x5c3729,0xa87949][variant]:0x301f22);
-  const V=(x,y,z)=>new T.Vector3(x,y,z),P=[],N=[],C=[],U=[],A=[],I=[];
-  const set=(pos,norm,axis,u,v,shade)=>{
-    P.push(.001*pos.x,1.708+.001*pos.y,.001*pos.z);
+  const base=new T.Color(woman?0x241b1b:rival?[0x21191a,0x5c3729,0xa87949][variant]:0x20191a);
+  const V=(x,y,z)=>new T.Vector3(x,y,z),P=[],N=[],C=[],U=[],A=[],I=[],F=[];
+  const set=(pos,norm,axis,u,v,shade,growth=1)=>{
+    F.push(growth);
+    P.push(.001*pos.x,1.708+.001*(pos.y-max(0,pos.y-97)*.16),.001*pos.z);
     N.push(norm.x,norm.y,norm.z);U.push(u,v);
     A.push(axis.x,axis.y,axis.z);
     C.push(base.r*shade,base.g*shade,base.b*shade);
@@ -65,24 +71,53 @@ function sculpt(T,woman,rival,variant){
       const a=i+j,b=a+num+1;I.push(a,a+1,b,b,a+1,b+1);
     }
   };
-  const H=woman?117:rival?121:120, W=woman?85:91,D=woman?109:114;
+  const H=woman?117:rival?118:120, W=woman?85:89,D=woman?110:113;
   // The temple dips and ear notches vary continuously around the scalp.
-  const rim=[40,46,43,32,27,10,-42,-22,-12,-17,-68,-80,-90,-98,-101,-103,-104];
-  const rows=rival?10:14,columns=rival?36:60;
+  const rim=[woman?45:39,woman?46:42,40,34,24,5,woman?-22:-28,-14,-6,-12,-53,-75,-87,-96,-101,-103,-104];
+  const rows=rival?11:16,columns=rival?80:112;
+  // Cubic interpolation down into the sideburns and up over the ear.
+  const edge=th=>{
+    const a=abs(th)*16/PI, j=Math.floor(a), t=a-j;
+    const p=rim[max(0,j-1)],q=rim[j],r=rim[min(j+1,16)],s=rim[min(j+2,16)];
+    return q+t*.5*((r-p)+t*((2*p-5*q+4*r-s)+t*(3*(q-r)+s-p)))
+      +1.02*sin(13*th)+1.4*sin(5*th)+.43*sin(27*th)+(rival?6:0);
+  }
+  function surface(th,t){
+    const y=edge(th),polar=t*Math.acos(y/H),st=sin(polar),ct=cos(polar),sa=sin(th),ca=cos(th);
+    const taper=max(0,(t-.71)/.29)**2;
+    const shrink=1-(ca>0?.026+.07*sa*sa:.116)*taper;
+    const fill=woman?0:Math.exp(-((abs(th)-.91)**2)/.119);
+    return V((W+3*fill)*st*sa*shrink,H*ct,9-(D+11*fill)*st*ca*(1-.016*taper)+.28*sin(37*th));
+  }
   for(let i=0;i<=rows;i++){
-    const j0=P.length/3,t=i/rows;
+    const j0=P.length/3,t=i>=rows-2?1-(rows-i)*.036:i*(.928/(rows-2));
     for(let j=0;j<=columns;j++){
-      const th=TAU*j/columns, a=abs(j/columns-.5)*-32+16;
-      let y0=mix(rim[Math.floor(a)],rim[Math.min(16,1+Math.floor(a))],a%1)
-        +1.5*sin(16*th)+1.7*sin(5*th);
-      if(rival)y0+=6;
-      const polar=t*Math.acos(y0/H),st=sin(polar),ct=cos(polar),sa=sin(th),ca=cos(th);
-      const taper=1-.024*Math.max(0,t-.9)*10;
-      set(V(W*st*sa*taper,H*ct,9-D*st*ca*taper),
-          V(sa*st,.82*ct,-ca*st).normalize(),
-          V(sa*ct,-st,-ca*ct).normalize(),j/columns*4,t,(.47+.19*ct)*(rival&&variant===2 ? .38 : 1));
+      const th=(j/columns-.5)*TAU,sa=sin(th),ca=cos(th),p=surface(th,t),ct=p.y/H,st=Math.sqrt(max(0,1-ct*ct));
+      set(p,V(sa*st,.82*ct,-ca*st).normalize(),
+          V(sa*ct,-st,-ca*ct).normalize(),j/columns*4,t,(.59+.25*ct)*(rival&&variant===2 ? .38 : 1),
+          i===rows?.09:i===rows-1?.78:1);
     }
     if(i>0)bridge(j0-columns-1,columns);
+  }
+  // Narrow tapered roots feather into the skin across the hairline.
+  const roots=rng(woman?3411:8126);
+  const count=rival?126:202;
+  for(let j=0;j<count;j++){
+    const theta=(j+roots()*.94)/count*3.74-1.87;
+    const width=.26+.59*roots(),depth=.5+roots()*1.2,reach=.003+roots()*.021;
+    const angle=(woman?Math.sin(theta*.84+.24):.28+theta*.46)*.255;
+    const bright=.54+roots()*1.24,offset=roots();
+    for(let i=0;i<=6;i++){
+      const t=i/6,th=theta+angle*(t-.25),center=surface(th,1+reach-(reach+.104)*t);
+      const outward=V(sin(th),.1,-cos(th)).normalize();
+      const axis=V(cos(th),0,sin(th)),tan=V(.45*angle,1,.14).normalize();
+      const w=width*(.03+sin(PI*t)**.9);
+      center.addScaledVector(outward,depth*sin(PI*t)-.09);
+      const n=P.length/3;
+      set(center.clone().addScaledVector(axis,w),outward,tan,offset,t,bright,.18+.85*t);
+      set(center.clone().addScaledVector(axis,-w),outward,tan,offset+.005,t,bright,.18+.85*t);
+      if(i)bridge(n-2,1)
+    }
   }
   function lock(points,w,d,shade=1,steps=15,fly=1,twist=0){
     const path=new T.CatmullRomCurve3(points.map(a=>V(...a)));
@@ -104,25 +139,26 @@ function sculpt(T,woman,rival,variant){
       let N=side.clone().cross(tan).normalize();
       const spin=twist*(t-.26)+.08*sin(t*5.4+offset);
       side.applyAxisAngle(tan,spin);N.applyAxisAngle(tan,spin);
-      const taper=.015+(.42+.58*min(1,t*4))*(1-pow(t,2.69))**.86;
+      const taper=.015+(.16+.84*min(1,t*4))*(1-pow(t,2.69))**.86;
       const width=w*taper*(1+.092*sin(t*8+3*offset)),depth=d*taper;
       frames.push({center,side,N,tan,width,depth});
       const j0=P.length/3;
       for(let j=0;j<=m;j++){
         const a=TAU*j/m-PI+.14*sin(t*6+offset);
         const n=N.clone().multiplyScalar(cos(a)/d).addScaledVector(side,sin(a)/w).normalize();
+        if(cos(a)>-.26)n.lerp(outward.clone().normalize(),.37).normalize();
         const p=center.clone().addScaledVector(N,depth*cos(a)).addScaledVector(side,width*sin(a));
-        const factor=.29+.71*pow(.5+.5*cos(a),1.45);
+        const factor=.59+.51*pow(.5+.5*cos(a),1.45);
         const shine=(.75+.26*sin(t*PI))*(.95+.07*sin(offset*9+a*4+1.4*t));
-        set(p,n,tan,offset+(j/m)*w*.018,t*1.3,shade*factor*shine);
+        set(p,n,tan,offset+(j/m)*w*.018,t*1.3,shade*factor*shine,i<1?.19:i===steps?.14:1);
       }
       if(i>0)bridge(j0-m-1,m);
     }
     // Fine ribbons around a lock break up its silhouette. The two edges
     // of each wisp share a normal to avoid glitter at small screen sizes.
     for(let j=0;j<fly;j++){
-      const a=wig()*2.92, off=rand()*.6, delta=wig()*.76,th=.42+rand()*.64,
-            bright=(.82+1.74*rand())*shade, raise=j===2?5+rand()*5:rand()*3;
+      const a=wig()*2.92, off=rand()*.6, delta=wig()*.76,th=.24+rand()*.48,
+            bright=(.82+1.74*rand())*shade, raise=j===2?1+rand()*2:rand()*1.7;
       for(let i=0;i<=steps;i++){
         const t=i/steps,{center,side,N,tan,width,depth}=frames[i],angle=a+delta*t+.18*sin(t*7+offset*13);
         const n=N.clone().multiplyScalar(cos(angle)).addScaledVector(side,sin(angle)).normalize();
@@ -163,7 +199,7 @@ function sculpt(T,woman,rival,variant){
           [s*(111+wig()*22),-151,z*.45+60],[s*(107+wig()*25),-179+20*wig(),z*.34+81]],
            22+4*f,17+5*f,.84+rand()*.63,30,3,.88*s)
       }
-      lock([[s*64,63,-42],[s*79,38,-48],[s*80,1,-40],[s*78,-16,-27],[s*73,-30,-18]],12,8,1,16,2,.2)
+      lock([[s*64,63,-42],[s*77,38,-48],[s*73,1,-40],[s*70,-16,-27],[s*68,-27,-24]],9,5,1,16,2,.2)
       if(big){
         lock([[-23,53,-88],[-12,65,-106],[33,54,-106],[81,26,-88],[109,8,-68],[115,-19,-40],[98,-36,-29]],12,6,1,21,3,.82)
         lock([[-21,57,-88],[-17,69,-99],[19,62,-106],[64,46,-91],[97,43,-86],[132,19,-64],[130,-5,-46]],9,5,1.26,20,2,.98)
@@ -205,7 +241,7 @@ function sculpt(T,woman,rival,variant){
     }
     for(const s of [-1,1]){
       // Sideburn, temple and the swept side above the ear.
-      lock([[s*63,48,-53],[s*82,22,-42],[s*80,-17,-36],[s*76,-37,-20],[s*71,-51,-17]],13,6,.82,14,2);
+      lock([[s*63,48,-53],[s*79,22,-42],[s*76,-13,-36],[s*72,-31,-25],[s*70,-42,-24]],9,4,.82,14,2);
       for(let i=0;i<8;i++){
         const t=i/7, h=11+i*10;
         lock([[s*(61-28*t),h-8,-56-12*t],[s*(87-24*t),h+13,-44-22*t],[s*(92-22*t),h+1+wig()*14,5-20*t],
@@ -243,7 +279,7 @@ function sculpt(T,woman,rival,variant){
       lock([[s*74,17,-39],[s*91,19,-44],[s*96,28,-13],[s*98,14,24],[s*99,-10,36],[s*96,-15,55],[s*88,-8,76]],7,4,1.34,18,2,-1.1*s)
     }
     for(const s of [-1,1]){
-      lock([[s*72,26,-40],[s*74,7,-45],[s*76,-16,-37],[s*72,-36,-31],[s*72,-44,-29]],10,4,.75,18,2);
+      lock([[s*63,26,-40],[s*73,7,-45],[s*74,-13,-37],[s*72,-30,-31],[s*70,-41,-28]],8,3,.75,18,2);
       lock([[s*67,21,-47],[s*75,1,-41],[s*78,-15,-37],[s*74,-29,-28],[s*73,-35,-27]],9,3,.6,14,2);
     }
   }else{
@@ -259,9 +295,59 @@ function sculpt(T,woman,rival,variant){
       lock([[x,56,-73],[x+7,68,-93+abs(x)*.5],[x-11,102+wig()*28,-71+abs(x)*.5],[x-28,111+wig()*16,-39]],13,7,1.2,10,1)
     }
   }
+  // Frontal layers follow a soft off-centre part to frame the face.
+  if(woman){
+    for(let i=0;i<4;i++){
+      const d=i*3;
+      lock([[-22,50+d,-85],[-8,54+d,-99],[15,44+d,-104],[50,35+d,-96],[75,24+d,-81],[91,2+d,-61],[90,-24+d,-46],[85,-37+d,-40]],5.5,2.5,1.16+.12*i,20,2,1.2);
+      lock([[-22,49+d,-84],[-41,49+d,-92],[-62,31+d,-83],[-75,7+d,-70],[-81,-8+d,-60],[-81,-34+d,-51]],3.5,2,1.25,18,2,-.5)
+    }
+  }else if(!rival){
+    for(let i=0;i<6;i++){
+      const d=i*3;
+      lock([[-22+d,44,-86],[-9+d,60,-99],[19+d,54+d,-110],[42+d,36+d,-105],[53+d,23+d,-96],[64+d,19+d,-81],[69+d,23+d,-65]],8,3.8,1.14+.09*i,20,2,.85);
+      lock([[-20-d,45,-78],[-26-d,58,-99+d*.5],[-42-d,48,-98+d*.5],[-54-d,27+d*.4,-87],[-64-d,12+d*.5,-62],[-71-d,8,-44],[-76-d,12,-26]],6.5,3,1.16+.063*i,17,2,-.5)
+    }
+    lock([[-10,38,-82],[8,45,-105],[29,38,-110],[35,18,-106],[32,5,-103],[28,1,-102]],3,1.4,1.54,16,2,.1)
+    lock([[-8,38,-81],[11,47,-104],[31,35,-109],[39,17,-104],[35,8,-103],[34,6,-100]],2.2,1,1.36,16,1,.3)
+  }
+  if(woman){
+    for(const s of [-1,1]){
+      for(let i=0;i<2;i++){
+        lock([[s*58,43,-56],[s*69,27,-61],[s*(73+i),9,-57],[s*(76+i),-14,-52+i*5],[s*(73+i),-31,-46+i*6],[s*(70+i),-43,-41+i*6],[s*(69+i),-48-i*7,-36+i*5]],.91+i*.34,.64,1.08+.13*i,19,1,.26)
+      }
+    }
+  }else if(!rival){
+    for(let i=0;i<3;i++){
+      const d=i*3;
+      lock([[-26-d,42,-73],[-39-d,48,-97],[-48-d,35,-98],[-61-d,24,-83],[-76-d,17,-55],[-82-d,14,-39],[-85-d,15,-26]],7,3,1.35,19,3,.65)
+    }
+  }
+  if(!woman&&!rival){
+    for(let i=0;i<3;i++){
+      const d=i*4;
+      lock([[36+d,34,-75],[45+d,41,-95],[54+d,40,-93],[62+d,35,-86],[75+d,28,-64],[82,15,-43],[78,3,-38]],8,4,1.09+.08*i,16,2,.6)
+    }
+  }
+  if(!woman&&!rival){
+    for(const s of [-1,1]){
+      for(let i=0;i<4;i++){
+        const d=i*5;
+        lock([[s*(43+d*.3),23+d,-63],[s*(52+d*.47),37+d,-79],[s*(60+d*.66),46+d,-77],[s*(75+d*.6),43+d,-50],[s*83,30+d,-32],[s*87,21+d,4]],10,6,1.14+.04*i,18,2,.12*s)
+      }
+    }
+  }
+  if(!woman&&!rival){
+    for(const s of [-1,1]){
+      for(let i=0;i<5;i++){
+        const d=i*1.6;
+        lock([[s*69,17,-47],[s*(71+d*.4),-2,-43+d],[s*(74+d*.34),-19,-34+d],[s*(72+d*.43),-36,-26+d],[s*72,-47-d,-22+d*.3]],2.5,1.6,.7+.11*i,12,1,.35*s)
+      }
+    }
+  }
   const g=new T.BufferGeometry();
   const attr=(name,a,k)=>g.setAttribute(name,new T.Float32BufferAttribute(a,k));
-  attr('position',P,3);attr('normal',N,3);attr('axis',A,3);attr('color',C,3);attr('uv',U,2);
+  attr('position',P,3);attr('normal',N,3);attr('growth',F,1);attr('axis',A,3);attr('color',C,3);attr('uv',U,2);
   g.setIndex(I);g.computeBoundingSphere();
   return g
 }
@@ -270,6 +356,8 @@ export function makeHair(T,kind,variant=0){
   const host=kind==='host',rival=kind==='rival';
   const group=new T.Group(),{material,geos}=hairResources(T),key=rival?'r'+variant:host?'host':'hero';
   if(!geos.has(key))geos.set(key,sculpt(T,host,rival,variant));
-  const mesh=new T.Mesh(geos.get(key),material);group.add(mesh);
+  const mesh=new T.Mesh(geos.get(key),material);
+  if(rival)mesh.scale.x=[1,.969,1.043][variant];
+  group.add(mesh);
   return group
 }

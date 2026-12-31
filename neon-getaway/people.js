@@ -1,4 +1,4 @@
-import {makePortrait} from './portrait.js?v=3';
+import {makePortrait} from './portrait.js?v=4';
 // Neon Getaway — original characters. Geometry is authored in bind-pose metres.
 // One skinned, vertex-coloured mesh per actor, shared textures and model data.
 const PI=Math.PI,tau=2*PI, {sin,cos,pow,min,max,abs,acos,atan2,sqrt}=Math;
@@ -48,7 +48,7 @@ function textures(T){
   for(let y=0;y<512;y++)for(let x=0;x<1024;x++){
     const i=(y*1024+x)*4,region=x<512?0:Math.floor(y/100)+1;
     const grain=random(),n=(region===2?.985:region===3?.919:region===4?.966:region===5?.991:.965)
-      +(grain-.5)*[.065,.079,.026,.136,.061,.094,0][region]-(region===3?.106*(((x+y)%4)/3):0);
+      +(grain-.5)*[.065,.079,.026,.136,.061,.046,0][region]-(region===3?.106*(((x+y)%4)/3):0);
     const level=[57,63,179,32,12,43,0][region]*(.64+.36*grain);
     for(let j=0;j<3;j++){base.data[i+j]*=n;spec.data[i+j]=level}
     spec.data[i+3]=255
@@ -68,7 +68,7 @@ function textures(T){
 function sculpt(T,kind,v){
   const hero=kind==='hero'||kind==='lead',host=kind==='host',woman=host||kind==='woman',cop=kind==='cop',rival=kind==='rival';
   const detail=hero||host, star=detail||rival, n=detail?40:16, k=detail?14:8;
-  const skin=hero?0xce8964:host?0xefad88:[0xb57655,0xe5a774,0x88513b,0xc48460,0xd99970,0x8c533a][v%6],
+  const skin=hero?0xd8a27d:host?0xf3c3a7:[0xb57655,0xe5a774,0x88513b,0xc48460,0xd99970,0x8c533a][v%6],
     hair=hero?0x231725:host?0x381929:[0x271b27,0x874535,0x251829,0x221629,0xc6914b,0x211827][v%6],
     ivory=0xffecd1, teal=0x026e76, pink=0xe93364, gold=0xf7b347, navy=0x161a32,
     jacket=hero?0xf4e4cb:host?0xdc1236:cop?0x34496a:rival?0x26253b:[0x027777,0x8d3782,0xce4256,0xffb134,0x6d62b5,0x37a5bb][v%6],
@@ -174,10 +174,10 @@ function sculpt(T,kind,v){
   const upper=woman?[
     [1.232,.142,.111,0],[1.318,.163,.135,-.014],[1.37,.172,.124,-.006],
     [1.402,.184,.107,.002],[1.432,.194,.094,.004],[1.453,.181,.083,.004],[1.472,.147,.076,.004],
-    [1.486,.107,.065,.006],[1.505,.068,.061,.007],[1.531,.049,.055,.006],[1.57,.046,.055,.005],[1.607,.049,.052,.004]
+    [1.486,.107,.065,.006],[1.505,.068,.061,.007],[1.531,.049,.056,.009],[1.57,.047,.056,.008],[1.609,.051,.054,.005]
   ]:[
     [1.281,.182,.121,-.008],[1.371,.195,.122,-.002],[1.429,.197,.112,.006],[1.462,.181,.106,.005],
-    [1.483,.140,.092,.007],[1.507,.09,.076,.008],[1.534,.063,.064,.008],[1.57,.054,.062,.003],[1.61,.054,.055,-.002]
+    [1.483,.140,.092,.007],[1.507,.09,.076,.008],[1.534,.063,.064,.008],[1.57,.054,.062,.007],[1.61,.056,.059,.004]
   ];
   for(let b of upper){
     let f=woman?mix(.78,1,smooth((b[0]-1.35)/.08)):mix(.61,1,smooth((b[0]-1.459)/.055));
@@ -190,11 +190,11 @@ function sculpt(T,kind,v){
     const sternum=G(abs(x)-(.017+(y-1.47)*.247),.007)*front*smooth((y-1.438)/.09);
     const throat=G(x,.010)*G(y-1.533,.017)*front;
     const notch=G(x,.019)*G(y-1.468,.023)*front;
-    const under=.38*smooth((y-1.505)/.080)*(.64+.36*front);
+    const under=(.28+.14*front)*smooth((y-1.51)/.076)+.11*smooth((y-1.535)/.047);
     const tendon=G(abs(x)-(.008+(y-1.462)*.22),.023)*front*G(y-1.517,.041);
     const b=y>1.505?[chest,head,smooth((y-1.519)/.106)]:spring(y,x);
     thread(x,y,z0+d*cos(a)-ridge*.0036-.003*sternum-(woman?.001:.004)*throat+.003*notch,skin,b,
-       (woman?.87:.91)-under+ridge*.14+sternum*.12-.1*tendon-.21*notch+.05*throat,5,.5+.5*sin(a),(y-1.236)/.373)
+       (woman?.94:.97)-under+ridge*.14+sternum*.12-.1*tendon-.21*notch+.05*throat,5,.5+.5*sin(a),(y-1.236)/.373)
   });
   // Waist, bust and asymmetric bias-cut skirt.
   const skirtWeight=(y,x)=>{

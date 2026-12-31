@@ -1,14 +1,14 @@
 # 霓虹夜逃 · Neon Getaway
 
-[打开手机试玩版](https://bu-qi.github.io/games/neon-getaway/?v=3)
+[打开手机试玩版](https://bu-qi.github.io/games/neon-getaway/?v=4)
 
 原创虚构海滨城市的单人 3D 动作游戏。手机横屏、竖屏和桌面浏览器均可操作。含风格化格斗、车辆犯罪和警车追捕。面向成年玩家，可选的夜店剧情包含恋爱对白、接吻和性健康话题。可在暂停菜单关闭血迹与击倒特写。
 
 ## 角色近景
 
-[直接查看林越、薇拉和西港拳手](https://bu-qi.github.io/games/neon-getaway/?v=3#cast)。轻点两侧的箭头切换人物，右上角切换近景和全身。支持 WebGL 的设备可左右拖动模型，兼容模式显示同款角色的预渲染图。下图左侧为旧版，右侧为新版，在相同光照与镜头下渲染。
+[直接查看林越、薇拉和西港拳手](https://bu-qi.github.io/games/neon-getaway/?v=4#cast)。轻点两侧的箭头切换人物，右上角切换正脸、侧脸和全身。支持 WebGL 的设备可左右拖动模型，兼容模式显示同款角色的预渲染图。下图左侧为 V3，右侧为 V4，在相同光照与镜头下渲染。
 
-![林越和薇拉的两版模型](compare.webp)
+![林越和薇拉的两版模型](compare.webp?v=4)
 
 ## 玩法
 
