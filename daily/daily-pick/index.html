@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>随机抽选</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#192f30;font:15px/1.55 system-ui,sans-serif;--c:#835397}main{margin:auto;max-width:540px;padding:24px 17px calc(36px + env(safe-area-inset-bottom))}header,.row,label,article{display:flex;align-items:center;gap:10px}header{margin-bottom:18px;font-weight:750}header img,article img{width:46px;border-radius:14px}small,footer{font-size:12px;color:#667775}header small{margin-left:auto;letter-spacing:2px}h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px;margin:16px 0 6px}section,article{padding:17px;border-radius:22px;background:white;margin:12px 0;box-shadow:0 3px 16px #122e2d06}aside{background:radial-gradient(circle at 103% 0%,#ffffff22 0 21%,transparent 21.3% 28%,#ffffff19 28.3% 36%,transparent 36.3%),var(--c);padding:22px;color:white;border-radius:24px;overflow-wrap:anywhere}strong{display:block;font-size:clamp(30px,9vw,46px);line-height:1.3;margin:6px 0;font-weight:650;font-variant-numeric:tabular-nums}aside p{font-size:13px;opacity:.9}
+input,select,button,textarea,a{min-width:0;font:inherit;border:none;border-radius:13px;padding:12px;color:inherit;background:#f1f4f2;width:100%;margin:5px 0;outline-color:var(--c)}textarea{resize:vertical}input,select,textarea{font-size:16px}button,a{background:var(--c);color:white;font-weight:600;cursor:pointer;text-align:center;text-decoration:none;touch-action:manipulation}button:active,a:active{opacity:.7}label{white-space:nowrap;margin:5px 0}label>*{flex:1}.alt,a+a{background:#eef3f0;color:var(--c)}.item{padding:10px 0;border-bottom:1px solid #eef1ee;overflow-wrap:anywhere}.item span,article div{flex:1;min-width:0}.item button{width:auto;padding:10px;font-size:13px}footer{text-align:center;margin-top:22px}article{flex-wrap:wrap}article .row{width:100%}article a{padding:10px 4px;font-size:14px}#warn{color:#b63c22}
+</style><main><header><img src="icon.png"><h1>随机抽选</h1><small>DAILY / 09</small></header><aside aria-live=polite><div id=title></div><strong id=result></strong><p id=hint></p></aside><section><form id=form onsubmit="return false"><textarea id=pool rows=6 maxlength=4000>面馆
+火锅
+饺子
+家常菜
+日料
+轻食</textarea><select id=mode><option>每次独立抽取</option><option>本轮不重复</option></select><div class=row><button type=button onclick="draw()">抽一个</button><button type=button class=alt onclick="restart()">重新开始</button></div><div id=items></div></form></section><p id=warn></p><footer>本机处理 · 不上传输入内容</footer><script>const $=id=>document.getElementById(id),v=id=>$(id).value.trim(),num=id=>Number(v(id)),put=(id,x)=>$(id).textContent=x,esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),money=x=>(x/100).toFixed(2),cents=id=>Math.round((num(id)+1e-9)*100),day=()=>{let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)},key='daily-daily-pick-v1'
+let data=[]
+try{data=JSON.parse(localStorage.getItem(key)||'[]')}catch{put('warn','本机存储不可用，关闭后记录可能丢失')}
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{put('warn','保存失败，请先备份记录')}render()}
+function removeAt(i){if(confirm('确定删除这条记录？')){data.splice(i,1);save()}}
+function list(fn,empty='暂无记录，添加第一条吧'){$('items').innerHTML=data.map((x,i)=>'<div class="row item">'+fn(x,i)+'<button type=button class="alt" onclick="removeAt('+i+')">删除</button></div>').join('')||'<small>'+empty+'</small>'}
+function show(a,b,c){put('title',a);put('result',b);put('hint',c)}
+function valid(){return $('form').reportValidity()}
+
+let used=[]
+const pool=()=>[...new Set(v('pool').split(/\n/).map(s=>s.trim()).filter(Boolean))]
+function restart(){used=[];show('随机抽选','等你来抽','每行一个选项 · 去重后共 '+pool().length+' 项');put('items','')}
+function draw(){let a=pool().filter(x=>!$('mode').selectedIndex||!used.includes(x));if(!a.length)return show('没有可抽项','—','添加选项或重新开始');let x=a[Math.floor(Math.random()*a.length)];used.unshift(x);show('第 '+used.length+' 次',x,$('mode').selectedIndex?'本轮剩余 '+(a.length-1)+' 项':'每次独立抽取');put('items',used.slice(0,10).join(' · '));$('items').style.overflowWrap='anywhere'}
+$('pool').oninput=$('mode').onchange=restart;restart()
+</script></main>
