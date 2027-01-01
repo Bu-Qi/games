@@ -1,0 +1,70 @@
+name: Build QkPay package
+
+on:
+  push:
+    paths:
+      - "neon-getaway/**"
+      - ".github/workflows/qkpay-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and validate QkPay package
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/qkpay-site
+          mkdir -p /tmp/qkpay-site
+          cp -a neon-getaway/. /tmp/qkpay-site/
+          cat > /tmp/qkpay-site/manifest.json <<'JSON'
+          {
+            "manifest_version": 1,
+            "min_qkpay_version": "4.3.7",
+            "name": "霓虹夜逃",
+            "description": "在原创海滨城市中驾驶、完成委托、躲避追捕并探索角色故事的单人 3D 动作游戏。",
+            "permissions": {}
+          }
+          JSON
+          test -s /tmp/qkpay-site/index.html
+          test -s /tmp/qkpay-site/manifest.json
+          python3 - <<'PY'
+          import os
+          root='/tmp/qkpay-site'
+          files=[]
+          total=0
+          for base, dirs, names in os.walk(root):
+              for name in dirs+names:
+                  if name in ('.','..') or not all(c.isalnum() or c in '._-' for c in name):
+                      raise SystemExit(f'Invalid package path component: {name}')
+              for name in names:
+                  p=os.path.join(base,name)
+                  if os.path.islink(p):
+                      raise SystemExit(f'Symlink not allowed: {p}')
+                  n=os.path.getsize(p)
+                  if n > 16*1024*1024:
+                      raise SystemExit(f'File exceeds 16 MiB: {p} ({n})')
+                  total += n
+                  files.append(p)
+          if len(files) > 2048:
+              raise SystemExit(f'Too many files: {len(files)}')
+          if total > 64*1024*1024:
+              raise SystemExit(f'Uncompressed package exceeds 64 MiB: {total}')
+          print(f'Validated {len(files)} files, {total} uncompressed bytes')
+          PY
+          cd /tmp/qkpay-site
+          zip -qr "$GITHUB_WORKSPACE/neon-getaway-qkpay.zip" .
+          test "$(stat -c%s "$GITHUB_WORKSPACE/neon-getaway-qkpay.zip")" -le $((64*1024*1024))
+          unzip -t "$GITHUB_WORKSPACE/neon-getaway-qkpay.zip"
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: neon-getaway-qkpay
+          path: neon-getaway-qkpay.zip
+          if-no-files-found: error
+          retention-days: 30
