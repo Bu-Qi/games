@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' https://qk-api.qkiscan.io wss://relay.walletconnect.org wss://relay.walletconnect.com https://verify.walletconnect.org https://verify.walletconnect.com; frame-src https://verify.walletconnect.org https://verify.walletconnect.com">
+<title>松间棋局 · QkPay 联机版首次发布</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="submit.js"></script>
+</head>
+<body><main>
+<header><span class="eyebrow">QkPay · 联机版首次发布</span><div class="brand"><img src="icon.png" width="76" height="76" alt="松间棋局图标"><div><h1>松间棋局</h1><p>围棋 · 五子棋 · 真人匹配</p></div></div></header>
+<section aria-label="提交状态"><div class="status" id="status" role="status" aria-live="polite">等待连接钱包 · 新建小程序</div><p id="detail">使用尾号 2aa4 的已授权开发者钱包。</p><p class="small">仅需两次消息签名，不涉及转账、付款或授权资产。</p></section>
+<section><h2>连接与提审</h2>
+<div class="step"><span>1</span><div><strong>连接钱包</strong><p id="address">请在 QkPay 钱包内打开此网页</p></div></div>
+<button id="connect" class="primary">连接 QkPay 钱包</button>
+<details id="fallback"><summary>钱包无法连接？使用 WalletConnect</summary><p>需要自己的 Reown Project ID（32 位十六进制字符）。</p><label for="project">Project ID</label><input id="project" maxlength="32" autocomplete="off" placeholder="项目 ID"><button id="wc">生成连接码</button><div id="pairing" hidden><p>复制连接码，在 QkPay 的 WalletConnect 功能中粘贴并确认。连接码请勿转发给其他人。</p><textarea readonly id="uri" rows="4" aria-label="WalletConnect 连接码"></textarea><button id="copyUri">复制连接码</button></div></details>
+<div class="step"><span>2</span><div><strong>签名登录开发者中心</strong><p>登录后查询已有版本，避免重复上传。</p></div></div>
+<button id="login" disabled>签名登录</button>
+<div class="step"><span>3</span><div><strong>检查并上传游戏包</strong><p>应用编号 pine-duel · 608 KiB</p></div></div>
+<p class="small">新权限：仅允许访问 <strong>pine-duel-rooms.nobleperiwinkle12.chatgpt.site</strong>（棋局 API）。</p>
+<a class="link" href="../packs/pine-duel.zip" download>下载联机版 ZIP</a>
+<button id="refresh" disabled>查询版本 / 状态</button>
+<div id="versions" hidden></div>
+<button id="upload" disabled>确认上传松间棋局草稿</button>
+<div class="step"><span>4</span><div><strong>签名提交审核</strong><p>确认服务端返回的清单后再签名。</p></div></div>
+<div id="manifestBox" hidden><p id="manifestNote"></p><pre id="manifest"></pre><label class="check"><input type="checkbox" id="confirm"> 我核对了上方清单，确认提交该版本</label></div>
+<button id="submit" disabled>签名并提审</button>
+</section>
+<section><h2>游戏与源码</h2><p>围棋与五子棋手机对弈，支持好友房间、在线随机匹配、人机和同屏双人。联机版需要 QkPay 6.12.30 或以上，并由平台批准棋局 API 权限。</p><a class="link" href="../../pine-duel/">GitHub Pages 联机试玩</a><a class="link" href="https://github.com/Bu-Qi/games/tree/main/pine-duel">公开源码</a><p class="small">钱包签名和登录令牌只在当前浏览器内使用，发送至 QkPay 官方开发者接口。不要在聊天中发送签名、私钥或令牌。</p></section>
+</main></body></html>

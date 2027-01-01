@@ -1,0 +1,11 @@
+{
+  "manifest_version": 1,
+  "min_qkpay_version": "6.12.30",
+  "name": "松间棋局",
+  "description": "围棋与五子棋手机对弈，支持好友房间、在线随机匹配、人机和同屏双人。",
+  "icon": "icon.png",
+  "permissions": {
+    "api": "连接松间棋局服务器，创建与加入房间、随机匹配和同步棋局。"
+  },
+  "api_host": "pine-duel-rooms.nobleperiwinkle12.chatgpt.site"
+}
