@@ -1,0 +1,11 @@
+{
+  "manifest_version": 1,
+  "min_qkpay_version": "6.12.30",
+  "name": "四方雀馆",
+  "description": "好友四人麻将，支持四川血战到底、东北哈尔滨简化和经典推倒胡。使用 QkPay 小程序原生 HTTPS 联网接口创建房间、同步牌局、电脑补位与单人练习。仅娱乐积分，无投注、充值、提现或钱包交易。",
+  "icon": "icon.png",
+  "permissions": {
+    "api": "连接四方雀馆牌桌服务器，创建与加入好友房间、同步牌局和积分。"
+  },
+  "api_host": "sifang-mahjong.nobleperiwinkle12.chatgpt.site"
+}
